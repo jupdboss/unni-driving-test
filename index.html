@@ -383,6 +383,32 @@
   .trainer .btn{margin-top:12px}
   .trainer .search{margin-top:10px;font-size:11.5px;font-weight:800;color:var(--muted);line-height:1.6;background:#fff;border:1px solid var(--line);border-radius:11px;padding:9px 11px}
   .trainer .search b{color:var(--ink)}
+
+  /* ── 쿠팡 파트너스 : 연습면허 도로연수 필수 준비물 ── */
+  .cps{margin-top:18px}
+  .cps .cps-kicker{display:inline-flex;align-items:center;gap:5px;background:var(--yellow);color:var(--ink);
+        font-size:12.5px;font-weight:900;padding:5px 10px;border-radius:999px;letter-spacing:-.02em}
+  .cps .cps-title{margin:8px 0 0;font-size:18px;font-weight:900;letter-spacing:-.04em;line-height:1.32;word-break:keep-all}
+  .cps .cps-title em{font-style:normal;background:linear-gradient(transparent 58%, var(--yellow) 58%);padding:0 2px}
+  .cps .cps-disclosure{margin:9px 0 0;background:#FFF9C4;border:1.5px solid var(--yellow-d);border-radius:12px;
+        padding:10px 12px;font-size:13px;font-weight:800;line-height:1.55;color:#4A4300;letter-spacing:-.02em;word-break:keep-all}
+  .cps .cps-list{display:flex;flex-direction:column;gap:9px;margin-top:10px}
+  .cps .cp-card{display:flex;align-items:stretch;gap:11px;background:var(--card);border:1px solid var(--line);
+        border-radius:16px;padding:10px;box-shadow:0 1px 2px rgba(24,24,27,.04)}
+  .cps .cp-thumb{flex:none;display:block;width:72px;height:144px;border-radius:11px;overflow:hidden;
+        border:1px solid var(--line);background:#fff}
+  .cps .cp-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .cps .cp-body{flex:1;min-width:0;display:flex;flex-direction:column}
+  .cps .cp-tag{align-self:flex-start;display:inline-block;font-size:12px;font-weight:900;color:var(--ink);
+        background:#F1F1ED;border-radius:8px;padding:3px 8px;letter-spacing:-.02em;line-height:1.3}
+  .cps .cp-name{display:block;margin:5px 0 0;font-size:15.5px;font-weight:900;letter-spacing:-.03em;line-height:1.34;
+        word-break:keep-all;overflow-wrap:anywhere}
+  .cps .cp-why{display:block;margin:3px 0 0;font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:-.02em;line-height:1.4}
+  .cps .cp-btn{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;width:100%;
+        background:var(--ink);color:#fff;border-radius:12px;font-size:15.5px;font-weight:900;letter-spacing:-.03em;
+        text-decoration:none;padding:10px 12px}
+  .cps .cp-btn:active{transform:scale(.985)}
+  .cps .cp-btn i{font-style:normal;color:var(--yellow);font-size:16px;line-height:1}
 </style>
 </head>
 <body>
@@ -561,6 +587,8 @@ function viewHome(){
     <div class="branches"><a href="https://m.place.naver.com/place/1155458370/home" target="_blank" rel="noopener">천호점 ↗</a><a href="https://m.place.naver.com/place/1122822654/home" target="_blank" rel="noopener">구리점 ↗</a><a href="https://m.place.naver.com/place/1088283872/home" target="_blank" rel="noopener">관악점 ↗</a></div>
     <button class="btn" data-act="contact">방문 상담 · 등록 문의하기</button>
   </div>
+
+  ${coupangSection()}
 
   <p class="footnote">· 문제 출처: <b>한국도로교통공단</b> 「[2026년 11월 30일 시행] 1·2종보통, 대형·특수 학과시험 문제은행」 중 <b>${QUESTIONS.length}문항</b>을 발췌해 수록했습니다.<br>
   · 점수는 문항당 동일 배점으로 환산하며, 2답 문항은 두 개를 모두 맞혀야 정답입니다.<br>
@@ -961,6 +989,7 @@ function viewResult(){
       ${r.wrong.length?`<button class="pill" data-act="tab" data-id="notes">오답노트에 저장됨 ›</button>`:''}
     </div>
     ${r.wrong.length? wrongCards : `<div class="empty" style="padding:30px 10px"><span class="em">🏆</span><b>전부 맞혔어요!</b><p>이 정도면 시험장에 가도 좋아요.</p></div>`}
+    ${coupangSection()}
     <p class="footnote">· 틀린 문제 ${r.added?`${r.added}개가 새로 `:''}오답노트에 자동 저장되었습니다.</p>
   </main>`;
 }
@@ -1531,6 +1560,47 @@ function trainerCard(){
   </div>`;
 }
 
+
+/* ════════════════ 쿠팡 파트너스 : 연습면허 도로연수 필수 준비물 ════════════════ */
+const CP_DISCLOSURE = '이 페이지에는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받는 링크가 포함되어 있습니다.';
+const CP_ITEMS = [
+  {tag:'① 보조브레이크',
+   name:'k-브레이크 원터치 장착 보조브레이크 운전연수봉, 전차종, 민주원연구소',
+   why:'도로연수 때 함께 쓰는 안전 보조브레이크',
+   href:'https://link.coupang.com/a/jGPwOu42pg',
+   img:'https://img3a.coupangcdn.com/image/affiliate/banner/c403fe2edb3b398e8255854174f537fa@2x.jpg'},
+  {tag:'② 주행연습 스티커',
+   name:'자국없는 주행연습 스티커, 혼합색상, 2개',
+   why:'초보운전 표시를 자국 없이 붙이는 스티커',
+   href:'https://link.coupang.com/a/jGPCtKDgom',
+   img:'https://image1.coupangcdn.com/image/affiliate/banner/d4b29648768f0be5863f204f31fa3b21@2x.jpg'},
+  {tag:'③ 차폭감 가이드라인',
+   name:'카템 초보운전 차폭감 가이드라인 4p 세트 CT278, 블루, 1세트',
+   why:'차 양옆 감각을 잡아주는 차폭감 가이드라인',
+   href:'https://link.coupang.com/a/jGPGeya9NA',
+   img:'https://image2.coupangcdn.com/image/affiliate/banner/62bac2ef1d5dc5d162ba5167ec0b2750@2x.jpg'},
+];
+function coupangSection(){
+  return `<section class="cps" aria-label="연습면허 도로연수 필수 준비물">
+    <span class="cps-kicker">🛒 연습면허 발급 후</span>
+    <h2 class="cps-title">운전경력자와 도로연수 한다면? <em>필수 준비물</em></h2>
+    <p class="cps-disclosure">${CP_DISCLOSURE}</p>
+    <div class="cps-list">
+      ${CP_ITEMS.map(it=>`<div class="cp-card">
+        <a class="cp-thumb" href="${it.href}" target="_blank" rel="noopener noreferrer" referrerpolicy="unsafe-url" aria-label="${esc(it.name)} 쿠팡에서 보기 (새 창)">
+          <img src="${it.img}" alt="${esc(it.name)}" width="240" height="480">
+        </a>
+        <div class="cp-body">
+          <span class="cp-tag">${it.tag}</span>
+          <b class="cp-name">${esc(it.name)}</b>
+          <span class="cp-why">${it.why}</span>
+          <a class="cp-btn" href="${it.href}" target="_blank" rel="noopener noreferrer" referrerpolicy="unsafe-url">쿠팡에서 보기 <i>↗</i></a>
+        </div>
+      </div>`).join('')}
+    </div>
+  </section>`;
+}
+
 function viewSimHome(){
   const st=A.sim;
   return `
@@ -1728,6 +1798,7 @@ function viewSimResult(){
     <div class="wronghead"><b>${wrongRows.length?`복습할 문제 ${wrongRows.length}개`:'전부 맞혔어요!'}</b></div>
     ${wrongRows.length ? wrongCards : `<div class="empty" style="padding:26px 10px"><span class="em">🏆</span><b>감점 0점, 완벽해요!</b><p>이 정도면 시험장에 가도 좋아요.</p></div>`}
     ${trainerCard()}
+    ${coupangSection()}
     <p class="footnote">· 감점·실격 기준: 도로교통법 시행규칙 별표 24(2026.2.24 개정) 1·2종 보통 장내기능 기준.<br>
     · 실제 시험장 안내와 다를 수 있으니 응시 전 시험장 안내를 꼭 확인하세요.</p>
   </main>`;
