@@ -60,6 +60,7 @@
   #panel.collapsed{padding:3px}
   #panel.collapsed .panel-grid{display:none}
   .panel-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+  .pb[data-act="view"]{grid-column:1/-1}
   .pb{display:flex;align-items:center;gap:4px;width:100%;height:34px;padding:0 5px;border-radius:9px;flex:none;
     background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.11);color:#FAFAFA;
     font-weight:800;font-size:10.5px;letter-spacing:-.03em;line-height:1.05;text-align:left;
@@ -86,7 +87,7 @@
   .pb[data-act="hazard"].lit{background:#FFB300!important;color:#1c1400!important;border-color:#FFD24D!important}
 
   /* 미니맵 */
-  #miniMap{position:absolute;left:6px;bottom:6px;z-index:4;width:76px;height:auto;border-radius:10px;
+  #miniMap{position:absolute;left:70px;bottom:6px;z-index:4;width:76px;height:120px;border-radius:10px;
     border:1px solid rgba(255,255,255,.2);background:rgba(8,15,26,.82);box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:none}
 
   /* 돌발 상황 경고 오버레이 (화면 하단 — 운전 시야·보행자를 가리지 않음) */
@@ -110,7 +111,7 @@
   @keyframes spin{to{transform:rotate(360deg)}}
 
   /* ───── 하단 터치 컨트롤 (모바일 세로: [좌/우 조향] [브레이크][가속페달] [기어 세로] ) ───── */
-  #controls{flex:none;z-index:8;background:#0e0f12;border-top:1px solid #26272c;
+  #controls{position:relative;flex:none;z-index:8;background:#0e0f12;border-top:1px solid #26272c;
     padding:7px 8px calc(7px + env(safe-area-inset-bottom));display:flex;flex-direction:row;align-items:stretch;gap:6px}
   .drive-row{flex:1 1 auto;min-width:0;display:flex;gap:6px;align-items:stretch;min-height:106px}
   .steer-wrap{flex:1.12 1 0;display:flex;gap:5px;min-width:0;touch-action:none}
@@ -140,6 +141,37 @@
   .gbtn:active{transform:scale(.95)}
   .gbtn.on{background:var(--yellow);color:var(--ink);border-color:#C9B400;box-shadow:0 0 14px rgba(255,228,0,.25)}
   .gbtn.on small{color:#3F3800}
+
+  /* ═════════════════ v6: 핸들 좌/우 레버 (스와이프 조작) ═════════════════ */
+  /* 세로(≤759px): 하단 바 바로 위 좌우 가장자리에 떠 있는 58×156 레버 */
+  .lever{position:absolute;bottom:calc(100% + 8px);z-index:30;width:58px;height:156px;display:flex;flex-direction:column;gap:3px;
+    padding:3px;border-radius:14px;background:linear-gradient(180deg,rgba(30,31,38,.96),rgba(17,18,23,.96));
+    border:1.5px solid #3c3d47;box-shadow:0 8px 22px rgba(0,0,0,.42);color:#FAFAFA;touch-action:none;
+    user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+  #leverL{left:6px} #leverR{right:6px}
+  .lever .lv-head{flex:none;width:100%;height:34px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    border-radius:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#FAFAFA;
+    font-weight:900;line-height:1.05;touch-action:none;transition:background .08s,color .08s,border-color .08s}
+  .lever .lv-head .lv-ic{font-size:13px;line-height:1}
+  .lever .lv-head .lv-tx{font-size:11px;font-weight:900;letter-spacing:-.04em;white-space:nowrap}
+  .lever .lv-col{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:2px;transition:transform .06s}
+  .lv-seg{flex:1 1 0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+    border-radius:9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#E4E4E7;
+    font-weight:900;line-height:1.05;touch-action:none;transition:background .08s,color .08s,border-color .08s}
+  .lv-seg .lv-arr{font-size:15px;line-height:1}
+  .lv-seg .lv-lb{font-size:11px;letter-spacing:-.04em}
+  .lv-seg .lv-dot{font-size:12px;line-height:1}
+  .lv-dots{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;gap:3px;border-radius:9px;
+    background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+  .lv-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.22);display:block}
+  .lv-dots i.on{background:var(--yellow);box-shadow:0 0 6px rgba(255,228,0,.8)}
+  .lever .lv-head.on{background:var(--yellow);color:var(--ink);border-color:#C9B400}
+  .lv-seg.on{background:#3A3A16;border-color:#8F8716;color:#FFE400}
+  .lv-seg.hz{background:#3B2A04;border-color:#FFB300;color:#FFD24D}
+  .lv-seg.lit{background:var(--yellow)!important;color:var(--ink)!important;border-color:#C9B400!important}
+  .lv-seg.hz.lit{background:#FFB300!important;color:#1c1400!important;border-color:#FFD24D!important}
+  .lv-seg.hint,.lever .lv-head.hint{background:rgba(255,228,0,.3)!important;border-color:var(--yellow)!important;color:#fff!important}
+  body[data-flow="boarding"] .lever, body[data-flow="intro"] .lever{display:none!important}
 
   /* ───── 데스크톱 / 가로 넓은 화면 ───── */
   @media (min-width:760px){
@@ -179,6 +211,18 @@
     .gbtn{flex:0 0 auto;width:74px;height:50px;font-size:17px;border-radius:12px}
     .gbtn small{display:inline;font-size:10.5px;font-weight:800;color:var(--muted);letter-spacing:-.03em}
     .gbtn.on small{color:#3F3800}
+    /* v6 데스크톱: 인라인 레버 88×74 (머리 옆 → 기둥 3분할) */
+    .lever{position:static;bottom:auto;flex-direction:row;align-items:stretch;gap:4px;width:88px;height:74px;padding:4px;border-radius:16px}
+    #leverL,#leverR{left:auto;right:auto}
+    .lever .lv-head{width:34px;height:100%;gap:2px;border-radius:11px}
+    .lever .lv-head .lv-ic{font-size:17px}
+    .lever .lv-head .lv-tx{font-size:11.5px}
+    .lever .lv-col{gap:3px}
+    .lv-seg{flex-direction:row; gap:2px; border-radius:10px}
+    .lv-seg .lv-arr{font-size:12px}
+    .lv-seg .lv-lb{font-size:10.5px}
+    .lv-dots{gap:3px}
+    .lv-dots i{width:8px;height:8px}
   }
   @media (max-height:430px) and (orientation:landscape){
     #topHud{padding:4px 8px}
@@ -211,6 +255,18 @@
     .gear-lab{display:block;font-size:9.5px}
     .alert-k{font-size:19px}
     .alert-t{font-size:12.5px}
+    /* v6 가로: 인라인 레버 64×56 (머리 위 → 기둥 옆 3분할) */
+    .lever{position:static;bottom:auto;flex-direction:column;gap:2px;width:64px;height:56px;padding:2px;border-radius:11px}
+    #leverL,#leverR{left:auto;right:auto}
+    .lever .lv-head{width:100%;height:18px;flex:0 0 18px;flex-direction:row;gap:2px;border-radius:7px}
+    .lever .lv-head .lv-ic{font-size:10px}
+    .lever .lv-head .lv-tx{font-size:9.5px}
+    .lever .lv-col{flex-direction:row;gap:2px}
+    .lv-seg{border-radius:7px}
+    .lv-seg .lv-arr{font-size:13px}
+    .lv-seg .lv-lb{display:none}
+    .lv-dots{flex-wrap:wrap;gap:1px 2px;padding:0 2px}
+    .lv-dots i{width:5px;height:5px}
   }
 
   /* ───── 전자채점판 (실제 채점기 사진 재현 · 2D 오버레이) ───── */
@@ -434,6 +490,10 @@
   body[data-flow="mk"] #boardPanel, body[data-flow="mk"] #depHud{display:none!important}
   body[data-flow="dep"] #boardPanel, body[data-flow="dep"] #mkHud{display:none!important}
   body[data-flow="course"] #boardPanel, body[data-flow="course"] #mkHud, body[data-flow="course"] #depHud{display:none!important}
+  body[data-flow="finish"] #boardPanel, body[data-flow="finish"] #mkHud{display:none!important}
+  .dep-steps li.bad{color:#FCA5A5;border-color:rgba(239,68,68,.45)}
+  .dep-steps li.bad i{background:#DC2626;color:#fff;font-size:0}
+  .dep-steps li.bad i::after{content:"✕";font-size:9px}
 
   /* ═════════════════ v5: 탑승시 6단계 패널 ═════════════════ */
   #boardPanel{position:absolute;left:6px;right:6px;top:96px;z-index:7;display:flex;flex-direction:column;gap:5px;
@@ -733,15 +793,16 @@
 
     <div id="depHud" aria-label="출발 순서 안내">
       <div class="dep-top">
-        <span class="dep-title">출발 순서</span>
+        <span class="dep-title" id="depTitle">출발 순서</span>
         <span class="dep-badge" id="depBadge">①</span>
       </div>
-      <div class="dep-msg" id="depMsg" aria-live="polite">출발하세요! ① 좌측 방향지시등을 켜세요</div>
+      <div class="dep-msg" id="depMsg" aria-live="polite">출발하세요! ① 브레이크를 밟은 채 주차브레이크를 해제하세요</div>
       <ol class="dep-steps" id="depSteps">
-        <li data-dstep="light"><i>1</i><span>좌측 방향지시등 켜기</span></li>
-        <li data-dstep="gear"><i>2</i><span>기어 D · 주차브레이크 해제</span></li>
-        <li data-dstep="go"><i>3</i><span>가속페달로 출발</span></li>
-        <li data-dstep="off"><i>4</i><span class="beep-tx">🔊 삑! 지금 지시등 끄기</span></li>
+        <li data-dstep="pbrake"><i>1</i><span>브레이크 밟고 주차브레이크 해제</span></li>
+        <li data-dstep="gear"><i>2</i><span>기어 D(드라이브)</span></li>
+        <li data-dstep="light"><i>3</i><span>좌측 방향지시등 켜기</span></li>
+        <li data-dstep="go"><i>4</i><span>가속페달로 출발</span></li>
+        <li data-dstep="off"><i>5</i><span class="beep-tx">🔊 삑! 지금 지시등 끄기</span></li>
       </ol>
     </div>
 
@@ -794,18 +855,6 @@
           <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="5.2" r="2.6" fill="currentColor"/><path d="M7.5 21c0-5 1.3-8.4 3.8-10l6.7 8.2" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.5 21h9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span>
           <span class="tx"><b>안전띠</b><i class="st">미착용</i></span>
         </button>
-        <button type="button" class="pb" data-act="light" aria-pressed="false">
-          <span class="ic"><svg viewBox="0 0 24 24"><path d="M3.5 8.5h7.2c3.6 0 5.6 1.5 5.6 3.5s-2 3.5-5.6 3.5H3.5z" fill="currentColor"/><path d="M19.2 9l2.3 1M19.2 12h2.6M19.2 15l2.3-1" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></span>
-          <span class="tx"><b>전조등</b><i class="st">OFF</i></span>
-        </button>
-        <button type="button" class="pb" data-act="blinkL" aria-pressed="false">
-          <span class="ic"><svg viewBox="0 0 24 24"><path d="M15.5 4L6 12l9.5 8z" fill="currentColor"/></svg></span>
-          <span class="tx"><b>◀ 방향지시등</b><i class="st">OFF</i></span>
-        </button>
-        <button type="button" class="pb" data-act="blinkR" aria-pressed="false">
-          <span class="ic"><svg viewBox="0 0 24 24"><path d="M8.5 4L18 12l-9.5 8z" fill="currentColor"/></svg></span>
-          <span class="tx"><b>방향지시등 ▶</b><i class="st">OFF</i></span>
-        </button>
         <button type="button" class="pb" data-act="hazard" aria-pressed="false">
           <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3.2l10 17H2z" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/><path d="M12 9.4v5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17.1" r="1.3" fill="currentColor"/></svg></span>
           <span class="tx"><b>비상점멸등</b><i class="st">OFF</i></span>
@@ -813,10 +862,6 @@
         <button type="button" class="pb on" data-act="pbrake" aria-pressed="true">
           <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="2.3"/><path d="M9.8 16.2V7.8h3.1a2.7 2.7 0 0 1 0 5.4H9.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           <span class="tx"><b>주차브레이크</b><i class="st">ON</i></span>
-        </button>
-        <button type="button" class="pb" data-act="wiper" aria-pressed="false">
-          <span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20c2.6-8.2 7.4-12.6 14.2-14" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M7.5 21.2l6.6-2.6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="18.2" cy="5.8" r="1.9" fill="currentColor"/></svg></span>
-          <span class="tx"><b>와이퍼</b><i class="st">OFF</i></span>
         </button>
         <button type="button" class="pb" data-act="view" aria-pressed="false">
           <span class="ic"><svg viewBox="0 0 24 24"><path d="M2 12s3.8-6.4 10-6.4S22 12 22 12s-3.8 6.4-10 6.4S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="2.8" fill="currentColor"/></svg></span>
@@ -840,9 +885,29 @@
 
   <div id="controls">
     <div class="drive-row">
+      <div class="lever" id="leverL" role="group" aria-label="왼쪽 레버 — 방향지시등·전조등">
+        <button type="button" class="lv-head" id="lvLight" data-lv="light" aria-pressed="false" aria-label="전조등 다이얼 · 누르면 OFF→차폭등→하향등→상향등">
+          <span class="lv-ic" aria-hidden="true">💡</span><span class="lv-tx" id="lvLightTx">OFF</span>
+        </button>
+        <div class="lv-col" id="lvLcol">
+          <button type="button" class="lv-seg" data-lv="up" aria-pressed="false" aria-label="우측 방향지시등 (레버를 위로 스와이프)"><span class="lv-arr" aria-hidden="true">▲</span><span class="lv-lb">우측</span></button>
+          <button type="button" class="lv-seg" data-lv="mid" aria-pressed="true" aria-label="방향지시등 끄기 (가운데 ● 탭)"><span class="lv-dot" aria-hidden="true">●</span><span class="lv-lb">끄기</span></button>
+          <button type="button" class="lv-seg" data-lv="down" aria-pressed="false" aria-label="좌측 방향지시등 (레버를 아래로 스와이프)"><span class="lv-arr" aria-hidden="true">▼</span><span class="lv-lb">좌측</span></button>
+        </div>
+      </div>
       <div class="steer-wrap" id="steerWrap" aria-label="핸들 좌우 조향">
         <button type="button" class="sbtn" id="steerL" aria-label="왼쪽 조향"><span class="arr">◀</span><small>좌 조향</small></button>
         <button type="button" class="sbtn" id="steerR" aria-label="오른쪽 조향"><span class="arr">▶</span><small>우 조향</small></button>
+      </div>
+      <div class="lever" id="leverR" role="group" aria-label="오른쪽 레버 — 와이퍼">
+        <div class="lv-head" id="lvWiper" role="status" aria-label="와이퍼 현재 단계 OFF">
+          <span class="lv-ic" aria-hidden="true">💧</span><span class="lv-tx" id="lvWiperTx">OFF</span>
+        </div>
+        <div class="lv-col" id="lvRcol">
+          <button type="button" class="lv-seg" data-lv="up" aria-label="와이퍼 한 칸 올림 (레버를 위로 스와이프) — HI→LO→INT→OFF"><span class="lv-arr" aria-hidden="true">▲</span><span class="lv-lb">올림</span></button>
+          <div class="lv-dots" id="lvWDots" role="img" aria-label="와이퍼 단계 표시 OFF·INT·LO·HI"><i></i><i></i><i></i><i></i></div>
+          <button type="button" class="lv-seg" data-lv="down" aria-label="와이퍼 한 칸 내림 (레버를 아래로 스와이프) — OFF→INT→LO→HI"><span class="lv-arr" aria-hidden="true">▼</span><span class="lv-lb">내림</span></button>
+        </div>
       </div>
       <div class="pedals">
         <button type="button" class="pedal brake" id="btnBrake" aria-label="브레이크"><b>브레이크</b><small>꾹 누르기</small></button>
@@ -947,9 +1012,10 @@
   const START_POS = { x: 4.4, z: 1.8 };
   const DEFAULT_HINT = '지시가 나오면 제한시간 안에 조작하세요';
   const LIGHT_NAMES = ['OFF', '차폭등', '하향등', '상향등'];
+  const WIPER_NAMES = ['OFF', 'INT', 'LO', 'HI'];
   const SLOPE_G = 1.5;                                                      // 경사로 오르막 뒤로 밀림 가속도(m/s²)
   const RAMP_STOP = { xMin: 1.3, xMax: 7.5, zNear: -56.2, zFar: -61.8 };   // 경사로 오르막 3초 정지 구역
-  const ACCEL_ZONE = { xMin: -8.5, xMax: 0.3, zMin: -30.0, zMax: -8.0, needKmh: 20 };
+  const ACCEL_ZONE = { xMin: -8.5, xMax: 0.3, zMin: -30.0, zMax: -8.0, needKmh: 25, slowKmh: 20 };
   const FINISH = { z: 1.2, xMin: -8.5, xMax: -0.35 };
   const PARK = { zoneXMin: 12.5, zoneXMax: 31.9, zCurb: -32.45, bayXMin: 13.45, bayXMax: 29.35, bayZMin: -32.25, bayZMax: -28.0 };
   const SURPRISE = { zTrigger: -36.5, x: 5.3, z: -45.5, limit: 2.0 };
@@ -1037,7 +1103,7 @@
         q.push(mkStep('wiper2', key, '와이퍼 끄기', '5초 이내에 와이퍼를 끄세요.', 5, { itemNo, itemStep: 2, itemSteps: 2 }));
       }
     });
-    q.push(mkSay('기기조작 평가가 끝났습니다. 안전띠를 매고, 주차브레이크를 해제한 뒤, 좌측 방향지시등을 켜고 출발하세요.'));
+    q.push(mkSay('기기조작 평가가 끝났습니다. 브레이크를 밟은 채 주차브레이크를 해제하고, 기어를 드라이브에 넣은 뒤, 좌측 방향지시등을 켜고 출발하세요.'));
     return q;
   }
   function makeMkState() {
@@ -1064,42 +1130,58 @@
     {
       key: 'mk', no: 2, name: '기기조작 및 출발', icon: '🔑',
       desc: '시동을 걸고, 지시에 따라 4개 장치 중 무작위 2개를 조작한 뒤 출발합니다.',
-      mission: ['지시 멘트가 끝나고 5초 안에 조작 (기어변속은 10초)', '기어변속 · 전조등 · 방향지시등 · 와이퍼 4개 중 2개 무작위', '주차브레이크는 그대로 둔 채로 조작', '출발: ① 좌측 방향지시등 → ② 기어 D + 주차브레이크 해제 → ③ 출발 → ④ ‘삑!’ 소리 후 방향지시등 끄기'],
-      points: ['지시 중 조작 · 오조작 · 시간 초과 −5점', '주차브레이크를 풀면 −5점', '‘삑!’ 소리가 나기 전에 방향지시등을 끄면 안 돼요'],
+      mission: [
+        '지시 멘트가 끝나고 5초 안에 조작 (기어변속은 10초)',
+        '기어변속 · 전조등 · 방향지시등 · 와이퍼 4개 중 2개 무작위',
+        '주차브레이크는 그대로 둔 채로 조작',
+        '왼쪽 레버: ↓ 스와이프=좌측 방향지시등 · ↑=우측 · ●=끄기 · 다이얼=전조등 · → 밀면 상향등 · ← 당기면 하향등',
+        '오른쪽 레버: ↓ 한 칸 내림(OFF→INT→LO→HI) · ↑ 한 칸 올림',
+        '출발: ① 브레이크 밟고 주차브레이크 해제 → ② 기어 D → ③ 좌측 방향지시등 → ④ 출발 → ⑤ ‘삑!’ 소리 후 방향지시등 끄기',
+      ],
+      points: ['지시 중 조작 · 오조작 · 시간 초과 −5점', '주차브레이크를 풀면 −5점', '‘삑!’ 소리가 나기 전에 방향지시등을 끄면 안 돼요', 'PC에서는 숫자키 1~8로도 레버를 조작할 수 있어요'],
       action: '기기조작 및 출발 시작',
     },
     {
       key: 'ramp', no: 3, name: '경사로', icon: '⛰️',
       desc: '경사로 오르막의 3초 정지 구역에서 3초간 멈췄다가 출발합니다.',
-      mission: ['경사로 오르막 ‘3초 정지’ 구역에서 정지', '3초 정지 유지 → 출발해 경사로 통과', '브레이크를 계속 밟아 뒤로 밀리지 않게 유지'],
-      points: ['정지하지 않고 통과하면 −10점', '뒤로 밀리면 −10점', '경사로 진입 전 좌측 차로에서 진입'],
+      mission: ['경사로 오르막 ‘3초 정지’ 구역에서 정지 — 전면 유리에 정지선이 살짝 가려질 때 브레이크!', '3초 정지 유지 → 출발해 경사로 통과', '브레이크를 계속 밟아 뒤로 밀리지 않게 유지'],
+      points: ['정지하지 않고 통과하면 −10점', '뒤로 밀리면 −10점', '경사로 진입 전 좌측 차로에서 진입', '출발할 때 엑셀은 부드럽게'],
       action: '경사로 연습하기',
     },
     {
       key: 'accel', no: 4, name: '가속구간', icon: '⚡',
-      desc: '복귀 좌측 차로의 가속 구간을 20km/h 이상의 속도로 통과합니다.',
-      mission: ['가속 구간(좌측 차로)에서 20km/h 이상', '가속페달을 꾹 누른 채 통과'],
-      points: ['20km/h 미달이면 −10점', '구간에 들어가기 전에 속도를 올려 두면 쉬워요'],
+      desc: '복귀 좌측 차로의 가속 구간에서 25~30km/h까지 올린 뒤, 종료 지점 전 20km/h 이하로 감속합니다.',
+      mission: ['가속 구간(좌측 차로)에서 25km/h 이상 도달 (25~30km/h 권장)', '종료 지점 전 브레이크를 톡톡 밟아 20km/h 이하로 감속'],
+      points: ['25km/h 미달이면 −10점', '구간에 들어가기 전에 속도를 올려 두면 쉬워요', '종료 지점을 지나기 전에 20km/h 이하로 줄이세요'],
       action: '가속구간 연습하기',
     },
     {
       key: 'surprise', no: 5, name: '돌발', icon: '🚸',
       desc: '교차로 진입 순간 보행자가 나타납니다. 2초 안에 멈추고 비상점멸등을 켜세요.',
-      mission: ['보행자 등장 후 2초 이내 정지', '비상점멸등 점등', '정지 + 비상점멸등을 유지하면 대응 완료'],
+      mission: ['보행자 등장 후 2초 이내 정지', '비상점멸등 점등', '경보음이 끝나면 비상점멸등을 끄고 다시 출발'],
       points: ['대응하지 못하면 −10점', '브레이크와 비상점멸등 버튼을 빠르게!'],
       action: '돌발 연습하기',
     },
     {
       key: 'park', no: 6, name: '직각주차', icon: '🅿️',
       desc: '우측 직각주차 베이에 가지런히 정차한 뒤 후진으로 빠져나옵니다.',
-      mission: ['우측 베이 안에 차선에 맞춰 정렬 정차 (1초 이상)', '후진(R)으로 베이 탈출 → 차로로 복귀'],
+      mission: [
+        '공식 7단계: ① 우측 미러 잠금장치·황색선 일직선 → ② 핸들 우측 끝 → ③ 왼쪽 필러·연석 일치 → ④ 왼쪽 어깨 확인 → ⑤ 핸들 우측 1바퀴 전진(좌측 사이드미러) → ⑥ 모서리·가상 깃발 거리(사이드미러 2/3~1배) → ⑦ 핸들 좌측 끝·후진',
+        '일직선에서 멈춰 핸들 우측 1바퀴 반 후진 → 뒷타이어 검지선에서 정지 → 주차브레이크',
+        '나가기: 황색선·잠금장치 일직선 → 핸들 우측 끝 → 후진으로 탈출',
+        '우측 베이 안에 차선에 맞춰 정렬 정차 (1초 이상)',
+      ],
       points: ['베이 뒤 연석에 닿으면 −10점', '직각주차를 건너뛰면 −10점'],
       action: '직각주차 연습하기',
     },
     {
       key: 'cross', no: 7, name: '교차로', icon: '🚦',
       desc: '교차로 구간을 서행하며 좌우를 확인하고 경사로 방향으로 진행합니다.',
-      mission: ['교차로 구간 서행 통과', '좌우 확인 후 직진해 경사로 진입'],
+      mission: [
+        '교차로 구간 서행 통과 → 경사로 방향으로 진행',
+        '우회전: 우측 A필러 하단부에 연석이 가려질 때 핸들 회전',
+        '좌회전: 중앙선이 좌측 사이드미러 중간에 걸릴 때 핸들 회전 — 중앙선·가장자리선을 밟지 않기',
+      ],
       points: ['‘서행’ 표지판 구간은 천천히', '보행자 돌발은 ‘돌발’ 항목에서 따로 연습'],
       action: '교차로 연습하기',
     },
@@ -1129,23 +1211,26 @@
       focus: '#boardPanel',
     },
     {
-      title: '기기조작 패널 & 지시 규칙',
+      title: '레버 조작 & 지시 규칙',
       items: [
-        ['1', '오른쪽 <b>기기조작</b> 패널에서 조작해요: 시동·안전띠·전조등·방향지시등·비상점멸등·주차브레이크·와이퍼'],
-        ['2', '지시 멘트가 <b>끝나고 나서</b> 제한시간이 시작돼요 — 시동·전조등·방향지시등·와이퍼 5초, 기어변속 10초'],
-        ['3', '기어변속·전조등·방향지시등·와이퍼 <b>4개 중 2개</b>를 무작위로 평가해요'],
-        ['4', '지시와 다른 조작 −5점 · 시간 초과 −5점 · 주차브레이크 해제 −5점'],
+        ['1', '핸들 <b>왼쪽 레버</b>: 아래로 스와이프=좌측 방향지시등, 위로 스와이프=우측 방향지시등, 가운데 ●=끄기'],
+        ['2', '왼쪽 레버 끝 <b>전조등 다이얼</b>을 누르면 OFF→차폭등→하향등→상향등 · 레버를 앞으로 밀면 상향등, 당기면 하향등'],
+        ['3', '핸들 <b>오른쪽 레버</b>: 위·아래로 스와이프하면 와이퍼가 OFF→INT→LO→HI로 한 칸씩 바뀌어요'],
+        ['4', '오른쪽 <b>기기조작</b> 패널에는 시동·안전띠·비상점멸등·주차브레이크·시점 전환이 있어요'],
+        ['5', '지시 멘트가 <b>끝나고 나서</b> 제한시간이 시작돼요 — 시동·전조등·방향지시등·와이퍼 5초, 기어변속 10초 · 4개 중 2개 무작위'],
+        ['6', '지시와 다른 조작 −5점 · 시간 초과 −5점 · 주차브레이크 해제 −5점'],
       ],
-      note: '주차브레이크는 기기조작이 끝날 때까지 그대로 두세요!',
-      focus: '#panel',
+      note: '레버는 스와이프! 작은 화살표·●·다이얼은 눌러도 돼요. PC는 숫자키 1~8.',
+      focus: '#leverL',
     },
     {
       title: '출발 순서 — 삑! 소리 후에 끄기',
       items: [
-        ['1', '<b>좌측 방향지시등</b> 켜기'],
-        ['2', '<b>기어 D(드라이브)</b> + 주차브레이크 해제'],
-        ['3', '가속페달을 밟아 <b>출발</b>'],
-        ['4', '<b>‘삑!’ 소리</b>가 나면 → 그때 좌측 방향지시등 끄기!'],
+        ['1', '<b>브레이크를 밟은 채 주차브레이크 해제</b>'],
+        ['2', '<b>기어 D(드라이브)</b>에 넣기'],
+        ['3', '<b>좌측 방향지시등</b> 켜기'],
+        ['4', '가속페달을 밟아 <b>출발</b>'],
+        ['5', '<b>‘삑!’ 소리</b>가 나면 → 그때 좌측 방향지시등 끄기!'],
       ],
       note: '‘삑!’ 소리가 나기 전에 방향지시등을 끄면 안 돼요.',
       warn: '소리 전에 끄면 경고가 나와요. 방향지시등은 소리 후에 끄세요!',
@@ -1154,11 +1239,11 @@
     {
       title: '7개 코스 핵심 팁',
       items: [
-        ['3', '<b>경사로</b> — 오르막 3초 정지 구역에서 3초 정지'],
-        ['4', '<b>가속구간</b> — 20km/h 이상으로 통과'],
-        ['5', '<b>돌발</b> — 2초 이내 정지 + 비상점멸등'],
-        ['6', '<b>직각주차</b> — 베이에 정렬 정차 후 탈출'],
-        ['7', '<b>교차로</b> — 서행하며 좌우 확인'],
+        ['3', '<b>경사로</b> — 정지선이 살짝 가려질 때 정지, 3초 정지 후 출발'],
+        ['4', '<b>가속구간</b> — 25~30km/h까지 가속 후 종료 전 20km/h 이하로 감속'],
+        ['5', '<b>돌발</b> — 2초 이내 정지 + 비상점멸등, 경보음이 끝나면 끄고 출발'],
+        ['6', '<b>직각주차</b> — 우측 미러 일직선 → 핸들 우측 끝 → … 공식 7단계 (☰ 항목에서 확인)'],
+        ['7', '<b>교차로</b> — 서행하며 좌우 확인 · 우회전은 A필러 하단 연석, 좌회전은 중앙선이 좌측 사이드미러 중간에 걸릴 때'],
       ],
       note: '각 항목은 상단 ‘☰ 항목’에서 골라 따로 연습할 수 있어요.',
       focus: '#btnItems',
@@ -1173,7 +1258,7 @@
       // 차량
       carX: START_POS.x, carZ: START_POS.z, carY: 0, yaw: 0, speed: 0, steer: 0, steerTarget: 0,
       gear: 'P', engineOn: false, belt: false, lights: 0, blinker: 'none', hazard: false,
-      pbrake: true, wiper: false, view: 0,
+      pbrake: true, wiper: false, wiperLevel: 0, view: 0,
       throttle: 0, brake: 0,
       elapsed: 0, score: 100, moved: false, rpm: 0, wiperAngle: 0, wiperPhase: 0,
       // 채점 상태
@@ -1187,11 +1272,12 @@
       dep: { active: false, done: false, step: 'idle', beeped: false, beepAt: 0, warnAt: -9, doneAt: 0 },
       intro: { popupShown: false, done: false },
       crossDone: false,
+      fin: { active: false, step: 'idle', stopHold: 0, parkT0: 0, broadT0: 0, broadDur: 2.4, blinkOk: false, gearOk: null, pbrakeOk: null },
       prog,
       parkInBay: false, parkStopTime: 0, parkParked: false, parkCurbHit: false,
       rampReachedZone: false, rampStopTime: 0, rampStopDone: false, rampJudged: false, rampRollbackPen: false,
       turnaroundReached: false,
-      accelSeen: false, accelMaxKmh: 0, accelDone: false, accelJudged: false,
+      accelSeen: false, accelMaxKmh: 0, accelDone: false, accelJudged: false, accelExitJudged: false, accelSlowOk: null,
       surprise: null,
       finishWarned: false,
       testOver: false, disqualified: false, disqReason: '', result: null,
@@ -1235,6 +1321,17 @@
   document.querySelectorAll('.gbtn').forEach((b) => { gearBtns[b.dataset.gear] = b; });
   const bpCards = {};
   document.querySelectorAll('#bpGrid .bp-card').forEach((b) => { bpCards[b.dataset.bstep] = b; });
+  // v6: 좌/우 레버 요소
+  const lv = {
+    L: $('#leverL'), R: $('#leverR'),
+    lHead: $('#lvLight'), lHeadTx: $('#lvLightTx'),
+    lUp: $('#leverL .lv-seg[data-lv="up"]'), lMid: $('#leverL .lv-seg[data-lv="mid"]'), lDown: $('#leverL .lv-seg[data-lv="down"]'),
+    lCol: $('#lvLcol'),
+    wHead: $('#lvWiper'), wHeadTx: $('#lvWiperTx'),
+    rUp: $('#leverR .lv-seg[data-lv="up"]'), rDown: $('#leverR .lv-seg[data-lv="down"]'), rCol: $('#lvRcol'),
+    wDots: Array.prototype.slice.call(document.querySelectorAll('#lvWDots i')),
+    depTitle: $('#depTitle'),
+  };
 
   // ───────────────────────── Three.js 기본 ─────────────────────────
   // 소프트웨어 렌더러(SwiftShader 등) 감지 → 안티앨리어싱·해상도를 낮춰 느린 환경에서도 부드럽게
@@ -1647,7 +1744,7 @@
     wstrip(0.13, 22.0, ACCEL_ZONE.xMin + 0.09, -19.0, M_W.yellow, 0, 0.017);
     wstrip(0.13, 22.0, ACCEL_ZONE.xMax - 0.09, -19.0, M_W.yellow, 0, 0.017);
     wgroundText('가속 구간', -4.1, -26.0, 4.6, 2.3, { opacity: 0.85, ry: Math.PI, color: '#FFE400' });
-    wgroundText('20km/h', -4.1, -10.2, 4.4, 2.2, { opacity: 0.85, ry: Math.PI, color: '#f5f6f1' });
+    wgroundText('20km/h 이하', -4.1, -10.2, 4.4, 2.2, { opacity: 0.85, ry: Math.PI, color: '#f5f6f1' });
     [-21.0, -15.0].forEach((z) => {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 2.2), new THREE.MeshBasicMaterial({ map: arrowTex, transparent: true, depthWrite: false, opacity: 0.92 }));
       m.rotation.x = -Math.PI / 2; m.rotation.z = Math.PI; m.position.set(-4.1, 0.019, z); wadd(m);
@@ -1703,7 +1800,7 @@
     makeSign('yellowDiamond', '경사로', null, 10.2, -51.8, 2.1, 1.0);
     makeSign('blueBoard', '회차', '↩', 13.8, -83.5, 2.1, 1.0);
     makeSign('yellowDiamond', '서행', null, 9.2, -94.0, 2.05, 0.9, 0.4);
-    makeSign('blueBoard', '가속', '20km/h', -9.6, -28.5, 2.1, 0.95, Math.PI);
+    makeSign('blueBoard', '가속', '25~30km/h', -9.6, -28.5, 2.1, 0.95, Math.PI);
     makeSign('blueBoard', '종료', null, -9.6, -0.4, 2.15, 0.95, Math.PI);
 
     // ── 건물 ──
@@ -2243,16 +2340,20 @@
         ? { idx, name: '직각주차 탈출', hint: '후진해 주차 베이를 빠져나오세요' }
         : (S.parkInBay
           ? { idx, name: '직각주차 정차', hint: '브레이크를 계속 밟아 정차 유지' }
-          : { idx, name: '직각주차', hint: '우측 베이에 정차 후 탈출' });
+          : { idx, name: '직각주차', hint: '우측 베이 정렬 정차 → 후진 탈출' });
       case 2: return (S.surprise && S.surprise.active && !S.surprise.judged)
         ? { idx, name: '돌발 상황 대응', hint: '2초 이내 정지 + 비상점멸등' }
         : { idx, name: '교차로 진입', hint: '교차로 진입 · 돌발 상황 주의' };
       case 3: return S.rampStopDone
         ? { idx, name: '경사로 통과', hint: '그대로 경사로를 내려가세요' }
-        : { idx, name: '경사로 3초 정지', hint: '오르막 정지 구역에서 3초 정지' };
-      case 4: return { idx, name: '회차 · 복귀', hint: '회차 후 좌측 차로로 복귀' };
-      case 5: return { idx, name: '가속 구간 (20km/h 이상)', hint: S.carZ > -30 ? '20km/h 이상으로 통과' : '좌측 차로로 복귀하세요' };
-      case 6: return { idx, name: '종료선', hint: '우측 방향지시등 켜고 통과' };
+        : { idx, name: '경사로 3초 정지', hint: S.rampStopTime > 0 ? '브레이크 유지 · 3초 정지 중' : '정지선이 살짝 가려질 때 정지 · 3초 유지' };
+      case 4: return { idx, name: '회차 · 복귀', hint: '회차 후 좌측 차로 복귀 · 좌회전은 중앙선이 좌측 사이드미러 중간' };
+      case 5: return S.accelDone
+        ? { idx, name: '가속 구간 · 20km/h 이하 감속', hint: S.accelExitJudged ? '좌측 차로로 복귀하세요' : '종료 지점 전 20km/h 이하로 감속하세요' }
+        : { idx, name: '가속 구간 (25km/h 이상)', hint: S.carZ > -30 ? '25~30km/h 가속 → 종료 전 20km/h 이하 감속' : '좌측 차로로 복귀하세요' };
+      case 6: return (S.accelDone && !S.accelExitJudged)
+        ? { idx, name: '가속 구간 · 20km/h 이하 감속', hint: '종료 지점 전 20km/h 이하로 감속하세요' }
+        : { idx, name: '종료선', hint: '우측 방향지시등 켜고 통과' };
       default: return { idx: -1, name: '시험 종료', hint: '' };
     }
   }
@@ -2984,15 +3085,16 @@
     updatePanel();
     beginDeparture(tSim);
   }
-  // ───────────────────────── v5: 출발 순서 안내 ─────────────────────────
-  // 출발하세요 → ① 좌측 방향지시등 → ② 기어 D + 주차브레이크 해제 → ③ 출발
-  //  → ‘삑-’ 소리 + 시각 배지 → ④ 그 후에 좌측 방향지시등 끄기 (소리 전에 끄면 경고)
-  const DEP_STEPS = ['light', 'gear', 'go', 'off'];
-  const DEP_NUM = { light: '①', gear: '②', go: '③', off: '④', done: '완료' };
+  // ───────────────────────── v5: 출발 순서 안내 (v6: 영상 순서로 정렬) ─────────────────────────
+  // 출발하세요 → ① 브레이크 밟고 주차브레이크 해제 → ② 기어 D → ③ 좌측 방향지시등 → ④ 출발
+  //  → ‘삑-’ 소리 + 시각 배지 → ⑤ 그 후에 좌측 방향지시등 끄기 (소리 전에 끄면 경고)
+  const DEP_STEPS = ['pbrake', 'gear', 'light', 'go', 'off'];
+  const DEP_NUM = { pbrake: '①', gear: '②', light: '③', go: '④', off: '⑤', done: '완료' };
   const DEP_MSG = {
-    light: '출발하세요! ① 좌측 방향지시등을 켜세요',
-    gear: '② 기어 D(드라이브)로 바꾸고 주차브레이크를 해제하세요',
-    go: '③ 가속페달을 밟아 출발하세요!',
+    pbrake: '출발하세요! ① 브레이크를 밟은 채 주차브레이크를 해제하세요',
+    gear: '② 기어를 D(드라이브)에 넣으세요',
+    light: '③ 좌측 방향지시등을 켜세요',
+    go: '④ 가속페달을 밟아 출발하세요!',
     off: '🔊 삑! 이제 방향지시등을 끄세요',
     done: '출발 완료! 직각주차 구간으로 이동하세요',
   };
@@ -3002,11 +3104,11 @@
   function beginDeparture(t) {
     const D = S.dep;
     if (D.active || D.done) return;
-    D.active = true; D.beeped = false; D.done = false; D.step = 'light'; D.beepAt = 0; D.warnAt = -9;
+    D.active = true; D.beeped = false; D.done = false; D.step = 'pbrake'; D.beepAt = 0; D.warnAt = -9;
     setFlow('dep');
-    mkShowBanner(DEP_MSG.light, 'info');
+    mkShowBanner(DEP_MSG.pbrake, 'info');
     beep(760, 0.08);
-    if (S.mk.tts) speakNote('출발하세요. 왼쪽 방향지시등을 켜고, 기어를 드라이브에 넣은 뒤 출발하세요.');
+    if (S.mk.tts) speakNote('출발하세요. 브레이크를 밟은 채 주차브레이크를 풀고, 기어를 드라이브에 넣고, 왼쪽 방향지시등을 켠 뒤 출발하세요.');
     updateDepHud(t, true);
     layoutOverlays();
   }
@@ -3014,6 +3116,7 @@
   function updateDepHud(t, force) {
     if (!els.depHud) return;
     const D = S.dep;
+    if (D.done && S.fin && S.fin.active) return;
     const step = D.done ? 'done' : D.step;
     const msg = D.done ? DEP_MSG.done : (DEP_MSG[step] || '');
     const sig = step + '|' + msg + '|' + (D.beeped ? '1' : '0');
@@ -3044,20 +3147,21 @@
     };
     const moved = Math.hypot(S.carX - START_POS.x, S.carZ - START_POS.z);
     // 순서를 건너뛰고 먼저 출발해 버린 경우에도 ‘삑-’ 신호는 똑같이 울린다
-    if ((D.step === 'light' || D.step === 'gear') && (S.started || moved >= 4.0)) {
+    if ((D.step === 'pbrake' || D.step === 'gear' || D.step === 'light') && (S.started || moved >= 4.0)) {
       D.step = 'go';
     }
-    if (D.step === 'light' && S.blinker === 'left') {
+    if (D.step === 'pbrake' && !S.pbrake) {
       D.step = 'gear'; beep(880, 0.06);
       mkShowBanner(DEP_MSG.gear, 'info');
     }
-    if (D.step === 'gear') {
-      if (S.blinker !== 'left') earlyOff();
-      else if (S.gear === 'D' && !S.pbrake && S.belt) {
-        D.step = 'go'; beep(880, 0.06);
-        mkShowBanner(DEP_MSG.go, 'info');
-        if (S.mk.tts) speakNote('출발하세요.');
-      }
+    if (D.step === 'gear' && S.gear === 'D') {
+      D.step = 'light'; beep(880, 0.06);
+      mkShowBanner(DEP_MSG.light, 'info');
+    }
+    if (D.step === 'light' && S.blinker === 'left') {
+      D.step = 'go'; beep(880, 0.06);
+      mkShowBanner(DEP_MSG.go, 'info');
+      if (S.mk.tts) speakNote('출발하세요.');
     }
     if (D.step === 'go') {
       if (!S.started && S.blinker !== 'left') earlyOff();
@@ -3083,6 +3187,118 @@
       }
     }
     updateDepHud(t, false);
+  }
+
+  // ───────────────────────── v6: 도착 3스텝 ─────────────────────────
+  // ① 종료선 통과 전 우측 방향지시등 (미점등 −5)
+  // ② 정차 후 P(파킹) 기어 + 주차브레이크 (미이행 각 −5)
+  // ③ 합격 방송 전 안전벨트 조기 해제 = 실격
+  const FIN_DEFS = [
+    { k: 'fin1', label: '종료선 전 우측 방향지시등' },
+    { k: 'fin2', label: '정차 후 P 기어 + 주차브레이크' },
+    { k: 'fin3', label: '합격 방송 전 안전벨트 유지' },
+  ];
+  const DEP_STEPS_HTML =
+    '<li data-dstep="pbrake"><i>1</i><span>브레이크 밟고 주차브레이크 해제</span></li>' +
+    '<li data-dstep="gear"><i>2</i><span>기어 D(드라이브)</span></li>' +
+    '<li data-dstep="light"><i>3</i><span>좌측 방향지시등 켜기</span></li>' +
+    '<li data-dstep="go"><i>4</i><span>가속페달로 출발</span></li>' +
+    '<li data-dstep="off"><i>5</i><span class="beep-tx">🔊 삑! 지금 지시등 끄기</span></li>';
+  function renderDepHudMode(mode) {
+    if (!els.depSteps) return;
+    if (mode === 'finish') {
+      if (lv.depTitle) lv.depTitle.textContent = '도착 순서';
+      els.depSteps.innerHTML = FIN_DEFS.map((f, i) => '<li data-dstep="' + f.k + '"><i>' + (i + 1) + '</i><span>' + f.label + '</span></li>').join('');
+      if (els.depHud) els.depHud.setAttribute('aria-label', '도착 순서 안내');
+    } else {
+      if (lv.depTitle) lv.depTitle.textContent = '출발 순서';
+      els.depSteps.innerHTML = DEP_STEPS_HTML;
+      if (els.depHud) els.depHud.setAttribute('aria-label', '출발 순서 안내');
+    }
+    depRef.sig = '';
+  }
+  function beginFinish(t) {
+    const F = S.fin;
+    F.active = true; F.step = 'stop'; F.stopHold = 0; F.parkT0 = 0; F.broadT0 = 0; F.broadDur = 2.4;
+    F.blinkOk = S.blinker === 'right';
+    F.gearOk = null; F.pbrakeOk = null;
+    setFlow('finish');
+    renderDepHudMode('finish');
+    beep(760, 0.08);
+    mkShowBanner('종료! ② 브레이크로 정지한 뒤 P 기어 + 주차브레이크', 'info');
+    if (S.mk.tts) speakNote('종료 구간을 통과했습니다. 정지한 뒤 기어를 파킹에 넣고 주차브레이크를 걸어 주세요.');
+    updateFinishHud(t, true);
+    layoutOverlays();
+  }
+  function finishAnnounce() {
+    const F = S.fin;
+    F.step = 'broadcast'; F.broadT0 = tSim; F.broadDur = 2.4;
+    beep(660, 0.1); setTimeout(() => beep(880, 0.1), 120); setTimeout(() => beep(1040, 0.16), 250);
+    mkShowBanner('③ 합격 방송 중… 안전벨트를 풀지 마세요!', 'ok');
+    if (S.mk.tts) speakNote('확인되었습니다. 안전벨트를 풀지 마세요.');
+  }
+  function updateFinish(dt, t) {
+    const F = S.fin;
+    if (!F.active) return;
+    // ③ 합격 방송 전 안전벨트 해제 → 실격
+    if (!S.belt) {
+      S.disqReason = '합격 방송 전 안전벨트 조기 해제';
+      finalizeTest('disq');
+      return;
+    }
+    if (F.step === 'stop') {
+      if (Math.abs(S.speed) < 0.05) F.stopHold += dt; else F.stopHold = 0;
+      if (F.stopHold >= 0.4) {
+        F.step = 'park'; F.parkT0 = t;
+        beep(880, 0.06);
+        mkShowBanner('② 기어를 P(파킹)에 넣고 주차브레이크를 올리세요', 'info');
+      }
+    } else if (F.step === 'park') {
+      const okG = S.gear === 'P', okP = S.pbrake;
+      if (okG && okP) {
+        F.gearOk = true; F.pbrakeOk = true;
+        finishAnnounce();
+      } else if (t - F.parkT0 >= 5.0) {
+        F.gearOk = okG; F.pbrakeOk = okP;
+        if (!okG) penalize('finish_gear', 5, '정차 후 P(파킹) 기어 미이행');
+        if (!okP) penalize('finish_pbrake', 5, '정차 후 주차브레이크 미이행');
+        finishAnnounce();
+      }
+    } else if (F.step === 'broadcast') {
+      if (t - F.broadT0 >= F.broadDur) { finalizeTest('finish'); return; }
+    }
+    updateFinishHud(t, false);
+  }
+  const finRef = { sig: '' };
+  function updateFinishHud(t, force) {
+    if (!els.depHud) return;
+    const F = S.fin;
+    const okG = S.gear === 'P', okP = S.pbrake;
+    let msg = '', badge = '';
+    if (F.step === 'stop') { msg = '도착! ② 브레이크를 밟아 정지하세요'; badge = '②'; }
+    else if (F.step === 'park') { msg = '② 기어 P ' + (okG ? '✓' : '✗') + ' · 주차브레이크 ' + (okP ? '✓' : '✗') + (okG && okP ? ' · 완료!' : ' — 둘 다 맞추세요'); badge = '②'; }
+    else if (F.step === 'broadcast') { msg = '③ 합격 방송 중… 안전벨트를 풀지 마세요!'; badge = '③'; }
+    else if (F.step === 'done') { msg = '도착 완료! 수고하셨습니다'; badge = '✓'; }
+    const sig = F.step + '|' + msg + '|' + (F.blinkOk ? '1' : '0') + '|' + (F.gearOk === null ? '-' : (F.gearOk ? '1' : '0')) + '|' + (F.pbrakeOk === null ? '-' : (F.pbrakeOk ? '1' : '0'));
+    if (!force && finRef.sig === sig) return;
+    finRef.sig = sig;
+    els.depMsg.textContent = msg;
+    els.depBadge.textContent = badge;
+    els.depHud.dataset.beep = '0';
+    Array.prototype.forEach.call(els.depSteps.children, (li) => {
+      const k = li.dataset.dstep;
+      li.classList.remove('active', 'done', 'bad');
+      if (k === 'fin1') { if (F.blinkOk) li.classList.add('done'); else li.classList.add('bad'); }
+      else if (k === 'fin2') {
+        if (F.step === 'stop' || F.step === 'park') li.classList.add('active');
+        else if (F.gearOk && F.pbrakeOk) li.classList.add('done');
+        else li.classList.add('bad');
+      } else if (k === 'fin3') {
+        if (F.step === 'broadcast') li.classList.add('active');
+        else if (F.step === 'done') li.classList.add('done');
+      }
+    });
+    layoutOverlays();
   }
   function updateMkExam(dt, t) {
     const M = S.mk;
@@ -3114,14 +3330,14 @@
   const mkRef = { sig: '', count: '', bar: '', logSig: '', tts: '' };
   function mkHintFor(M) {
     const c = M.cur;
-    if (M.done) return '안전띠 → 주차브레이크 해제 → 좌측 방향지시등 → 출발';
+    if (M.done) return '주차브레이크 해제 → 기어 D → 좌측 방향지시등 → 출발';
     if (M.speechPending) return '음성 안내가 끝나면 제한시간이 시작됩니다';
     if (!c || c.type !== 'step') return '4개 항목 중 2개 무작위 · 초과·오조작 −5점';
     if (c.itemKey === 'engine') return '지시가 끝난 뒤 5초 안에 시동을 켜세요';
     if (c.itemKey === 'gear') return 'D(드라이브) → P(파킹) 순서';
-    if (c.itemKey === 'light') return '하향등 켜기 → 상향등 → 하향 전환 후 끄기';
-    if (c.itemKey === 'blink') return (M.dir === 'left' ? '좌측' : '우측') + ' 방향지시등 켜기 → 끄기';
-    if (c.itemKey === 'wiper') return '와이퍼 작동 → 끄기';
+    if (c.itemKey === 'light') return '다이얼 탭: OFF→차폭등→하향등→상향등 · 밀면 상향등 · 당기면 하향등';
+    if (c.itemKey === 'blink') return (M.dir === 'left' ? '아래로 스와이프 = 좌측' : '위로 스와이프 = 우측') + ' 방향지시등 → 가운데 ●로 끄기';
+    if (c.itemKey === 'wiper') return '오른쪽 레버 아래로 = 한 칸 내림(INT) · 위로 = 한 칸 올림(OFF)';
     return '';
   }
   function updateMkHud(t, force) {
@@ -3142,7 +3358,7 @@
     } else if (phase === 'gap') {
       instr = M.lastMsg || (c ? c.instr : ''); state = '확인'; unit = ''; ratio = 0;
     } else if (phase === 'done') {
-      instr = '기기조작 평가 완료 · 안전띠 → 주차브레이크 해제 → 좌측 방향지시등 → 출발';
+      instr = '기기조작 평가 완료 · 주차브레이크 해제 → 기어 D → 좌측 방향지시등 → 출발';
       state = '완료'; unit = ''; ratio = 1;
     }
     let prog = '준비';
@@ -3190,6 +3406,7 @@
 
   function updateExam(dt, t, px, pz) {
     if (S.testOver) return;
+    if (S.fin.active) { updateFinish(dt, t); return; }
     updateMkExam(dt, t);
     syncProgActive();
     const kmh = Math.abs(S.speed) * 3.6;
@@ -3369,7 +3586,7 @@
       if (S.prog.turn === 'pending' || S.prog.turn === 'active') S.prog.turn = 'done';
     }
 
-    // ── 7) 가속 구간 (20km/h 이상) ──
+    // ── 7) 가속 구간 (25~30km/h 가속 → 종료 지점 전 20km/h 이하로 감속) ──
     const inAccel = S.carX >= ACCEL_ZONE.xMin && S.carX <= ACCEL_ZONE.xMax && S.carZ <= ACCEL_ZONE.zMax && S.carZ >= ACCEL_ZONE.zMin;
     if (inAccel) {
       S.accelSeen = true;
@@ -3377,17 +3594,29 @@
       if (!S.accelDone && kmh >= ACCEL_ZONE.needKmh) {
         S.accelDone = true;
         if (S.prog.accel !== 'bad') S.prog.accel = 'done';
-        S.lastEvent = { id: 'accel_ok', pts: 0, label: '가속 구간 20km/h 통과', t: S.elapsed };
-        setMsg('가속 구간 20km/h 통과!', 'ok', 2000);
+        S.lastEvent = { id: 'accel_ok', pts: 0, label: '가속 구간 25km/h 달성', t: S.elapsed };
+        setMsg('가속 구간 25km/h 달성! 종료 지점 전 20km/h 이하로 감속하세요', 'ok', 2600);
       }
-    } else if (S.accelSeen && !S.accelDone && !S.accelJudged && S.carZ > ACCEL_ZONE.zMax && S.carX > -8.6 && S.carX < 0.6) {
-      S.accelJudged = true;
-      if (penalize('accel_fail', 10, '가속 구간 20km/h 미달')) S.prog.accel = 'bad';
-      setMsg('감점 -10 · 가속 구간 20km/h 미달', 'warn', 2400);
+    } else if (S.accelSeen && !S.accelExitJudged && (S.carZ > ACCEL_ZONE.zMax || S.carZ < ACCEL_ZONE.zMin) && S.carX > -8.6 && S.carX < 0.6) {
+      S.accelExitJudged = true;
+      if (S.accelDone) {
+        if (kmh <= ACCEL_ZONE.slowKmh) {
+          S.accelSlowOk = true;
+          S.lastEvent = { id: 'accel_slow_ok', pts: 0, label: '가속 구간 · 20km/h 이하 감속 확인', t: S.elapsed };
+          setMsg('가속 구간 통과! 20km/h 이하로 감속 완료', 'ok', 2200);
+        } else {
+          S.accelSlowOk = false;
+          setMsg('감속 확인 · 20km/h 이하로 감속하세요!', 'warn', 2600);
+        }
+      } else if (!S.accelJudged) {
+        S.accelJudged = true;
+        if (penalize('accel_fail', 10, '가속 구간 25km/h 미달')) S.prog.accel = 'bad';
+        setMsg('감점 -10 · 가속 구간 25km/h 미달', 'warn', 2400);
+      }
     }
 
     // ── 8) 종료선 ──
-    if (pz < FINISH.z && S.carZ >= FINISH.z && S.carX >= FINISH.xMin && S.carX <= FINISH.xMax) {
+    if (!S.fin.active && pz < FINISH.z && S.carZ >= FINISH.z && S.carX >= FINISH.xMin && S.carX <= FINISH.xMax) {
       if (!S.turnaroundReached) {
         if (!S.finishWarned) { S.finishWarned = true; setMsg('종료선입니다. 경사로와 회차 구간을 먼저 통과하세요', 'warn', 2400); }
       } else {
@@ -3406,7 +3635,7 @@
         }
         if (S.prog.turn === 'pending' || S.prog.turn === 'active') S.prog.turn = 'done';
         if (S.prog.accel === 'pending' || S.prog.accel === 'active') {
-          if (S.accelSeen) penalize('accel_fail', 10, '가속 구간 20km/h 미달');
+          if (S.accelSeen) penalize('accel_fail', 10, '가속 구간 25km/h 미달');
           else penalize('accel_skip', 10, '가속 구간 미이행');
           S.prog.accel = 'bad';
         }
@@ -3416,7 +3645,7 @@
         } else {
           if (penalize('finish_blink', 5, '종료선 통과 시 우측 방향지시등 미점등')) S.prog.finish = 'bad';
         }
-        finalizeTest('finish');
+        beginFinish(t);
         return;
       }
     }
@@ -3614,11 +3843,11 @@
 
   // ───────────────────────── v5: 항목별 바로 연습(점프) ─────────────────────────
   const JUMP_SET = {
-    ramp: { x: 4.4, z: -46.5, yaw: 0, prog: { start: 'done', parking: 'done', surprise: 'done' }, surpriseClear: true, hint: '경사로 오르막 3초 정지 구역에서 3초 정지하세요' },
-    accel: { x: -4.2, z: -3.0, yaw: 0, prog: { start: 'done', parking: 'done', surprise: 'done', ramp: 'done', turn: 'done' }, surpriseClear: true, hint: '가속 구간에서 20km/h 이상으로 통과하세요' },
-    surprise: { x: 4.4, z: -29.0, yaw: 0, prog: { start: 'done', parking: 'done' }, surpriseClear: false, hint: '앞으로 가다 보행자가 나타나면 2초 안에 정지 + 비상점멸등!' },
-    park: { x: 4.4, z: -19.5, yaw: 0, prog: { start: 'done' }, surpriseClear: false, hint: '우측 주차 베이에 정렬 정차한 뒤 후진으로 탈출하세요' },
-    cross: { x: 4.4, z: -37.8, yaw: 0, prog: { start: 'done', parking: 'done' }, surpriseClear: true, hint: '서행하며 교차로를 통과해 경사로 쪽으로 가세요' },
+    ramp: { x: 4.4, z: -46.5, yaw: 0, prog: { start: 'done', parking: 'done', surprise: 'done' }, surpriseClear: true, hint: '오르막 — 정지선이 살짝 가려질 때 정지, 3초 정지하세요' },
+    accel: { x: -4.2, z: -3.0, yaw: 0, prog: { start: 'done', parking: 'done', surprise: 'done', ramp: 'done', turn: 'done' }, surpriseClear: true, hint: '가속 구간에서 25~30km/h까지 가속한 뒤 종료 전 20km/h 이하로 감속하세요' },
+    surprise: { x: 4.4, z: -29.0, yaw: 0, prog: { start: 'done', parking: 'done' }, surpriseClear: false, hint: '보행자가 나타나면 2초 안에 정지 + 비상점멸등, 경보음이 끝나면 끄고 출발!' },
+    park: { x: 4.4, z: -19.5, yaw: 0, prog: { start: 'done' }, surpriseClear: false, hint: '우측 미러 일직선 → 핸들 우측 끝 … 베이에 정렬 정차 후 후진 탈출' },
+    cross: { x: 4.4, z: -37.8, yaw: 0, prog: { start: 'done', parking: 'done' }, surpriseClear: true, hint: '서행 통과 · 우회전은 A필러 하단 연석, 좌회전은 중앙선이 좌측 사이드미러 중간' },
   };
   function jumpToSection(key) {
     if (key === 'boarding') { resetTest('board'); return; }
@@ -3661,7 +3890,8 @@
     ttsStop();
     updatePanel(); drawCluster(0, true); updateScoreBoard(0, true); drawMiniMap();
     mkRef.sig = ''; mkRef.count = ''; mkRef.bar = ''; mkRef.logSig = ''; mkRef.tts = '';
-    depRef.sig = '';
+    renderDepHudMode('depart');
+    finRef.sig = '';
     updateMkHud(0, true);
     updateDepHud(0, true);
     mkShowBanner(DEFAULT_HINT, 'info');
@@ -3770,12 +4000,8 @@
     };
     st('engine', S.engineOn, S.engineOn ? 'ON' : 'OFF');
     st('belt', S.belt, S.belt ? '착용' : '미착용');
-    st('light', S.lights > 0, LIGHT_NAMES[S.lights]);
-    st('blinkL', S.blinker === 'left', S.blinker === 'left' ? '좌측' : 'OFF');
-    st('blinkR', S.blinker === 'right', S.blinker === 'right' ? '우측' : 'OFF');
     st('hazard', S.hazard, S.hazard ? '점멸' : 'OFF');
     st('pbrake', S.pbrake, S.pbrake ? 'ON' : 'OFF');
-    st('wiper', S.wiper, S.wiper ? '작동' : 'OFF');
     st('view', S.view === 1, S.view === 1 ? '전방 주시' : '1인칭');
     // 기어 버튼
     Object.keys(gearBtns).forEach((g) => {
@@ -3783,6 +4009,39 @@
       gearBtns[g].classList.toggle('on', on);
       gearBtns[g].setAttribute('aria-pressed', on ? 'true' : 'false');
     });
+    updateLeverUI(tSim);
+  }
+
+  // v6: 좌/우 레버 상태 표시 (점멸 리듬 · aria · 단계 표시)
+  function updateLeverUI(t) {
+    if (!lv.L || !lv.R) return;
+    const now = (typeof t === 'number') ? t : tSim;
+    const bl = blinkOn(now);
+    // ── 왼쪽 레버: 방향지시등 ──
+    const lOn = S.blinker === 'left', rOn = S.blinker === 'right';
+    const hz = !!S.hazard;
+    lv.lDown.classList.toggle('on', lOn && !hz);
+    lv.lDown.classList.toggle('hz', hz);
+    lv.lDown.classList.toggle('lit', (lOn || hz) && bl);
+    lv.lUp.classList.toggle('on', rOn && !hz);
+    lv.lUp.classList.toggle('hz', hz);
+    lv.lUp.classList.toggle('lit', (rOn || hz) && bl);
+    lv.lMid.classList.toggle('on', S.blinker === 'none' && !hz);
+    lv.lDown.setAttribute('aria-pressed', lOn ? 'true' : 'false');
+    lv.lUp.setAttribute('aria-pressed', rOn ? 'true' : 'false');
+    lv.lMid.setAttribute('aria-pressed', (S.blinker === 'none' && !hz) ? 'true' : 'false');
+    // ── 왼쪽 레버 머리: 전조등 다이얼 ──
+    const lName = LIGHT_NAMES[S.lights] || 'OFF';
+    lv.lHead.classList.toggle('on', S.lights > 0);
+    lv.lHead.setAttribute('aria-pressed', S.lights > 0 ? 'true' : 'false');
+    lv.lHead.setAttribute('aria-label', '전조등 다이얼 · 현재 ' + lName + ' · 누르면 OFF→차폭등→하향등→상향등');
+    if (lv.lHeadTx && lv.lHeadTx.textContent !== lName) lv.lHeadTx.textContent = lName;
+    // ── 오른쪽 레버: 와이퍼 단계 ──
+    const wName = WIPER_NAMES[clamp(S.wiperLevel | 0, 0, 3)];
+    lv.wHead.classList.toggle('on', S.wiperLevel > 0);
+    lv.wHead.setAttribute('aria-label', '와이퍼 현재 단계 ' + wName);
+    if (lv.wHeadTx && lv.wHeadTx.textContent !== wName) lv.wHeadTx.textContent = wName;
+    for (let i = 0; i < lv.wDots.length; i++) lv.wDots[i].classList.toggle('on', i === S.wiperLevel);
   }
 
   function toggleEngine() {
@@ -3802,7 +4061,7 @@
       S.rpm = 900;
       updatePanel();
       if (!M.done && M.phase === 'timer' && M.cur && M.cur.kind === 'engine') { mkPassStep(tSim, '시동 ON'); return; }
-      setMsg('시동 ON · 안전띠 → 주차브레이크 해제 → 좌측 방향지시등 → 출발', 'ok', 3200);
+      setMsg('시동 ON · 주차브레이크 해제 → 기어 D → 좌측 방향지시등 → 출발', 'ok', 3200);
     } else {
       setMsg('시동 OFF', 'info', 1600);
     }
@@ -3815,11 +4074,11 @@
     else setMsg(S.engineOn ? '안전띠 미착용! 주행 전 꼭 착용하세요' : '안전띠를 풀었어요', S.engineOn ? 'warn' : 'info', 2000);
     updatePanel();
   }
-  function cycleLight() {
+  function setLights(n) {
     if (S.testOver) return;
     const M = S.mk;
     if (mkGate('light')) return;
-    S.lights = (S.lights + 1) % 4;
+    S.lights = ((n % 4) + 4) % 4;
     if (S.lights !== 0) S.checked.light = true;
     updatePanel();
     if (M.phase === 'timer' && M.cur && M.cur.itemKey === 'light') {
@@ -3827,6 +4086,25 @@
       return;
     }
     setMsg('전조등 · ' + LIGHT_NAMES[S.lights] + (S.lights >= 2 ? ' 켜짐' : ''), 'info', 1500);
+  }
+  function cycleLight() { setLights(S.lights + 1); }
+  // 왼쪽 레버 가로 스와이프: → 밀기 = 상향등(하향등일 때) / ← 당기기 = 하향등(상향등일 때)
+  function highBeamPush() {
+    if (S.testOver) return;
+    if (S.lights === 2) { setLights(3); return; }
+    if (S.lights === 3) { setMsg('이미 상향등이에요', 'info', 1200); return; }
+    setMsg('먼저 전조등(하향등)을 켜세요 — 레버 끝 다이얼을 누르면 켜져요', 'info', 1600);
+  }
+  function highBeamPull() {
+    if (S.testOver) return;
+    if (S.lights === 3) { setLights(2); return; }
+    if (S.lights === 2) { setMsg('이미 하향등이에요', 'info', 1200); return; }
+    setMsg('켜진 전조등이 없어요', 'info', 1200);
+  }
+  function blinkerOff() {
+    if (S.testOver) return;
+    if (S.blinker !== 'none') toggleBlinker(S.blinker);
+    else setMsg('방향지시등 OFF', 'info', 1000);
   }
   function toggleBlinker(side) {
     if (S.testOver) return;
@@ -3870,19 +4148,22 @@
     }
     setMsg(S.pbrake ? '주차브레이크 ON' : '주차브레이크 해제', S.pbrake ? 'info' : 'ok', 1600);
   }
-  function toggleWiper() {
+  // v6: 오른쪽 레버 — 와이퍼 단계 OFF(0)·INT(1)·LO(2)·HI(3). S.wiper 불리언은 wiperLevel>0 으로 동기화
+  function setWiperLevel(n) {
     if (S.testOver) return;
     const M = S.mk;
     if (mkGate('wiper')) return;
-    S.wiper = !S.wiper;
+    S.wiperLevel = clamp(n | 0, 0, 3);
+    S.wiper = S.wiperLevel > 0;
     if (S.wiper) S.checked.wiper = true;
     updatePanel();
     if (M.phase === 'timer' && M.cur && M.cur.itemKey === 'wiper') {
-      if (M.cur.kind === 'wiper1' && S.wiper) { mkPassStep(tSim, '작동'); return; }
+      if (M.cur.kind === 'wiper1' && S.wiper) { mkPassStep(tSim, WIPER_NAMES[S.wiperLevel] + ' 작동'); return; }
       if (M.cur.kind === 'wiper2' && !S.wiper) { mkPassStep(tSim, 'OFF'); return; }
     }
-    setMsg(S.wiper ? '와이퍼 작동' : '와이퍼 OFF', 'info', 1400);
+    setMsg(S.wiper ? ('와이퍼 ' + WIPER_NAMES[S.wiperLevel]) : '와이퍼 OFF', 'info', 1400);
   }
+  function toggleWiper() { setWiperLevel(S.wiperLevel > 0 ? 0 : 1); }
   function toggleView() {
     S.view = S.view === 1 ? 0 : 1;
     setCamTargets();
@@ -3980,9 +4261,106 @@
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => els.steerWrap.addEventListener(ev, endSteer));
   els.steerWrap.addEventListener('contextmenu', (e) => e.preventDefault());
 
+  // ───────────────────────── v6: 레버 스와이프 제스처 (Pointer Events) ─────────────────────────
+  const SWIPE_TH = 24, TAP_MAX_DIST = 10, TAP_MAX_MS = 400;
+  function lvAct(side, act) {
+    if (!act) return;
+    if (side === 'L') {
+      if (act === 'down') toggleBlinker('left');
+      else if (act === 'up') toggleBlinker('right');
+      else if (act === 'mid') blinkerOff();
+      else if (act === 'light') cycleLight();
+      else if (act === 'push') highBeamPush();
+      else if (act === 'pull') highBeamPull();
+    } else {
+      if (act === 'down') setWiperLevel(S.wiperLevel + 1);
+      else if (act === 'up') setWiperLevel(S.wiperLevel - 1);
+    }
+  }
+  function bindLever(el, side) {
+    if (!el) return;
+    const pad = { pid: null, x0: 0, y0: 0, t0: 0, zone: null, zoneLabel: '', suppressUntil: 0 };
+    const col = side === 'L' ? lv.lCol : lv.rCol;
+    const clearPreview = () => {
+      if (col) col.style.transform = '';
+      el.querySelectorAll('.lv-seg.hint, .lv-head.hint').forEach((b) => b.classList.remove('hint'));
+      el.classList.remove('drag');
+    };
+    const preview = (dx, dy) => {
+      const ax = Math.abs(dx), ay = Math.abs(dy);
+      el.querySelectorAll('.lv-seg.hint, .lv-head.hint').forEach((b) => b.classList.remove('hint'));
+      if (ay >= SWIPE_TH && ay >= ax) {
+        const tgt = el.querySelector('.lv-seg[data-lv="' + (dy > 0 ? 'down' : 'up') + '"]');
+        if (tgt) tgt.classList.add('hint');
+        if (col) col.style.transform = 'translateY(' + clamp(dy, -14, 14).toFixed(1) + 'px)';
+      } else if (side === 'L' && ax >= SWIPE_TH && ax > ay) {
+        const h = el.querySelector('.lv-head'); if (h) h.classList.add('hint');
+        if (col) col.style.transform = 'translateX(' + clamp(dx, -10, 10).toFixed(1) + 'px)';
+      } else if (col) {
+        col.style.transform = '';
+      }
+    };
+    el.addEventListener('pointerdown', (e) => {
+      if (pad.pid !== null) return;                     // 이 레버에 이미 잡힌 포인터가 있으면 무시 (다른 손가락 조향·페달은 각자 포인터)
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      pad.pid = e.pointerId; pad.x0 = e.clientX; pad.y0 = e.clientY; pad.t0 = performance.now();
+      const z = (e.target && e.target.closest) ? e.target.closest('[data-lv]') : null;
+      pad.zone = z ? z.dataset.lv : null;
+      pad.zoneLabel = z ? (z.getAttribute('aria-label') || '') : '';
+      try { el.setPointerCapture(e.pointerId); } catch (_) { }
+      el.classList.add('drag');
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (pad.pid !== e.pointerId) return;
+      preview(e.clientX - pad.x0, e.clientY - pad.y0);
+      if (e.cancelable) e.preventDefault();
+    });
+    const finish = (e, cancelled) => {
+      if (pad.pid !== e.pointerId) return;
+      pad.pid = null;
+      const dx = (typeof e.clientX === 'number' ? e.clientX : pad.x0) - pad.x0;
+      const dy = (typeof e.clientY === 'number' ? e.clientY : pad.y0) - pad.y0;
+      const ms = performance.now() - pad.t0;
+      const zone = pad.zone;
+      pad.zone = null; pad.zoneLabel = '';
+      clearPreview();
+      if (cancelled) return;
+      pad.suppressUntil = performance.now() + 350;      // 직후 발생하는 click(탭) 이중 발동 방지
+      const ax = Math.abs(dx), ay = Math.abs(dy);
+      if (ay >= SWIPE_TH && ay >= ax) lvAct(side, dy > 0 ? 'down' : 'up');
+      else if (ax >= SWIPE_TH && ax > ay) { if (side === 'L') lvAct(side, dx > 0 ? 'push' : 'pull'); }
+      else if (ax < TAP_MAX_DIST && ay < TAP_MAX_DIST && ms < TAP_MAX_MS) lvAct(side, zone);
+    };
+    el.addEventListener('pointerup', (e) => finish(e, false));
+    el.addEventListener('pointercancel', (e) => finish(e, true));
+    el.addEventListener('lostpointercapture', (e) => { if (pad.pid === e.pointerId) finish(e, true); });
+    el.addEventListener('contextmenu', (e) => e.preventDefault());
+    // 클릭 폴백(키보드 Enter/Space) — 포인터 탭은 suppressUntil 로 이중 발동 차단
+    el.querySelectorAll('[data-lv]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (performance.now() < pad.suppressUntil) return;
+        lvAct(side, btn.dataset.lv);
+      });
+    });
+  }
+  bindLever(lv.L, 'L');
+  bindLever(lv.R, 'R');
+
   // 키보드
   window.addEventListener('keydown', (e) => {
     if (e.repeat) return;
+    if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+      switch (e.key) {
+        case '1': toggleBlinker('left'); e.preventDefault(); return;
+        case '2': blinkerOff(); e.preventDefault(); return;
+        case '3': toggleBlinker('right'); e.preventDefault(); return;
+        case '4': cycleLight(); e.preventDefault(); return;
+        case '5': highBeamPush(); e.preventDefault(); return;
+        case '6': highBeamPull(); e.preventDefault(); return;
+        case '7': setWiperLevel(S.wiperLevel + 1); e.preventDefault(); return;
+        case '8': setWiperLevel(S.wiperLevel - 1); e.preventDefault(); return;
+      }
+    }
     switch (e.key) {
       case 'ArrowLeft': case 'a': case 'A': kb.l = true; e.preventDefault(); break;
       case 'ArrowRight': case 'd': case 'D': kb.r = true; e.preventDefault(); break;
@@ -4015,11 +4393,10 @@
     const kmh = Math.round(Math.abs(S.speed) * 3.6);
     if (hudCache.speed !== String(kmh)) { hudCache.speed = String(kmh); els.hudSpeed.textContent = String(kmh); }
     if (hudCache.gear !== S.gear) { hudCache.gear = S.gear; els.hudGear.textContent = S.gear; }
-    // 방향지시등/비상점멸등 버튼 점멸 표시
+    // 방향지시등/비상점멸등 점멸 표시 — 패널 비상점멸등 버튼 + 좌우 레버
     const bl = blinkOn(t);
-    panelBtns.blinkL.classList.toggle('lit', S.blinker === 'left' && bl);
-    panelBtns.blinkR.classList.toggle('lit', S.blinker === 'right' && bl);
-    panelBtns.hazard.classList.toggle('lit', S.hazard && bl);
+    if (panelBtns.hazard) panelBtns.hazard.classList.toggle('lit', S.hazard && bl);
+    updateLeverUI(t);
   }
 
   // ───────────────────────── 초기화 & 루프 ─────────────────────────
@@ -4126,7 +4503,7 @@
       const info = missionInfo();
       return {
         engineOn: S.engineOn, gear: S.gear, belt: S.belt, lights: S.lights, blinker: S.blinker, hazard: S.hazard,
-        pbrake: S.pbrake, wiper: S.wiper, view: S.view, speed: S.speed, kmh: Math.abs(S.speed) * 3.6, steer: S.steer,
+        pbrake: S.pbrake, wiper: S.wiper, wiperLevel: S.wiperLevel, view: S.view, speed: S.speed, kmh: Math.abs(S.speed) * 3.6, steer: S.steer,
         x: S.carX, z: S.carZ, yaw: S.yaw, carY: S.carY, elapsed: S.elapsed, score: S.score, rpm: S.rpm,
         wiperAngle: S.wiperAngle, wheelRot: wheelGrp ? wheelGrp.rotation.z : 0,
         banner: els.bannerText.textContent, tone: els.banner.dataset.tone,
@@ -4142,6 +4519,7 @@
         parkInBay: S.parkInBay, parkParked: S.parkParked, parkCurbHit: S.parkCurbHit,
         rampStopDone: S.rampStopDone, rampStopTime: S.rampStopTime, rampRollback: S.rampRollbackPen,
         turnaroundReached: S.turnaroundReached, accelSeen: S.accelSeen, accelMaxKmh: S.accelMaxKmh, accelDone: S.accelDone,
+        accelExitJudged: S.accelExitJudged, accelSlowOk: S.accelSlowOk,
         pbrakeAttempt: S.pbrakeAttempt,
         alertShown: els.alertOverlay.classList.contains('show'),
         resultModalShown: !els.resultModal.hidden,
@@ -4152,12 +4530,36 @@
         board: { active: S.board.active, count: S.board.count, allDone: S.board.allDone, done: Object.assign({}, S.board.done) },
         dep: { active: S.dep.active, done: S.dep.done, step: S.dep.step, beeped: S.dep.beeped, beepAt: S.dep.beepAt },
         crossDone: S.crossDone,
+        fin: { active: S.fin.active, step: S.fin.step, blinkOk: S.fin.blinkOk, gearOk: S.fin.gearOk, pbrakeOk: S.fin.pbrakeOk },
         drawer: { open: drawerState.open, key: drawerState.key },
       };
     },
     beeps() { return beepLog.slice(); },
     tts() { return { speaking: TTS.speaking, lastText: TTS.lastText, keep: TTS.keep.length, seq: TTS.seq, onEndWaiting: !!TTS.onEnd }; },
     practice(key) { closeDrawer(); jumpToSection(key); },
+    // 테스트 전용: 도착 3스텝 직전(종료선 앞) 상태로 세팅
+    finishPrep(opts) {
+      const o = opts || {};
+      resetTest('jump');
+      BOARD_STEPS.forEach((s) => { S.board.done[s.key] = true; });
+      S.board.count = 6; S.board.allDone = true; S.board.active = false;
+      S.engineOn = true; S.belt = o.belt !== false; S.pbrake = false; S.gear = 'D';
+      S.started = true; S.startT = tSim; S.blinkerOffJudged = true;
+      S.mk.done = true; S.mk.phase = 'done'; S.mk.cur = null; S.mk.queue = []; S.mk.started = true;
+      S.dep.done = true; S.dep.active = false; S.dep.step = 'done';
+      S.surprise = { active: false, t0: -99, judged: true, success: true, cleared: true };
+      S.turnaroundReached = true; S.crossDone = true; S.parkParked = true;
+      Object.keys(S.prog).forEach((k) => { S.prog[k] = 'done'; });
+      S.prog.finish = 'active';
+      S.blinker = o.blinker || 'none';
+      S.carX = -4.4; S.carZ = (o.z !== undefined ? o.z : -1.0); S.yaw = Math.PI; S.speed = 0;
+      S.elapsed = 0;
+      setFlow('course');
+      syncProgActive();
+      updatePanel(); drawCluster(0, true); updateScoreBoard(0, true); drawMiniMap(); updateMkHud(0, true);
+      mkShowBanner('종료선으로 이동 — 우측 방향지시등을 켜고 통과하세요', 'info');
+      layoutOverlays();
+    },
     tabletRect() {
       if (!els.scoreBoard) return null;
       const b = els.scoreBoard.getBoundingClientRect();
