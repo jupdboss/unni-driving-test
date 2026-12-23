@@ -38,6 +38,11 @@
 | `preview/v3_roadmap_share_mobile.png` · `v3_roadmap_fee_eye_mobile.png` · `v3_roadmap_fee_wheel_mobile.png` · `v3_roadmap_fee_license_mobile.png` | v3 취득순서(공유 버튼·수수료 정정) |
 | `preview/v3_sim_3d_mobile.png` · `v3_sim_3d_desktop.png` | v3 기능연습(공유 버튼·3D 체험 카드) |
 | `preview/v3_3d_mobile.png` · `v3_3d_desktop.png` | 3D 장내기능 체험 화면(돌아가기 버튼) |
+| `preview/v4_3d_instr_desktop.png` · `v4_3d_timer_mobile.png` | v4 3D 기기조작 `지시 중`(10초) · `제한시간 5초` 카운트다운 |
+| `preview/v4_3d_gear10_mobile.png` · `v4_3d_light_step_mobile.png` | v4 3D 기어변속 10초(D→P) · 전조등 2/3 상향등 단계 |
+| `preview/v4_3d_penalty_log_mobile.png` · `v4_3d_done_mobile.png` | v4 3D 오조작 −5점 감점 로그 · 기기조작 평가 완료 |
+| `preview/v4_3d_hud_360.png` · `v4_3d_hud_landscape.png` · `v4_3d_gear10_desktop.png` | v4 3D HUD 360×800 · 가로 844×390 · 데스크톱 1280×800 |
+| `preview/v4_main_sim_stage1_mobile.png` | v4 본체 기능연습 1단계 「탑승 & 기기조작」 |
 | `preview/v3_share_exam_mobile.png` · `v3_share_driving_mobile.png` · `v3_share_plan_mobile.png` · `v3_share_toast_mobile.png` | v3 카테고리별 공유 버튼·복사 토스트 |
 | `preview/v3_coupang_detail_svg_mobile.png` · `v3_coupang_detail_svg_desktop.png` | v3 쿠팡 상세 모달(빨간 호↔조수석 겹침 해소) |
 | `preview/v2_splash_mobile.png` | 초기 로딩 스플래시 |
@@ -53,6 +58,20 @@
 | `preview/v2_sim_mobile.png` | 기능연습(시뮬레이터·감점/실격 포인트·운니 유튜브) |
 | `preview/v2_install_guide_mobile.png` | 바탕화면에 저장 안내 모달 |
 | `ig_carousel/` | 인스타그램 `@drive_unni` 7장 카드뉴스 |
+
+## v4 — 3D 기기조작 실제 시험 규칙
+
+- **지시 중 → 제한시간 카운트다운**: 지시 멘트를 읽는 동안(`지시 중`)에는 타이머가 깎이지 않고, 지시가 끝난 직후부터 제한시간이 시작됩니다(시동·전조등·방향지시등·와이퍼 **5초**, 기어변속 **10초**).
+- **엔진 시동**: 첫 지시 `5초 내에 엔진 시동을 거세요.` — 5초 안에 켜지 못하면 −5점 후 다음 단계 진행.
+- **4개 항목 중 2개 무작위**: `운전 장치 조작 능력은 주차 브레이크를 그대로 둔 상태에서 4개 항목 중 2개 항목을 평가합니다.` — 기어변속 · 전조등 · 방향지시등 · 와이퍼 중 2개를 무작위로 뽑아 순서대로 출제(다시 하기 때도 새로 뽑음).
+  - 기어변속: 10초 안에 `D(드라이브) → P(파킹)`
+  - 전조등: 5초씩 3단계 — 하향등 켜기(차폭등만 켜면 미완료) → 상향등 → 하향등으로 전환해 끄기(OFF)
+  - 방향지시등: 5초씩 2단계 — 지정 방향(좌/우 무작위) 켜기 → 끄기
+  - 와이퍼: 5초씩 2단계 — 작동 → 끄기
+- **감점 −5**: 단계 시간 초과·잘못된 조작(다른 장치·반대 방향)·주차브레이크 해제 시 −5점(단계별 1회, 중복 감점 방지). 감점 내역은 HUD 감점 로그와 전자채점판에 표시.
+- **HUD**: 3D 화면 왼쪽 `기기조작 평가` 카드에 현재 지시 멘트·`지시 중`/`제한시간 5초` 상태·큰 카운트다운 숫자·진행 막대·`항목 1/2`·주차브레이크 유지 상태·감점 로그·`↻ 다시 하기 (새 2개)`·음성 안내(기본 OFF) 버튼. 412×900·360×800·1280×800·844×390에서 겹침 없음.
+- **본체 기능연습 1단계** 「탑승 & 기기조작」의 key·문항·해설, 「자주 나오는 감점·실격 포인트」의 −5점 줄을 같은 규칙으로 동기화.
+- 테스트 전용 URL 파라미터(문서화용): `?mk=gear,light`(항목 고정) · `?bdir=left|right`(방향지시등 방향 고정) · `?mkfast=1`(지시 읽기 시간 단축) · `?mkwait=0`(시작 대기 0) — 파라미터가 없으면 매번 무작위.
 
 ## 저장 데이터 (`localStorage`)
 
