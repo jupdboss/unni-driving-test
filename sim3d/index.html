@@ -87,7 +87,8 @@
   .pb[data-act="hazard"].lit{background:#FFB300!important;color:#1c1400!important;border-color:#FFD24D!important}
 
   /* 미니맵 */
-  #miniMap{position:absolute;left:70px;bottom:6px;z-index:4;width:76px;height:120px;border-radius:10px;
+  /* v7: 세로 모바일 미니맵 — 오른손 레버 바로 위(54×93). 핸들 중앙 UNNI 로고·레버·패널·mkHud와 겹치지 않음 */
+  #miniMap{position:absolute;right:6px;left:auto;bottom:173px;z-index:4;width:54px;height:93px;border-radius:9px;
     border:1px solid rgba(255,255,255,.2);background:rgba(8,15,26,.82);box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:none}
 
   /* 돌발 상황 경고 오버레이 (화면 하단 — 운전 시야·보행자를 가리지 않음) */
@@ -172,6 +173,7 @@
   .lv-seg.hz.lit{background:#FFB300!important;color:#1c1400!important;border-color:#FFD24D!important}
   .lv-seg.hint,.lever .lv-head.hint{background:rgba(255,228,0,.3)!important;border-color:var(--yellow)!important;color:#fff!important}
   body[data-flow="boarding"] .lever, body[data-flow="intro"] .lever{display:none!important}
+  body[data-flow="boarding"] #miniMap{display:none!important}
 
   /* ───── 데스크톱 / 가로 넓은 화면 ───── */
   @media (min-width:760px){
@@ -193,7 +195,7 @@
     .pb[data-act="blinkL"] .tx b,.pb[data-act="blinkR"] .tx b{font-size:11px;letter-spacing:-.06em}
     .pb[data-act="hazard"] .tx b,.pb[data-act="pbrake"] .tx b{font-size:11.5px;letter-spacing:-.05em}
     .pb .st{font-size:10px}
-    #miniMap{width:104px;left:10px;bottom:10px;border-radius:12px}
+    #miniMap{width:104px;height:120px;left:10px;right:auto;bottom:10px;border-radius:12px}
     #controls{flex-direction:row;align-items:center;justify-content:center;gap:26px;padding:9px 16px 11px}
     .drive-row{flex:none;gap:14px;min-height:0;align-items:center}
     .steer-wrap{flex:none;width:280px;gap:10px}
@@ -239,7 +241,7 @@
     .pb[data-act="blinkL"] .tx b,.pb[data-act="blinkR"] .tx b{font-size:9.4px}
     .pb[data-act="hazard"] .tx b,.pb[data-act="pbrake"] .tx b{font-size:9.6px}
     .pb .st{display:none}
-    #miniMap{width:60px;left:4px;bottom:4px;border-radius:8px}
+    #miniMap{width:60px;height:120px;left:4px;right:auto;bottom:4px;border-radius:8px}
     #controls{padding:5px 8px calc(5px + env(safe-area-inset-bottom));gap:14px}
     .steer-wrap{width:200px;gap:7px}
     .sbtn{height:56px;border-radius:13px;gap:6px}
@@ -592,64 +594,106 @@
     .dep-steps li i{width:13px;height:13px;font-size:8px}
   }
 
-  /* ═════════════════ v5: 튜토리얼 팝업 ═════════════════ */
+  /* ═════════════════ v5: 진입 튜토리얼 팝업 (v7: 직접 조작하는 코치마크로 진입) ═════════════════ */
   #tutModal{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;padding:10px}
   .tut-back{position:absolute;inset:0;background:rgba(5,7,10,.72);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
   .tut-card{position:relative;width:min(440px,100%);max-height:82vh;overflow:auto;background:#12151c;border:1px solid #2f3440;
     border-radius:22px;padding:18px 16px 16px;box-shadow:0 24px 70px rgba(0,0,0,.6);text-align:left;-webkit-overflow-scrolling:touch}
-  .tut-close{position:absolute;right:10px;top:10px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.1);
-    border:1px solid rgba(255,255,255,.2);color:#fff;font-size:15px;font-weight:900;display:grid;place-items:center}
   .tut-kicker{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.12em;color:var(--ink);background:var(--yellow);
     border-radius:999px;padding:4px 10px}
   .tut-title{margin:12px 0 4px;font-size:24px;font-weight:900;letter-spacing:-.04em;line-height:1.25;color:#fff}
-  .tut-sub{margin:0;font-size:13.5px;font-weight:800;color:#A1A1AA;line-height:1.45;letter-spacing:-.02em}
-  .tut-pop-btns{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+  .tut-sub{margin:0;font-size:13.5px;font-weight:800;color:#A1A1AA;line-height:1.45;letter-spacing:-.02em;word-break:keep-all}
+  .tut-sub b{color:var(--yellow)}
+  .tut-note{margin:8px 0 0;font-size:12px;font-weight:800;color:#8f8f99;line-height:1.4;letter-spacing:-.02em;word-break:keep-all}
+  .tut-pop-btns{display:flex;flex-direction:column;gap:8px;margin-top:14px}
   .tut-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border-radius:14px;font-size:16.5px;font-weight:900;
     letter-spacing:-.02em;touch-action:manipulation;transition:transform .08s}
   .tut-btn:active{transform:scale(.98)}
   .tut-btn.primary{background:var(--yellow);color:var(--ink);box-shadow:0 6px 20px rgba(255,228,0,.22)}
   .tut-btn.ghost{background:rgba(255,255,255,.08);color:#FAFAFA;border:1.5px solid rgba(255,255,255,.22)}
-  .tut-prog{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-right:34px}
-  .tut-prog #tutStepNo{font-size:12px;font-weight:900;color:var(--yellow);letter-spacing:.04em}
-  .tut-dots{display:flex;gap:5px}
-  .tut-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.22)}
-  .tut-dots i.on{background:var(--yellow)}
-  .tut-step-title{margin:10px 0 8px;font-size:22px;font-weight:900;letter-spacing:-.04em;line-height:1.25;color:#fff}
-  .tut-step-body{display:flex;flex-direction:column;gap:7px}
-  .tut-li{display:flex;gap:8px;align-items:flex-start;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);
-    border-radius:12px;padding:9px 10px;font-size:14.5px;font-weight:800;line-height:1.38;letter-spacing:-.02em;color:#F4F4F5;word-break:keep-all}
-  .tut-li .n{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--yellow);color:var(--ink);font-size:12px;font-weight:900}
-  .tut-li b{color:var(--yellow)}
-  .tut-li.warn{background:rgba(90,20,20,.5);border-color:rgba(239,68,68,.5);color:#FECACA}
-  .tut-li.warn b{color:#FFB4B4}
-  .tut-note{font-size:12.5px;font-weight:800;color:#A1A1AA;line-height:1.45;letter-spacing:-.02em;margin-top:2px}
-  .tut-nav{display:flex;gap:8px;margin-top:14px}
-  .tut-nav .tut-btn{flex:1;min-height:48px;font-size:15px}
-  body.tut-open .tut-focus{outline:3px solid var(--yellow);outline-offset:3px;box-shadow:0 0 0 7px rgba(255,228,0,.25),0 0 30px rgba(255,228,0,.7);
-    animation:tutRing 1s ease-in-out infinite alternate;position:relative;z-index:65}
-  @keyframes tutRing{0%{box-shadow:0 0 0 5px rgba(255,228,0,.18),0 0 18px rgba(255,228,0,.5)}100%{box-shadow:0 0 0 10px rgba(255,228,0,.32),0 0 36px rgba(255,228,0,.85)}}
   @media (min-width:760px){
     #tutModal{align-items:center}
     .tut-card{width:min(520px,100%);padding:24px 22px 20px}
     .tut-title{font-size:28px}
-    .tut-step-title{font-size:25px}
-    .tut-li{font-size:15.5px;padding:10px 12px}
   }
   @media (max-height:430px) and (orientation:landscape){
     #tutModal{align-items:center;padding:6px}
     .tut-card{width:min(560px,100%);max-height:94vh;padding:10px 14px 10px;border-radius:16px}
     .tut-title{font-size:18px;margin:6px 0 2px}
     .tut-sub{font-size:11.5px}
+    .tut-note{display:none}
     .tut-pop-btns{flex-direction:row;margin-top:8px;gap:8px}
     .tut-btn{min-height:38px;font-size:13.5px}
-    .tut-step-title{font-size:16px;margin:4px 0 5px}
-    .tut-step-body{gap:4px}
-    .tut-li{font-size:11.5px;padding:5px 7px;border-radius:8px;gap:6px}
-    .tut-li .n{width:16px;height:16px;font-size:9.5px}
-    .tut-note{font-size:10.5px}
-    .tut-nav{margin-top:6px}
-    .tut-nav .tut-btn{min-height:34px;font-size:12.5px}
-    body.tut-open .tut-focus{outline:none;box-shadow:none;animation:none}
+  }
+
+  /* ═════════════════ v7: 실시간 스포트라이트 코치마크 튜토리얼 ═════════════════ */
+  body.coach-on #banner{visibility:hidden}
+  #coach{position:fixed;inset:0;z-index:55;pointer-events:none}
+  #coach[hidden]{display:none!important}
+  .co-mask{position:absolute;background:rgba(4,6,11,.68);pointer-events:none}
+  #coRing{position:absolute;border:3px solid var(--yellow);border-radius:14px;pointer-events:none;
+    box-shadow:0 0 0 4px rgba(255,228,0,.25),0 0 26px rgba(255,228,0,.8);animation:coPulse .75s ease-in-out infinite alternate}
+  @keyframes coPulse{0%{box-shadow:0 0 0 3px rgba(255,228,0,.18),0 0 16px rgba(255,228,0,.55)}100%{box-shadow:0 0 0 8px rgba(255,228,0,.34),0 0 34px rgba(255,228,0,.95)}}
+  #coRing.nope{animation:coNope .34s ease-out}
+  @keyframes coNope{0%{transform:translateX(0)}25%{transform:translateX(-5px)}55%{transform:translateX(5px)}80%{transform:translateX(-3px)}100%{transform:translateX(0)}}
+  #coRing.ok{animation:coOk .3s ease-out}
+  @keyframes coOk{0%{transform:scale(1)}50%{transform:scale(1.1)}100%{transform:scale(1)}}
+  #coArrow{position:absolute;width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;
+    color:var(--yellow);text-shadow:0 2px 8px rgba(0,0,0,.8);pointer-events:none;line-height:1}
+  #coArrow[data-side="down"]{animation:coBounceD .7s ease-in-out infinite alternate}
+  #coArrow[data-side="up"]{animation:coBounceU .7s ease-in-out infinite alternate}
+  #coArrow[data-side="below"]{animation:coTapU .6s ease-in-out infinite alternate}
+  #coArrow[data-side="above"]{animation:coTapD .6s ease-in-out infinite alternate}
+  @keyframes coBounceD{0%{transform:translateY(-7px)}100%{transform:translateY(9px)}}
+  @keyframes coBounceU{0%{transform:translateY(7px)}100%{transform:translateY(-9px)}}
+  @keyframes coTapU{0%{transform:translateY(5px)}100%{transform:translateY(-6px)}}
+  @keyframes coTapD{0%{transform:translateY(-5px)}100%{transform:translateY(6px)}}
+  #coBar{position:absolute;top:38px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;height:30px;padding:0 5px 0 10px;
+    background:rgba(13,15,20,.95);border:1.5px solid rgba(255,228,0,.75);border-radius:999px;pointer-events:auto;
+    box-shadow:0 6px 20px rgba(0,0,0,.45);white-space:nowrap}
+  #coProg{font-size:12px;font-weight:900;color:var(--yellow);letter-spacing:.03em;font-variant-numeric:tabular-nums}
+  .co-dots{display:flex;gap:4px}
+  .co-dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.25);display:block}
+  .co-dots i.on{background:var(--yellow)}
+  .co-dots i.done{background:#4ADE80}
+  .co-b{display:inline-flex;align-items:center;justify-content:center;height:24px;padding:0 9px;border-radius:999px;font-size:11.5px;font-weight:900;
+    letter-spacing:-.02em;touch-action:manipulation;transition:transform .06s}
+  .co-b:active{transform:scale(.95)}
+  #coSkip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.24);color:#E4E4E7}
+  #coNext{background:var(--yellow);color:var(--ink);border:1px solid #C9B400}
+  #coTip{position:absolute;width:min(320px,calc(100vw - 16px));padding:12px 14px;border-radius:16px;
+    background:#12151c;border:2px solid var(--yellow);color:#fff;pointer-events:auto;
+    box-shadow:0 14px 40px rgba(0,0,0,.6);text-align:center}
+  #coTipTx{font-size:17px;font-weight:900;line-height:1.32;letter-spacing:-.03em;word-break:keep-all}
+  #coTipTx b{color:var(--yellow)}
+  #coTipSub{margin-top:5px;font-size:12.5px;font-weight:800;color:#A1A1AA;line-height:1.3;letter-spacing:-.02em;word-break:keep-all}
+  #coTipFeed{margin-top:7px;display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,90,78,.22);border:1px solid rgba(255,90,78,.7);
+    color:#FFD6D2;font-size:13px;font-weight:900;letter-spacing:-.02em}
+  #coFinish{margin-top:10px;width:100%;height:46px;border-radius:13px;background:var(--yellow);color:var(--ink);font-size:16px;font-weight:900;
+    letter-spacing:-.02em;box-shadow:0 6px 18px rgba(255,228,0,.25);touch-action:manipulation}
+  #coFinish:active{transform:scale(.98)}
+  #coTip.shake{animation:coShake .3s ease-out}
+  @keyframes coShake{0%{transform:translateX(0)}25%{transform:translateX(-5px)}55%{transform:translateX(5px)}80%{transform:translateX(-3px)}100%{transform:translateX(0)}}
+  @media (min-width:760px){
+    #coBar{top:54px;height:32px}
+    #coProg{font-size:13px}
+    .co-b{height:26px;font-size:12.5px;padding:0 11px}
+    #coTip{width:min(360px,calc(100vw - 24px));padding:14px 18px}
+    #coTipTx{font-size:19px}
+    #coTipSub{font-size:13.5px}
+    #coFinish{height:50px;font-size:17px}
+  }
+  @media (max-height:430px) and (orientation:landscape){
+    #coBar{top:34px;height:26px;padding:0 4px 0 8px;gap:5px}
+    #coProg{font-size:11px}
+    .co-dots{display:none}
+    .co-b{height:21px;font-size:10.5px;padding:0 8px}
+    #coTip{width:min(300px,calc(100vw - 16px));padding:8px 12px;border-radius:13px}
+    #coTipTx{font-size:14.5px}
+    #coTipSub{font-size:11px;margin-top:3px}
+    #coTipFeed{margin-top:4px;font-size:11px;padding:2px 8px}
+    #coFinish{height:34px;font-size:13.5px;margin-top:6px;border-radius:10px}
+    #coArrow{width:32px;height:32px;font-size:24px}
   }
 
   /* ═════════════════ v5: 7개 항목 선택 드로어 ═════════════════ */
@@ -937,31 +981,42 @@
   </div>
 </div>
 
-<!-- v5: 진입 튜토리얼 팝업 -->
+<!-- v5: 진입 튜토리얼 팝업 (v7: 직접 눌러 보는 스포트라이트 튜토리얼로 진입) -->
 <div id="tutModal" hidden>
   <div class="tut-back"></div>
   <div class="tut-card" role="dialog" aria-modal="true" aria-labelledby="tutTitle">
-    <button type="button" id="tutClose" class="tut-close" aria-label="닫기" hidden>✕</button>
-
     <div id="tutPopup">
       <span class="tut-kicker">운니 3D 장내기능</span>
-      <h2 id="tutTitle" class="tut-title">처음 오셨나요?<br>조작법을 먼저 볼까요?</h2>
-      <p class="tut-sub">탑승 자세부터 기기조작·출발·코스까지 4단계로 알려드릴게요.</p>
+      <h2 id="tutTitle" class="tut-title">처음 오셨나요?<br>직접 눌러 보며 배워요!</h2>
+      <p class="tut-sub">어디를 눌러야 할지 <b>그때그때 화살표로 알려드려요</b>.<br>시동 · 전조등 · 레버 · 와이퍼 · 출발까지 7단계를 직접 해 보세요.</p>
       <div class="tut-pop-btns">
         <button type="button" id="tutStart" class="tut-btn primary">튜토리얼을 볼게요</button>
         <button type="button" id="tutSkip" class="tut-btn ghost">바로 진행할게요</button>
       </div>
+      <p class="tut-note">튜토리얼은 점수·시간에 영향이 없어요. 상단 ‘? 튜토리얼’ 버튼으로 언제든 다시 볼 수 있어요.</p>
     </div>
+  </div>
+</div>
 
-    <div id="tutSteps" hidden>
-      <div class="tut-prog"><span id="tutStepNo">1 / 4</span><span class="tut-dots" id="tutDots"></span></div>
-      <h2 id="tutStepTitle" class="tut-step-title"></h2>
-      <div id="tutStepBody" class="tut-step-body"></div>
-      <div class="tut-nav">
-        <button type="button" id="tutPrev" class="tut-btn ghost">← 이전</button>
-        <button type="button" id="tutNext" class="tut-btn primary">다음 →</button>
-      </div>
-    </div>
+<!-- v7: 실시간 스포트라이트 코치마크 튜토리얼 (실제 버튼을 그대로 눌러 진행) -->
+<div id="coach" hidden>
+  <div class="co-mask" id="coMaskT"></div>
+  <div class="co-mask" id="coMaskB"></div>
+  <div class="co-mask" id="coMaskL"></div>
+  <div class="co-mask" id="coMaskR"></div>
+  <div id="coRing" aria-hidden="true"></div>
+  <div id="coArrow" aria-hidden="true"></div>
+  <div id="coBar" role="toolbar" aria-label="튜토리얼 진행">
+    <span id="coProg">1 / 7</span>
+    <span class="co-dots" id="coDots"></span>
+    <button type="button" id="coSkip" class="co-b">건너뛰기</button>
+    <button type="button" id="coNext" class="co-b">다음 ›</button>
+  </div>
+  <div id="coTip" role="dialog" aria-label="튜토리얼 안내">
+    <div id="coTipTx"></div>
+    <div id="coTipSub"></div>
+    <div id="coTipFeed" hidden>여기를 눌러 보세요!</div>
+    <button type="button" id="coFinish" hidden>실전 시작하기 →</button>
   </div>
 </div>
 
@@ -1196,58 +1251,58 @@
     { key: 'rearMirror', name: '백미러' },
     { key: 'belt', name: '좌석안전띠' },
   ];
-  const TUT_STEPS = [
+  // ═════════════════ v7: 실시간 스포트라이트 코치마크 튜토리얼 7단계 ═════════════════
+  // 각 단계는 실제 UI(버튼·레버)를 직접 눌러/스와이프하면 done()이 참이 되어 자동으로 다음 단계로 넘어간다.
+  const COACH_TOTAL = 7;
+  const COACH_STEPS = [
     {
-      title: '탑승시 — 앉자마자 6가지',
-      items: [
-        ['1', '<b>좌석 높낮이</b> — 계기판이 훤히 보이게'],
-        ['2', '<b>등받이 각도</b> — 등이 바른 자세로'],
-        ['3', '<b>앞뒤 길이</b> — 페달을 끝까지 밟을 수 있게'],
-        ['4', '<b>사이드미러</b> — 뒷바퀴가 모두 보이도록!'],
-        ['5', '<b>백미러</b> — 뒤차가 보이게'],
-        ['6', '<b>좌석안전띠</b> — 출발 전 꼭 착용!'],
-      ],
-      note: '탑승시 화면에서 카드를 하나씩 누르면 맞춰집니다.',
-      focus: '#boardPanel',
+      key: 'engine', sel: '#panel .pb[data-act="engine"]', arrow: 'tap',
+      html: '먼저 여기를 눌러 <b>시동</b>을 켜세요',
+      sub: '브레이크+P 상태에서 시동 ON',
+      done: () => S.engineOn === true,
     },
     {
-      title: '레버 조작 & 지시 규칙',
-      items: [
-        ['1', '핸들 <b>왼쪽 레버</b>: 아래로 스와이프=좌측 방향지시등, 위로 스와이프=우측 방향지시등, 가운데 ●=끄기'],
-        ['2', '왼쪽 레버 끝 <b>전조등 다이얼</b>을 누르면 OFF→차폭등→하향등→상향등 · 레버를 앞으로 밀면 상향등, 당기면 하향등'],
-        ['3', '핸들 <b>오른쪽 레버</b>: 위·아래로 스와이프하면 와이퍼가 OFF→INT→LO→HI로 한 칸씩 바뀌어요'],
-        ['4', '오른쪽 <b>기기조작</b> 패널에는 시동·안전띠·비상점멸등·주차브레이크·시점 전환이 있어요'],
-        ['5', '지시 멘트가 <b>끝나고 나서</b> 제한시간이 시작돼요 — 시동·전조등·방향지시등·와이퍼 5초, 기어변속 10초 · 4개 중 2개 무작위'],
-        ['6', '지시와 다른 조작 −5점 · 시간 초과 −5점 · 주차브레이크 해제 −5점'],
-      ],
-      note: '레버는 스와이프! 작은 화살표·●·다이얼은 눌러도 돼요. PC는 숫자키 1~8.',
-      focus: '#leverL',
+      key: 'light', sel: '#lvLight', arrow: 'tap',
+      html: '왼손 레버 위 <b>💡 다이얼</b>을 눌러 <b>하향등</b>을 켜세요',
+      sub: () => {
+        if (S.blinker !== 'none') return '레버 몸통 말고 위쪽 💡 다이얼을 누르세요!';
+        if (S.lights === 0) return '두 번 누르면 하향등!';
+        if (S.lights === 1) return '지금 차폭등 — 한 번 더 누르면 하향등!';
+        return '전조등 ' + LIGHT_NAMES[S.lights];
+      },
+      done: () => S.lights >= 2,
     },
     {
-      title: '출발 순서 — 삑! 소리 후에 끄기',
-      items: [
-        ['1', '<b>브레이크를 밟은 채 주차브레이크 해제</b>'],
-        ['2', '<b>기어 D(드라이브)</b>에 넣기'],
-        ['3', '<b>좌측 방향지시등</b> 켜기'],
-        ['4', '가속페달을 밟아 <b>출발</b>'],
-        ['5', '<b>‘삑!’ 소리</b>가 나면 → 그때 좌측 방향지시등 끄기!'],
-      ],
-      note: '‘삑!’ 소리가 나기 전에 방향지시등을 끄면 안 돼요.',
-      warn: '소리 전에 끄면 경고가 나와요. 방향지시등은 소리 후에 끄세요!',
-      focus: '#controls',
+      key: 'blinkL', sel: '#leverL', arrow: 'down',
+      html: '왼손 레버를 <b>아래로 ↓</b> 쓸어내려 <b>좌측 지시등</b>!',
+      sub: () => S.blinker === 'right' ? '위가 아니라 아래로 ↓ 쓸어내리세요!' : '레버를 잡고 아래로 쓸어내리세요',
+      done: () => S.blinker === 'left',
     },
     {
-      title: '7개 코스 핵심 팁',
-      items: [
-        ['3', '<b>경사로</b> — 정지선이 살짝 가려질 때 정지, 3초 정지 후 출발'],
-        ['4', '<b>가속구간</b> — 25~30km/h까지 가속 후 종료 전 20km/h 이하로 감속'],
-        ['5', '<b>돌발</b> — 2초 이내 정지 + 비상점멸등, 경보음이 끝나면 끄고 출발'],
-        ['6', '<b>직각주차</b> — 우측 미러 일직선 → 핸들 우측 끝 → … 공식 7단계 (☰ 항목에서 확인)'],
-        ['7', '<b>교차로</b> — 서행하며 좌우 확인 · 우회전은 A필러 하단 연석, 좌회전은 중앙선이 좌측 사이드미러 중간에 걸릴 때'],
+      key: 'blinkOff', sel: '#leverL', arrow: 'up',
+      html: '가운데 <b>●</b>를 눌러 끄거나, <b>위로 ↑</b> 올려 <b>우측 지시등</b>!',
+      sub: '● 끄기 탭 · ▲ 위로 스와이프',
+      snap: () => S.blinker,
+      done: (snap) => S.blinker !== snap,
+    },
+    {
+      key: 'wiper', sel: '#leverR', arrow: 'down', place: ['top', 'left', 'right', 'bottom'],
+      html: '오른손 레버를 <b>아래로 ↓</b> 내려 <b>와이퍼</b> 작동!',
+      sub: () => S.wiperLevel > 0 ? ('와이퍼 ' + WIPER_NAMES[S.wiperLevel] + ' 작동 중') : '한 칸 내리면 INT',
+      snap: () => S.wiperLevel,
+      done: (snap) => S.wiperLevel !== snap,
+    },
+    {
+      key: 'depart',
+      subs: [
+        { sel: '#panel .pb[data-act="pbrake"]', arrow: 'tap', html: '<b>주차브레이크</b>를 눌러 <b>해제</b>하세요', sub: '출발 준비 ① 주차브레이크 해제', snap: () => S.pbrake, done: (snap) => S.pbrake !== snap },
+        { sel: '.gbtn[data-gear="D"]', arrow: 'tap', html: '기어 <b>D</b>를 눌러 출발 준비!', sub: '출발 준비 ② 기어 D', snap: () => S.gear, done: (snap) => S.gear !== snap && S.gear === 'D' },
       ],
-      note: '각 항목은 상단 ‘☰ 항목’에서 골라 따로 연습할 수 있어요.',
-      focus: '#btnItems',
-      last: true,
+    },
+    {
+      key: 'done', sel: '#btnAccel', arrow: 'tap', final: true,
+      html: '이제 끝! <b>실전 시작하기</b>로 바로 연습해 보세요',
+      sub: '가속페달을 살짝 밟아 봐도 좋아요',
     },
   ];
 
@@ -1306,12 +1361,15 @@
     mkHud: $('#mkHud'), mkProg: $('#mkProg'), mkPb: $('#mkPb'), mkInstr: $('#mkInstr'), mkState: $('#mkState'),
     mkCount: $('#mkCount'), mkUnit: $('#mkUnit'), mkBar: $('#mkBar'), mkHint: $('#mkHint'), mkLog: $('#mkLog'),
     mkRestart: $('#mkRestart'), mkTts: $('#mkTts'),
-    btnTut: $('#btnTut'), btnItems: $('#btnItems'),
+    btnItems: $('#btnItems'),
     boardPanel: $('#boardPanel'), bpProg: $('#bpProg'), bpGrid: $('#bpGrid'), bpNext: $('#bpNext'), bpSub: $('#bpSub'),
     depHud: $('#depHud'), depBadge: $('#depBadge'), depMsg: $('#depMsg'), depSteps: $('#depSteps'),
-    tutModal: $('#tutModal'), tutPopup: $('#tutPopup'), tutSteps: $('#tutSteps'), tutClose: $('#tutClose'),
-    tutStart: $('#tutStart'), tutSkip: $('#tutSkip'), tutStepNo: $('#tutStepNo'), tutDots: $('#tutDots'),
-    tutStepTitle: $('#tutStepTitle'), tutStepBody: $('#tutStepBody'), tutPrev: $('#tutPrev'), tutNext: $('#tutNext'),
+    tutModal: $('#tutModal'), tutPopup: $('#tutPopup'),
+    tutStart: $('#tutStart'), tutSkip: $('#tutSkip'), btnTut: $('#btnTut'),
+    coach: $('#coach'), coRing: $('#coRing'), coArrow: $('#coArrow'), coBar: $('#coBar'), coProg: $('#coProg'), coDots: $('#coDots'),
+    coSkip: $('#coSkip'), coNext: $('#coNext'), coTip: $('#coTip'), coTipTx: $('#coTipTx'), coTipSub: $('#coTipSub'),
+    coTipFeed: $('#coTipFeed'), coFinish: $('#coFinish'),
+    coMaskT: $('#coMaskT'), coMaskB: $('#coMaskB'), coMaskL: $('#coMaskL'), coMaskR: $('#coMaskR'),
     itemDrawer: $('#itemDrawer'), drawerBack: $('#drawerBack'), drawerClose: $('#drawerClose'),
     itemTabs: $('#itemTabs'), itemBody: $('#itemBody'),
   };
@@ -2707,6 +2765,7 @@
         els.scoreBoard.style.width = Math.max(150, Math.round(sbR.width * availH / sbR.height)) + 'px';
       }
     }
+    if (coach.active) coachLayout();
   }
 
   function onResize() {
@@ -2716,6 +2775,7 @@
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     layoutOverlays();
+    if (coach.active) coachLayout();
   }
 
   // ───────────────────────── 주행 물리 ─────────────────────────
@@ -2740,6 +2800,7 @@
   let steerDir = 0, steerPointer = null;
 
   function updatePhysics(dt) {
+    if (coach.active) { S.speed = 0; if (S.engineOn) S.rpm = 820; return; }   // v7: 튜토리얼 중 차량 고정·시간 정지
     const gas = S.throttle > 0, brk = S.brake > 0;
     const dir = S.gear === 'D' ? 1 : S.gear === 'R' ? -1 : 0;
 
@@ -2950,6 +3011,7 @@
     els.alertOverlay.setAttribute('aria-hidden', on ? 'false' : 'true');
   }
   function penalize(id, pts, label) {
+    if (coach.active) return false;                     // v7: 튜토리얼 중에는 감점 없음
     if (S.penIds[id]) return false;
     S.penIds[id] = true;
     S.score = Math.max(0, S.score - pts);
@@ -3406,6 +3468,7 @@
 
   function updateExam(dt, t, px, pz) {
     if (S.testOver) return;
+    if (coach.active) return;                           // v7: 튜토리얼 중에는 채점·타이머·출발 판정 정지
     if (S.fin.active) { updateFinish(dt, t); return; }
     updateMkExam(dt, t);
     syncProgActive();
@@ -3757,55 +3820,221 @@
     layoutOverlays();
   }
 
-  // ───────────────────────── v5: 튜토리얼 팝업 ─────────────────────────
-  const tutState = { open: false, step: 0 };
-  const TUT_LAST = TUT_STEPS.length - 1;
-  function tutClearFocus() { document.querySelectorAll('.tut-focus').forEach((e) => e.classList.remove('tut-focus')); }
-  function tutRender() {
-    const s = TUT_STEPS[tutState.step];
-    els.tutStepNo.textContent = (tutState.step + 1) + ' / ' + TUT_STEPS.length;
-    els.tutDots.innerHTML = TUT_STEPS.map((_, i) => '<i' + (i === tutState.step ? ' class="on"' : '') + '></i>').join('');
-    els.tutStepTitle.textContent = s.title;
-    els.tutStepBody.innerHTML = s.items.map((it) =>
-      '<div class="tut-li"><span class="n">' + it[0] + '</span><span>' + it[1] + '</span></div>').join('')
-      + (s.warn ? '<div class="tut-li warn"><span>⚠️</span><span>' + s.warn + '</span></div>' : '')
-      + (s.note ? '<div class="tut-note">' + s.note + '</div>' : '');
-    els.tutPrev.hidden = tutState.step === 0;
-    els.tutNext.textContent = tutState.step === TUT_LAST ? '이제 직접 해 볼게요!' : '다음 →';
-    tutClearFocus();
-    if (s.focus && window.innerHeight >= 520) {
-      const el = document.querySelector(s.focus);
-      if (el) el.classList.add('tut-focus');
-    }
+  // ───────────────────────── v7: 실시간 스포트라이트 코치마크 튜토리얼 ─────────────────────────
+  const coach = { active: false, step: 0, sub: 0, snap: null, fromIntro: false, lastPoll: -9, lastSub: '__' };
+  const COACH_PAD = 6;
+  function coachDef() {
+    const st = COACH_STEPS[coach.step];
+    return st.subs ? st.subs[coach.sub] : st;
   }
-  function tutShowPopup() {
-    tutState.open = true;
-    els.tutModal.hidden = false;
-    els.tutPopup.hidden = false; els.tutSteps.hidden = true; els.tutClose.hidden = true;
-    document.body.classList.remove('tut-open');
-    tutClearFocus();
+  function coachSubText() {
+    const st = COACH_STEPS[coach.step];
+    const def = coachDef();
+    const raw = def.sub !== undefined ? def.sub : st.sub;
+    const v = typeof raw === 'function' ? raw() : (raw || '');
+    return v || '';
   }
-  function tutShowSteps(step) {
-    tutState.open = true; tutState.step = Math.max(0, Math.min(TUT_LAST, step || 0));
-    els.tutModal.hidden = false;
-    els.tutPopup.hidden = true; els.tutSteps.hidden = false; els.tutClose.hidden = false;
-    document.body.classList.add('tut-open');
-    tutRender();
+  function coachRect(el) { const r = el.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height }; }
+  function coachSetBox(el, l, t, w, h) {
+    el.style.left = Math.round(l) + 'px'; el.style.top = Math.round(t) + 'px';
+    el.style.width = Math.max(0, Math.round(w)) + 'px'; el.style.height = Math.max(0, Math.round(h)) + 'px';
   }
-  function tutFinish() {
-    tutState.open = false;
+  function coachEnsureExpanded() {
+    if (!els.panel || !els.panel.classList.contains('collapsed')) return;
+    els.panel.classList.remove('collapsed');
+    els.panelToggle.setAttribute('aria-expanded', 'true');
+    els.panelToggleLabel.textContent = '기기조작';
+    els.panelChev.textContent = '▾';
+  }
+  function coachGo() {
+    const st = COACH_STEPS[coach.step];
+    const def = coachDef();
+    coach.snap = def.snap ? def.snap() : null;
+    coach.lastSub = coachSubText();
+    els.coProg.textContent = (coach.step + 1) + ' / ' + COACH_TOTAL;
+    els.coDots.innerHTML = COACH_STEPS.map((_, i) =>
+      '<i class="' + (i < coach.step ? 'done' : (i === coach.step ? 'on' : '')) + '"></i>').join('');
+    els.coTipTx.innerHTML = def.html || st.html || '';
+    els.coTipSub.textContent = coach.lastSub; els.coTipSub.hidden = !coach.lastSub;
+    els.coTipFeed.hidden = true;
+    els.coFinish.hidden = !st.final;
+    els.coNext.hidden = !!st.final;
+    els.coTip.classList.toggle('final', !!st.final);
+    els.coRing.classList.remove('ok', 'nope');
+    coachLayout();
+  }
+  function coachStart(fromIntro) {
+    if (coach.active) return;
+    closeDrawer();
+    coach.fromIntro = !!fromIntro;
+    coach.active = true;
+    coach.step = 0; coach.sub = 0; coach.snap = null; coach.lastPoll = -9;
     els.tutModal.hidden = true;
-    document.body.classList.remove('tut-open');
-    tutClearFocus();
-    if (!S.intro.done) {
-      S.intro.done = true; S.intro.popupShown = true;
-      startBoarding(true);
+    resetTest('tut');                      // v7: 채점·타이머 없는 깨끗한 샌드박스(course 화면)
+    coachEnsureExpanded();
+    document.body.classList.add('coach-on');
+    els.coach.hidden = false;
+    coachGo();
+  }
+  function coachEnd(mode) {
+    if (!coach.active) return;
+    coach.active = false;
+    clearTimeout(coachFeed.t);
+    els.coach.hidden = true;
+    document.body.classList.remove('coach-on');
+    els.coTip.classList.remove('shake');
+    els.coRing.classList.remove('ok', 'nope');
+    coach.step = 0; coach.sub = 0;
+    resetTest('board');                    // 튜토리얼 중 바꾼 상태를 전부 되돌려 100점으로 탑승 6단계부터 실전 시작
+    if (mode === 'done') { try { beep(1040, 0.1); setTimeout(() => beep(1320, 0.12), 110); } catch (e) { /* ignore */ } }
+  }
+  function coachAdvance() {
+    const st = COACH_STEPS[coach.step];
+    if (st.final) { coachEnd('done'); return; }
+    if (st.subs && coach.sub < st.subs.length - 1) coach.sub++;
+    else { coach.step = Math.min(COACH_TOTAL - 1, coach.step + 1); coach.sub = 0; }
+    els.coRing.classList.remove('ok'); void els.coRing.offsetWidth; els.coRing.classList.add('ok');
+    try { beep(920, 0.045, 0.05); } catch (e) { /* ignore */ }
+    coachGo();
+  }
+  function coachFeed(msg) {
+    if (!coach.active) return;
+    els.coTipFeed.textContent = msg || '여기를 눌러 보세요!';
+    els.coTipFeed.hidden = false;
+    els.coTip.classList.remove('shake'); void els.coTip.offsetWidth; els.coTip.classList.add('shake');
+    els.coRing.classList.remove('nope'); void els.coRing.offsetWidth; els.coRing.classList.add('nope');
+    clearTimeout(coachFeed.t);
+    coachFeed.t = setTimeout(() => {
+      if (els.coTipFeed) els.coTipFeed.hidden = true;
+      if (coach.active) coachLayout();
+    }, 1600);
+    coachLayout();
+  }
+  function coachCurrentTarget() {
+    const def = coachDef();
+    if (!def || !def.sel) return null;
+    return document.querySelector(def.sel);
+  }
+  // 튜토리얼 중에는 지금 가리키는 대상만 조작할 수 있다. 다른 곳을 누르면 감점 없이 "여기를 눌러 보세요!" 안내만.
+  function coachBlock(e) {
+    if (!coach.active) return;
+    const t = e.target;
+    if (t && t.closest && (t.closest('#coBar') || t.closest('#coTip'))) return;      // 튜토리얼 자체 버튼
+    const cur = coachCurrentTarget();
+    if (cur && t && (t === cur || cur.contains(t))) return;                         // 지금 대상은 실제로 조작 가능
+    if (e.cancelable) e.preventDefault();
+    e.stopPropagation();
+    coachFeed('여기를 눌러 보세요!');
+  }
+  function coachKey(e) {
+    const t = e.target;
+    if (t && t.closest && (t.closest('#coBar') || t.closest('#coTip'))) return;      // 튜토리얼 버튼의 Enter/Space/Tab은 허용
+    if (e.key === 'Escape') { e.preventDefault(); coachEnd('skip'); return; }
+    if (e.key === 'Tab') return;
+    e.preventDefault();
+    coachFeed('화면에 밝게 표시된 곳을 눌러 보세요!');
+  }
+  // 링·4면 마스크·화살표·말풍선을 타겟의 getBoundingClientRect() 기준으로 계산(화면 밖으로 안 나가게 자동 배치)
+  function coachLayout() {
+    if (!coach.active) return;
+    const st = COACH_STEPS[coach.step];
+    const def = coachDef();
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const barR = coachRect(els.coBar);
+    const M = 8, GAP = 14;
+    const el = def.sel ? coachCurrentTarget() : null;
+    let r = null;
+    if (el) { const b = el.getBoundingClientRect(); if (b.width > 1 && b.height > 1) r = { left: b.left, top: b.top, right: b.right, bottom: b.bottom, width: b.width, height: b.height }; }
+    // 링 + 타겟 구멍이 뚫린 4면 마스크 (pointer-events:none → 실제 버튼을 그대로 누를 수 있음)
+    if (r) {
+      // 정수 픽셀 경계로 맞춰 링·마스크 구멍 좌표를 완전히 일치시킨다(뷰포트 밖으로 1px도 안 나가게)
+      const hl = Math.max(0, Math.round(r.left - COACH_PAD)), ht = Math.max(0, Math.round(r.top - COACH_PAD));
+      const hr = Math.min(Math.round(vw), Math.round(r.right + COACH_PAD)), hb = Math.min(Math.round(vh), Math.round(r.bottom + COACH_PAD));
+      els.coRing.hidden = false;
+      coachSetBox(els.coRing, hl, ht, hr - hl, hb - ht);
+      coachSetBox(els.coMaskT, 0, 0, vw, ht);
+      coachSetBox(els.coMaskB, 0, hb, vw, vh - hb);
+      coachSetBox(els.coMaskL, 0, ht, hl, hb - ht);
+      coachSetBox(els.coMaskR, hr, ht, vw - hr, hb - ht);
+    } else {
+      els.coRing.hidden = true;
+      coachSetBox(els.coMaskT, 0, 0, vw, vh);
+      coachSetBox(els.coMaskB, 0, vh, vw, 0);
+      coachSetBox(els.coMaskL, 0, 0, 0, 0);
+      coachSetBox(els.coMaskR, 0, 0, 0, 0);
     }
+    // 화살표: 탭 → 대상 쪽을 향해 까딱까딱, 스와이프 → 대상 위에서 ↓/↑ 왕복
+    const arrow = def.arrow || 'tap';
+    let side = 'below';
+    if (r && sIsTargetVisible(r, vw, vh)) {
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      els.coArrow.hidden = false;
+      if (arrow === 'down') {
+        side = 'down'; els.coArrow.textContent = '↓';
+        coachSetBox(els.coArrow, cx - 20, Math.min(r.bottom - 40, r.top + r.height * 0.78 - 20), 40, 40);   // 아래 칸(좌측/내림) 위에
+      } else if (arrow === 'up') {
+        side = 'up'; els.coArrow.textContent = '↑';
+        coachSetBox(els.coArrow, cx - 20, Math.max(r.top + 2, r.top + r.height * 0.34 - 20), 40, 40);      // 위 칸(우측/올림) 위에
+      } else if (cy < vh * 0.52) {
+        side = 'below'; els.coArrow.textContent = '👆';
+        coachSetBox(els.coArrow, cx - 20, Math.min(vh - 42, r.bottom + 4), 40, 40);
+      } else {
+        side = 'above'; els.coArrow.textContent = '👇';
+        coachSetBox(els.coArrow, cx - 20, Math.max(0, r.top - 44), 40, 40);
+      }
+    } else {
+      els.coArrow.hidden = true;
+    }
+    els.coArrow.dataset.side = side;
+    // 말풍선: 상/하/좌/우 후보 중 화면 안 + 타겟을 가리지 않는 첫 자리
+    const tipW = els.coTip.offsetWidth, tipH = els.coTip.offsetHeight;
+    const minTop = barR.bottom + 6;
+    const clampX = (x) => Math.max(M, Math.min(vw - M - tipW, x));
+    const clampY = (y) => Math.max(minTop, Math.min(vh - M - tipH, y));
+    const inView = (x, y) => x >= M - 0.5 && x + tipW <= vw - M + 0.5 && y >= minTop - 0.5 && y + tipH <= vh - M + 0.5;
+    const hitsTarget = (x, y) => !!r && !(x + tipW <= r.left - 4 || x >= r.right + 4 || y + tipH <= r.top - 4 || y >= r.bottom + 4);
+    let tx, ty;
+    if (!r || !sIsTargetVisible(r, vw, vh)) {
+      tx = clampX(Math.round((vw - tipW) / 2)); ty = clampY(Math.round((vh - tipH) / 2));
+    } else {
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const extra = (side === 'below' || side === 'above') ? 36 : 0;
+      const order = (def.place && def.place.slice()) || ((cx > vw * 0.6) ? ['left', 'top', 'bottom', 'right'] : ['top', 'bottom', 'left', 'right']);
+      const mk = (k) => {
+        if (k === 'top') return [clampX(cx - tipW / 2), r.top - GAP - extra - tipH];
+        if (k === 'bottom') return [clampX(cx - tipW / 2), r.bottom + GAP + extra];
+        if (k === 'left') return [r.left - GAP - extra - tipW, clampY(cy - tipH / 2)];
+        return [r.right + GAP + extra, clampY(cy - tipH / 2)];
+      };
+      let best = null;
+      for (let i = 0; i < order.length; i++) {
+        const p = mk(order[i]);
+        const x = clampX(p[0]), y = clampY(p[1]);
+        if (inView(x, y) && !hitsTarget(x, y)) { best = [x, y]; break; }
+        if (!best) best = [x, y];
+      }
+      tx = Math.round(best[0]); ty = Math.round(best[1]);
+    }
+    els.coTip.style.left = tx + 'px'; els.coTip.style.top = ty + 'px';
+  }
+  function sIsTargetVisible(r, vw, vh) { return r.right > 0 && r.left < vw && r.bottom > 0 && r.top < vh; }
+  function updateCoach() {
+    if (!coach.active) return;
+    if (tSim - coach.lastPoll > 0.15) {
+      coach.lastPoll = tSim;
+      const sub = coachSubText();
+      if (sub !== coach.lastSub) { coach.lastSub = sub; els.coTipSub.textContent = sub; els.coTipSub.hidden = !sub; }
+      coachLayout();
+    }
+    const st = COACH_STEPS[coach.step];
+    const def = coachDef();
+    if (st.final) { if (hold.accel) coachEnd('done'); return; }
+    if (def.done && def.done(coach.snap)) coachAdvance();
   }
   function showIntroPopup() {
-    if (S.intro.done || tutState.open) return;
+    if (S.intro.done || coach.active) return;
     S.intro.popupShown = true;
-    tutShowPopup();
+    els.tutModal.hidden = false;
   }
 
   // ───────────────────────── v5: 7개 항목 드로어 ─────────────────────────
@@ -3831,7 +4060,7 @@
       '</div>';
     const go = $('#itemGo'), all = $('#itemAll');
     if (go) go.addEventListener('click', () => { const k = drawerState.key; closeDrawer(); jumpToSection(k); });
-    if (all) all.addEventListener('click', () => { closeDrawer(); if (!S.intro.done) tutFinish(); });
+    if (all) all.addEventListener('click', () => { closeDrawer(); if (!S.intro.done) resetTest('board'); });
   }
   function openDrawer(key) {
     drawerState.open = true;
@@ -3898,6 +4127,16 @@
     S.intro.done = true; S.intro.popupShown = true;
     if (m === 'board') {
       startBoarding(true);
+    } else if (m === 'tut') {
+      // v7: 튜토리얼 샌드박스 — 채점·타이머 없이 패널·레버·조작 UI만 보이는 'course' 화면
+      BOARD_STEPS.forEach((s) => { S.board.done[s.key] = true; });
+      S.board.count = 6; S.board.allDone = true; S.board.active = false;
+      S.mk.done = true; S.mk.phase = 'done'; S.mk.cur = null; S.mk.queue = []; S.mk.started = true;
+      S.elapsed = 0;
+      updatePanel(); updateBoardHud();
+      setFlow('course');
+      drawCluster(0, true); updateScoreBoard(0, true); drawMiniMap(); updateMkHud(0, true);
+      mkShowBanner('튜토리얼 — 밝게 표시된 곳을 직접 눌러 보세요', 'info');
     } else if (m === 'jump') {
       // jumpToSection이 이어서 상태를 세팅한다
     } else {
@@ -4349,6 +4588,7 @@
   // 키보드
   window.addEventListener('keydown', (e) => {
     if (e.repeat) return;
+    if (coach.active) { coachKey(e); return; }
     if (!e.ctrlKey && !e.metaKey && !e.altKey) {
       switch (e.key) {
         case '1': toggleBlinker('left'); e.preventDefault(); return;
@@ -4379,6 +4619,7 @@
   window.addEventListener('blur', () => { kb.l = kb.r = kb.up = kb.down = false; hold.accel = hold.brake = false; steerDir = 0; els.btnAccel.classList.remove('press'); els.btnBrake.classList.remove('press'); });
 
   function updateInput() {
+    if (coach.active) { S.steerTarget = 0; S.throttle = 0; S.brake = 0; paintSteer(); return; }   // v7: 튜토리얼 중 차량 고정
     let st = steerDir;
     if (kb.l && !kb.r) st = -1; else if (kb.r && !kb.l) st = 1;
     S.steerTarget = st;
@@ -4420,15 +4661,14 @@
     bpCards[k].addEventListener('click', () => { boardStep(k); bpCards[k].blur(); });
   });
   if (els.bpNext) els.bpNext.addEventListener('click', () => { finishBoarding(); els.bpNext.blur(); });
-  if (els.tutStart) els.tutStart.addEventListener('click', () => { tutShowSteps(0); });
-  if (els.tutSkip) els.tutSkip.addEventListener('click', () => { tutFinish(); });
-  if (els.tutClose) els.tutClose.addEventListener('click', () => { tutFinish(); });
-  if (els.tutPrev) els.tutPrev.addEventListener('click', () => { if (tutState.step > 0) { tutState.step--; tutRender(); } });
-  if (els.tutNext) els.tutNext.addEventListener('click', () => {
-    if (tutState.step >= TUT_LAST) tutFinish();
-    else { tutState.step++; tutRender(); }
-  });
-  if (els.btnTut) els.btnTut.addEventListener('click', () => { tutShowSteps(0); els.btnTut.blur(); });
+  if (els.tutStart) els.tutStart.addEventListener('click', () => { els.tutModal.hidden = true; coachStart(true); });
+  if (els.tutSkip) els.tutSkip.addEventListener('click', () => { els.tutModal.hidden = true; resetTest('board'); });
+  if (els.btnTut) els.btnTut.addEventListener('click', () => { coachStart(false); els.btnTut.blur(); });
+  if (els.coSkip) els.coSkip.addEventListener('click', (e) => { e.currentTarget.blur(); coachEnd('skip'); });
+  if (els.coNext) els.coNext.addEventListener('click', (e) => { e.currentTarget.blur(); if (coach.active) coachAdvance(); });
+  if (els.coFinish) els.coFinish.addEventListener('click', (e) => { e.currentTarget.blur(); coachEnd('done'); });
+  document.addEventListener('pointerdown', coachBlock, true);
+  document.addEventListener('click', coachBlock, true);
   if (els.btnItems) els.btnItems.addEventListener('click', () => { openDrawer(); els.btnItems.blur(); });
   if (els.drawerClose) els.drawerClose.addEventListener('click', closeDrawer);
   if (els.drawerBack) els.drawerBack.addEventListener('click', closeDrawer);
@@ -4482,6 +4722,7 @@
     render();
     updateHud(tSim);
     updateMkHud(tSim);
+    updateCoach();
 
     if (!ready) {
       ready = true;
@@ -4526,7 +4767,8 @@
         panelCollapsed: els.panel.classList.contains('collapsed'),
         // v5
         flow: document.body.dataset.flow || '',
-        intro: { popupShown: S.intro.popupShown, done: S.intro.done, tutorialOpen: tutState.open, tutStep: tutState.step },
+        intro: { popupShown: S.intro.popupShown, done: S.intro.done, popupOpen: !els.tutModal.hidden },
+        coach: { active: coach.active, step: coach.step, sub: coach.sub, total: COACH_TOTAL, key: COACH_STEPS[coach.step].key, final: !!COACH_STEPS[coach.step].final },
         board: { active: S.board.active, count: S.board.count, allDone: S.board.allDone, done: Object.assign({}, S.board.done) },
         dep: { active: S.dep.active, done: S.dep.done, step: S.dep.step, beeped: S.dep.beeped, beepAt: S.dep.beepAt },
         crossDone: S.crossDone,
@@ -4581,6 +4823,24 @@
         speechPending: !!M.speechPending, speechMode: M.speechMode || 'timer', speechEnds: M.speechEnds || 0, waitUntil: M.waitUntil,
         ttsSpeaking: TTS.speaking, ttsLastText: TTS.lastText,
         hud: els.mkHud ? { phase: els.mkHud.dataset.phase, state: els.mkState.textContent, count: els.mkCount.textContent, instr: els.mkInstr.textContent, prog: els.mkProg.textContent, pb: els.mkPb.textContent, hint: els.mkHint.textContent, urgent: els.mkHud.classList.contains('urgent'), pen: els.mkHud.classList.contains('pen'), log: els.mkLog.textContent } : null,
+      };
+    },
+    coach() {
+      const st = COACH_STEPS[coach.step];
+      const def = coachDef();
+      const rectOf = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return { l: +r.left.toFixed(1), t: +r.top.toFixed(1), r: +r.right.toFixed(1), b: +r.bottom.toFixed(1), w: +r.width.toFixed(1), h: +r.height.toFixed(1) }; };
+      const tgt = def.sel ? document.querySelector(def.sel) : null;
+      return {
+        active: coach.active, step: coach.step, sub: coach.sub, total: COACH_TOTAL, key: st.key, sel: def.sel || '', final: !!st.final,
+        progress: els.coProg.textContent, tip: els.coTipTx.textContent, subHint: els.coTipSub.hidden ? '' : els.coTipSub.textContent,
+        feed: els.coTipFeed.hidden ? '' : els.coTipFeed.textContent,
+        target: tgt ? rectOf(tgt) : null,
+        ring: els.coRing.hidden ? null : rectOf(els.coRing),
+        arrow: els.coArrow.hidden ? null : rectOf(els.coArrow), arrowText: els.coArrow.textContent, arrowSide: els.coArrow.dataset.side || '',
+        tipRect: rectOf(els.coTip), barRect: rectOf(els.coBar),
+        masks: [rectOf(els.coMaskT), rectOf(els.coMaskB), rectOf(els.coMaskL), rectOf(els.coMaskR)],
+        finishVisible: !els.coFinish.hidden, nextVisible: !els.coNext.hidden,
+        vw: window.innerWidth, vh: window.innerHeight,
       };
     },
     errors,
