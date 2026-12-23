@@ -494,7 +494,8 @@
   .cpm-tab.on{background:var(--ink);color:var(--yellow);border-color:var(--ink)}
   .cpm-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 16px 26px}
   .cpm-hero{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:14px}
-  .cpm-img{width:144px;height:288px;object-fit:contain;border-radius:14px;border:1.5px solid var(--line);background:#fff;flex:none}
+  .cpm-img-link{flex:none;display:block;line-height:0;border-radius:14px}
+  .cpm-img{width:144px;height:288px;object-fit:contain;border-radius:14px;border:1.5px solid var(--line);background:#fff;flex:none;display:block}
   .cpm-hero-txt{flex:1;min-width:0}
   .cpm-tag{display:inline-block;background:var(--yellow);color:var(--ink);font-size:13.5px;font-weight:900;padding:5px 10px;border-radius:10px}
   .cpm-hero h2{margin:9px 0 0;font-size:19.5px;line-height:1.42;font-weight:900;letter-spacing:-.04em;word-break:keep-all;overflow-wrap:anywhere}
@@ -546,24 +547,24 @@
         font-size:19px;font-weight:900;display:grid;place-items:center;text-align:center;z-index:1}
   .intro-pill{display:inline-flex;align-items:center;gap:6px;background:var(--yellow);color:var(--ink);
         font-size:13px;font-weight:900;padding:7px 12px;border-radius:999px;letter-spacing:-.02em;margin-top:2px}
-  .intro-title{margin:13px 0 0;font-size:25px;line-height:1.32;font-weight:900;letter-spacing:-.045em;word-break:keep-all}
-  .intro-title em{font-style:normal;background:linear-gradient(transparent 58%, var(--yellow) 58%);padding:0 2px}
-  .intro-disc{margin:12px 0 0;background:#FFF7B8;border:2px solid var(--yellow-d);border-radius:12px;padding:11px 12px;
-        font-size:13px;font-weight:900;line-height:1.55;color:#3B3500;letter-spacing:-.02em;word-break:keep-all}
-  .intro-thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}
-  .intro-thumb{display:flex;flex-direction:column;align-items:center;gap:7px;background:#F7F7F2;border:1.5px solid var(--line);
-        border-radius:16px;padding:9px 6px 10px;text-align:center}
+  .intro-title{margin:12px 0 0;font-size:30px;line-height:1.22;font-weight:900;letter-spacing:-.05em;word-break:keep-all}
+  .intro-title em{font-style:normal;background:linear-gradient(transparent 56%, var(--yellow) 56%);padding:0 2px}
+  .intro-disc{margin:10px 0 0;font-size:11.5px;font-weight:400;line-height:1.5;color:#8E8E97;letter-spacing:-.005em;word-break:keep-all}
+  .intro-thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}
+  .intro-thumb{display:flex;flex-direction:column;align-items:center;gap:6px;background:#F7F7F2;border:1.5px solid var(--line);
+        border-radius:16px;padding:9px 6px 10px;text-align:center;text-decoration:none;color:inherit}
+  .intro-thumb:active{background:#EFEFE8}
   .intro-thumb .it-img{width:100%;border-radius:11px;overflow:hidden;border:1.5px solid var(--line);background:#fff;aspect-ratio:1/2}
   .intro-thumb img{width:100%;height:100%;object-fit:cover;display:block}
-  .intro-thumb b{font-size:12.5px;font-weight:900;letter-spacing:-.03em;line-height:1.3;word-break:keep-all}
-  .intro-checks{display:flex;justify-content:flex-end;margin-top:12px}
-  .intro-check{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:800;color:var(--ink-2);cursor:pointer}
-  .intro-check input{width:20px;height:20px;accent-color:var(--ink)}
+  .intro-thumb b{font-size:13px;font-weight:900;letter-spacing:-.03em;line-height:1.3;word-break:keep-all}
+  .intro-thumb .it-go{display:inline-block;font-size:11px;font-weight:800;color:#52525B;letter-spacing:-.01em;line-height:1.2}
   .intro-actions{display:flex;gap:9px;margin-top:12px}
-  .intro-actions .btn{min-height:52px;padding:12px 8px;font-size:16.5px}
-  .intro-actions .btn.yellow{flex:1.25}
-  .intro-actions .btn.ghost{flex:1}
-  .intro-note{margin:11px 0 0;text-align:center;font-size:12.5px;font-weight:800;color:var(--muted);line-height:1.5}
+  .intro-actions .btn{min-height:54px;padding:13px 10px;font-size:18px}
+  .intro-actions .btn.yellow{flex:1}
+  .intro-hide-row{display:flex;justify-content:center;margin-top:4px}
+  .intro-hide{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;font-size:12px;font-weight:400;
+        color:#9A9AA3;letter-spacing:-.005em;line-height:1.2;text-decoration:underline;text-underline-offset:3px}
+  .intro-note{margin:2px 0 0;text-align:center;font-size:11px;font-weight:400;color:#A1A1AA;line-height:1.5}
 
   /* ── 메인 : 상단 띠 배너 + 2×2 카테고리 ── */
   .topbanner{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:var(--ink);color:#fff;
@@ -703,6 +704,27 @@
   .backlink{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:8px 14px;margin-bottom:12px;
         border-radius:999px;background:#fff;border:1.5px solid var(--line);font-size:15px;font-weight:900;letter-spacing:-.02em;color:var(--ink-2)}
 
+  /* ── 카테고리 공유하기 ── */
+  .sharebar{display:flex;justify-content:flex-end;margin:12px 0 0}
+  .sharebtn{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:8px 14px;border-radius:999px;
+        background:#fff;border:1.5px solid var(--line);color:var(--ink-2);font-size:13.5px;font-weight:900;
+        letter-spacing:-.02em;line-height:1.2;white-space:nowrap;box-shadow:0 1px 2px rgba(24,24,27,.04)}
+  .sharebtn:active{background:#F2F2EE}
+  .sharebtn .sh-ic{font-size:14px;line-height:1}
+
+  /* ── 기능연습 : 3D 체험 카드 ── */
+  .sim3dcard{position:relative;display:flex;align-items:center;gap:13px;width:100%;text-align:left;margin-top:14px;
+        background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:22px;padding:15px 14px;
+        text-decoration:none;box-shadow:0 4px 0 var(--ink);overflow:hidden;transition:transform .1s}
+  .sim3dcard:active{transform:scale(.985)}
+  .sim3dcard .ic3d{flex:none;width:54px;height:54px;border-radius:16px;background:var(--yellow);color:var(--ink);border:1.5px solid var(--ink);
+        display:grid;place-items:center;font-size:27px;line-height:1}
+  .sim3dcard .s3-chip{display:inline-block;font-size:11.5px;font-weight:900;background:var(--ink);color:var(--yellow);
+        padding:3px 8px;border-radius:999px;letter-spacing:-.01em;line-height:1.3}
+  .sim3dcard b.s3-title{display:block;margin-top:5px;font-size:21px;font-weight:900;letter-spacing:-.045em;line-height:1.25}
+  .sim3dcard .s3-sub{display:block;margin-top:3px;font-size:13.5px;font-weight:800;color:var(--muted);letter-spacing:-.02em;line-height:1.4}
+  .sim3dcard .chev{color:var(--ink);opacity:.8}
+
   /* ── 바탕화면에 저장 ── */
   .savepill{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 14px;border-radius:999px;
         background:var(--yellow);color:var(--ink);font-size:14.5px;font-weight:900;letter-spacing:-.02em;white-space:nowrap;
@@ -774,6 +796,9 @@
     .r .v{font-size:15.5px}
     .qstem{font-size:19.5px}
     .choice{font-size:17px;padding:14px 12px}
+    .intro-title{font-size:28px}
+    .intro-thumb b{font-size:12px}
+    .intro-thumb .it-go{font-size:10.5px}
   }
 
 </style>
@@ -871,7 +896,7 @@ function header(opts={}){
       <div><b>운니 시험 연습</b><span>누구나 무료 연습 · @drive_unni</span></div>
     </div>
     <div class="spacer"></div>
-    <button class="savepill" data-act="installApp" aria-label="바탕화면에 저장 (홈 화면에 추가)">📲 저장</button>
+    ${opts.hideSave ? '' : `<button class="savepill" data-act="installApp" aria-label="바탕화면에 저장 (홈 화면에 추가)">📲 저장</button>`}
   </header>`;
 }
 
@@ -959,7 +984,7 @@ const CAT_ART = {
 /* ════════════════ 면허 취득 6단계 : 아이콘 · 일러스트 ════════════════ */
 const ROAD6 = [
   {key:'edu',     title:'교통안전교육',        meta:'무료 · 현장 1시간'},
-  {key:'eye',     title:'신체검사',            meta:'6,000원 · 교정시력 0.8 이상'},
+  {key:'eye',     title:'신체검사',            meta:'7,000원 · 교정시력 0.8 이상'},
   {key:'exam',    title:'학과시험',            meta:'40문항 · 1종 70점 / 2종 60점'},
   {key:'cone',    title:'장내기능',            meta:'80점 이상 · 25,000원'},
   {key:'wheel',   title:'연습면허·도로연수',   meta:'유효기간 1년 · 동승자 2년 이상'},
@@ -1240,6 +1265,7 @@ function viewExamHome(){
     <h1>학과시험</h1>
     <p>2026년 11월 30일 시행 · 공단 문제은행 개정판 반영<br>1,136문항 중 랜덤 40문항 · 40분 · 누구나 무료 연습</p>
   </section>
+  <div class="sharebar"><button class="sharebtn" data-act="share" data-id="exam"><span class="sh-ic">🔗</span>학과 모의고사 공유하기</button></div>
 
   <div class="licwrap">
     <div class="row" style="justify-content:space-between;margin-bottom:11px">
@@ -1322,6 +1348,7 @@ function viewDriving(){
   </section>
 
   <p class="cps-disclosure" style="margin-top:14px">${CP_DISCLOSURE}</p>
+  <div class="sharebar"><button class="sharebtn" data-act="share" data-id="driving"><span class="sh-ic">🔗</span>도로주행 연습 공유하기</button></div>
 
   <div class="sec-head" style="margin-top:24px">
     <h2 class="sec">도로연수 시작 전 체크포인트</h2>
@@ -1419,6 +1446,7 @@ function viewPlan(){
 
   return `
   <div class="rmhead"><div><h1>일정관리하기</h1><p>시험 날짜를 넣으면 D-day를 세어 드려요 · 이 기기에만 저장돼요</p></div></div>
+  <div class="sharebar"><button class="sharebtn" data-act="share" data-id="plan"><span class="sh-ic">🔗</span>시험 일정 공유하기</button></div>
   ${next ? `<div class="nextday">
       <span class="nd-cap">📅 다음 시험</span>
       <b>${next.title}</b>
@@ -1480,12 +1508,12 @@ const STEPS = [
     art:'eye', cap:'시력(교정시력 0.8 이상)과 청력·색맹 여부를 확인해요',
     rows:[
       ['방법','안내데스크에서 <b>원서 작성 및 사진 부착</b> → 시험장 내 <b>신체검사실 방문·원서 제출</b> (시력 교정시력 0.8 이상, 청력, 색맹 여부 확인)'],
-      ['수수료','<span class="money">6,000원</span> 1종보통 / 1종자동 / 2종보통'],
+      ['수수료','<span class="money">7,000원</span> 1·2종 보통 등 기타 면허 · <b>1종 대형·특수 8,000원</b> (시험장 내 신체검사실 기준) · 일반 병원은 병원마다 상이'],
       ['접수','<b>현장 접수</b>'],
       ['준비물','<b>6개월 이내 촬영한 여권용 컬러사진</b> (규격 3.5cm × 4.5cm) <b>3매</b>'],
     ],
     links:[{label:'운전면허시험 안내 보기', href:'https://www.safedriving.or.kr/dtGuide/selectDtGuide17.do', cls:''}],
-    note:'사진 3매를 미리 준비해 가면 시험장에서 사진 찍는 시간을 아낄 수 있어요.'
+    note:'사진 3매를 미리 준비해 가면 시간을 아낄 수 있어요. 최근 2년 이내 건강검진 결과가 있으면 정보이용동의서 작성으로 신체검사를 갈음할 수 있어요(시력·청력 기준 충족 시).'
   },
   {
     no:3, key:'exam', title:'학과시험', sub:'문제은행 1,000여 문항 중 랜덤 40문항',
@@ -1504,7 +1532,7 @@ const STEPS = [
     rows:[
       ['참고 영상','시험 전 <b>참고 영상</b> 1회 보기'],
       ['준비 방법','수업 시작 전 <b>1회 시험 항목 예습</b>하고 오기'],
-      ['합격 팁','<b>고수의운전면허 실습 모의고사 시험모드 100점</b>이 여러 번 나오면 시험 응시 추천'],
+      ['합격 팁','<b>시뮬레이션 운전 훈련장 실습 모의고사 시험모드 100점</b>이 여러 번 나오면 시험 응시 추천'],
       ['일정 팁','안전교육 – 신체검사 – 학과시험 – 기능시험을 <b>하루에 진행</b>하면 보통 <b>오전 09:30 ~ 오후 14:00</b> 소요'],
       ['응시료','<span class="money">25,000원</span>'],
     ],
@@ -1516,6 +1544,7 @@ const STEPS = [
     art:'wheel', cap:'면허 취득 2년 이상 지난 동승자와 함께, 주행연습 표지를 붙이고',
     rows:[
       ['연습면허','장내기능에 합격하면 <b>연습면허</b>가 나와요. 유효기간은 <b>1년</b>이에요.'],
+      ['수수료','<span class="money">4,000원</span> 연습면허 발급 · 재교부도 4,000원'],
       ['동승 조건','<b>운전면허를 받은 날부터 2년이 지난 사람</b>이 함께 타서 지도해야 해요. (면허 효력이 정지 중인 사람 제외)'],
       ['표지','주행연습 중이라는 사실을 다른 차에도 알 수 있도록 <b>연습 중 표지</b>를 붙여요. (도로교통법 시행규칙 제55조)'],
       ['준비물','<b>연습면허증 · 동승자 · 도로연수 표지</b> + 도로연수 준비물 3종'],
@@ -1531,6 +1560,7 @@ const STEPS = [
       ['합격 팁','<b>실습 모의고사 시험모드 100점</b>이 여러 번 나오면 시험 응시 추천'],
       ['응시료','<span class="money">30,000원</span>'],
       ['면허 발급','합격 후 시험장에서 <b>운전면허증 발급</b> (신분증 지참)'],
+      ['발급 수수료','<span class="money">10,000원</span> 운전면허증(국문·영문) · 모바일 운전면허증 15,000원'],
     ],
     links:[{label:'안전운전 통합민원 예약', href:'https://www.safedriving.or.kr/main.do', cls:'y'}],
     note:''
@@ -1544,7 +1574,7 @@ function roadmapStep3Stats(){
 
 function gotoStep(i){
   S.tab='roadmap'; S.screen='home'; S.focusStep=i;
-  render(); window.scrollTo(0,0);
+  syncUrl(); render(); window.scrollTo(0,0);
   requestAnimationFrame(()=>{
     const el=document.getElementById('step-'+i);
     if(el){
@@ -1605,6 +1635,7 @@ function viewRoadmap(){
   <div class="rmhead">
     <div><h1>취득 로드맵</h1><p>운전면허 취득 6단계 · 완료한 단계를 체크해 두세요</p></div>
   </div>
+  <div class="sharebar"><button class="sharebtn" data-act="share" data-id="roadmap"><span class="sh-ic">🔗</span>취득순서 공유하기</button></div>
   <div class="rmbar">
     <div class="row" style="justify-content:space-between">
       <b style="font-size:17px;letter-spacing:-.03em">내 진행률</b>
@@ -1620,7 +1651,7 @@ function viewRoadmap(){
     </div>
   </div>
   ${steps}
-  <p class="footnote">· 수수료·준비물은 2026년 12월 기준 안내이며, 시험장 사정에 따라 달라질 수 있어요.<br>
+  <p class="footnote">· 수수료·준비물은 2026년 12월 기준 한국도로교통공단 안전운전 통합민원 안내이며, 시험장 사정에 따라 달라질 수 있어요.<br>
   · 체크한 단계는 이 기기에 저장되어 다음에 접속해도 유지됩니다.</p>`;
 }
 
@@ -1921,7 +1952,7 @@ function render(){
   else if(S.tab==='plan') body=viewPlan();
   else body=viewHome();
 
-  app.innerHTML = header() + `<main>${body}</main>` + tabbar();
+  app.innerHTML = header({hideSave: S.screen==='home' && S.tab==='home'}) + `<main>${body}</main>` + tabbar();
 }
 
 /* ════════════════ 이벤트 ════════════════ */
@@ -1933,10 +1964,10 @@ document.addEventListener('click', e=>{
   if(act==='tab'){
     if(id==='notes'){ S.tab='exam'; S.screen='notes'; }
     else { S.tab=id; S.screen='home'; }
-    render(); window.scrollTo(0,0); return;
+    syncUrl(); render(); window.scrollTo(0,0); return;
   }
-  if(act==='openNotes'){ S.tab='exam'; S.screen='notes'; render(); window.scrollTo(0,0); return; }
-  if(act==='examHome'){ S.tab='exam'; S.screen='home'; render(); window.scrollTo(0,0); return; }
+  if(act==='openNotes'){ S.tab='exam'; S.screen='notes'; syncUrl(); render(); window.scrollTo(0,0); return; }
+  if(act==='examHome'){ S.tab='exam'; S.screen='home'; syncUrl(); render(); window.scrollTo(0,0); return; }
   if(act==='lic'){
     A.lic=id; store.set(K.lic,id); render(); toast(`${CAT[id].name} 기준 · ${CAT[id].sub}`); return;
   }
@@ -2048,9 +2079,10 @@ document.addEventListener('click', e=>{
   if(act==='cpdetail'){ openCpDetail(Number(id)); return; }
   if(act==='cptab'){ switchCp(Number(id)); return; }
   if(act==='closeCp'){ closeCp(); return; }
-  if(act==='introDetail'){ if(introHideChecked()) saveHideToday(); const cpIdx=Number(id)||0; closeIntro(); openCpDetail(cpIdx); return; }
-  if(act==='introClose'){ if(el.dataset.hide==='1' || introHideChecked()) saveHideToday(); closeIntro(); return; }
-  if(act==='introBg'){ if(introHideChecked()) saveHideToday(); closeIntro(); return; }
+  if(act==='introDetail'){ closeIntro(); openCpDetail(Number(id)||0); return; }
+  if(act==='introClose'){ if(el.dataset.hide==='1') saveHideToday(); closeIntro(); return; }
+  if(act==='introBg'){ closeIntro(); return; }
+  if(act==='share'){ sharePage(id); return; }
   if(act==='installApp'){ installApp(); return; }
   if(act==='installClose'){ closeInstallGuide(); return; }
   if(act==='installBg'){ closeInstallGuide(); return; }
@@ -2091,7 +2123,7 @@ function openContact(){
   s.innerHTML=`<div class="sheet-bg" data-act="closeContact"></div>
     <div class="sheet">
       <h4>방문 상담 · 회원권 문의</h4>
-      <div class="s-sub">고수의운전면허 시뮬레이션 운전 훈련장</div>
+      <div class="s-sub">시뮬레이션 운전 훈련장</div>
       <div style="display:flex;flex-direction:column;gap:9px">
         ${[['천호점','https://m.place.naver.com/place/1155458370/home'],['구리점','https://m.place.naver.com/place/1122822654/home'],['관악점(신림)','https://m.place.naver.com/place/1088283872/home']].map(([n,url])=>`<a class="branch-link" href="${url}" target="_blank" rel="noopener" aria-label="${n} 네이버 플레이스 열기 (새 창)">
           <span class="ico">🚗</span>
@@ -2474,7 +2506,7 @@ function trainerCard(){
     <p>천호 · 구리 · 관악(신림) 3개 지점에서 실제 차량으로 감각을 차근차근 훈련할 수 있어요. 방문 상담과 회원권 등록은 가까운 지점으로 문의하세요.</p>
     <div class="branches"><a href="https://m.place.naver.com/place/1155458370/home" target="_blank" rel="noopener">천호점 ↗</a><a href="https://m.place.naver.com/place/1122822654/home" target="_blank" rel="noopener">구리점 ↗</a><a href="https://m.place.naver.com/place/1088283872/home" target="_blank" rel="noopener">관악점(신림) ↗</a></div>
     <button class="btn yellow" data-act="contact">방문 상담 · 회원권 문의</button>
-    <p class="search">네이버 플레이스에서 <b>'고수의운전면허 천호'</b> · <b>'고수의운전면허 구리'</b> · <b>'고수의운전면허 관악'</b> 검색</p>
+    <p class="search">네이버 플레이스에서 <b>'시뮬레이션 운전 훈련장 천호'</b> · <b>'시뮬레이션 운전 훈련장 구리'</b> · <b>'시뮬레이션 운전 훈련장 관악'</b> 검색</p>
   </div>`;
 }
 
@@ -2558,8 +2590,9 @@ const CP_ART = {
     <path d="M142 65C178 42 232 46 258 74" fill="none" stroke="#18181B" stroke-width="8" stroke-linecap="round"/>
     <path d="M142 65C178 42 232 46 258 74" fill="none" stroke="#FFE400" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/>
     <circle cx="262" cy="79" r="11" fill="#FFE400" stroke="#18181B" stroke-width="3"/>
-    <path d="M282 92c9 9 6 22-6 27" fill="none" stroke="#DC2626" stroke-width="2.8" stroke-linecap="round"/>
-    <path d="M270 113l9 8-1-12z" fill="#DC2626"/>
+    <circle cx="262" cy="79" r="15" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-dasharray="5 4" stroke-linecap="round"/>
+    <path d="M304 98C316 80 304 62 282 64" fill="none" stroke="#DC2626" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M284 57.5L271 64l12 7z" fill="#DC2626"/>
     <rect x="198" y="16" width="138" height="28" rx="14" fill="#18181B"/>
     <text x="267" y="35" text-anchor="middle" font-size="14" font-weight="900" fill="#FFE400" font-family="-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif">보조브레이크</text>
     <path d="M267 44v22" stroke="#18181B" stroke-width="2.4" stroke-dasharray="4 4"/>
@@ -2669,7 +2702,7 @@ function cpModalHTML(idx){
       </header>
       <div class="cpm-scroll">
         <div class="cpm-hero">
-          <img class="cpm-img" src="${it.img}" alt="${esc(it.name)}" width="300" height="600">
+          <a class="cpm-img-link" href="${it.href}" target="_blank" rel="noopener noreferrer" referrerpolicy="unsafe-url" aria-label="${esc(it.name)} 쿠팡에서 보기 (새 창)"><img class="cpm-img" src="${it.img}" alt="${esc(it.name)}" width="300" height="600"></a>
           <div class="cpm-hero-txt">
             <span class="cpm-tag">${it.tag}</span>
             <h2 id="cpmTitle">${esc(it.name)}</h2>
@@ -2733,6 +2766,17 @@ function viewSimHome(){
       <div><b>${st.attempts?st.x:'-'}</b><span>실격</span></div>
     </div>
   </section>
+  <div class="sharebar"><button class="sharebtn" data-act="share" data-id="sim"><span class="sh-ic">🔗</span>기능연습 공유하기</button></div>
+
+  <a class="sim3dcard" id="sim3dCard" href="sim3d/index.html" aria-label="3D 장내기능 시뮬레이터 3D 체험하기">
+    <span class="ic3d">🕹️</span>
+    <span class="grow">
+      <span class="s3-chip">3D · 실제 운전석 시야</span>
+      <b class="s3-title">3D 체험</b>
+      <span class="s3-sub">전자채점판 그대로 · 8단계 코스 직접 운전해 보기</span>
+    </span>
+    <span class="chev">›</span>
+  </a>
 
   <div class="simmodes">
     <button class="simbtn practice" data-act="simstart" data-id="practice">
@@ -3031,34 +3075,30 @@ function maybeShowIntro(){
   openIntro();
 }
 
-function introHideChecked(){
-  const cb=document.getElementById('introHideToday');
-  return !!(cb && cb.checked);
-}
 function saveHideToday(){ store.set(POPUP_HIDE_KEY, todayStr()); }
 function introOpen(){ const r=document.getElementById('introRoot'); return !!(r && r.innerHTML); }
 
 function openIntro(){
   const root=document.getElementById('introRoot'); if(!root) return;
-  root.innerHTML = `<div class="intro-wrap" role="dialog" aria-modal="true" aria-label="기능 합격 후 도로주행 독학 필수템 3가지">
+  root.innerHTML = `<div class="intro-wrap" role="dialog" aria-modal="true" aria-label="도로주행 시험 독학 필수템 TOP3">
     <div class="intro-bg" data-act="introBg"></div>
     <div class="intro-card">
       <button class="intro-x" data-act="introClose" aria-label="팝업 닫기">✕</button>
       <span class="intro-pill">🛒 연습면허 발급 후 필수 가이드</span>
-      <h2 class="intro-title">기능 합격 후 도로주행 독학 시<br><em>필수템 3가지</em></h2>
+      <h2 class="intro-title">도로주행 시험<br><em>독학 필수템 TOP3</em></h2>
       <p class="intro-disc">${CP_DISCLOSURE}</p>
       <div class="intro-thumbs">
-        ${CP_ITEMS.map((it,i)=>`<button class="intro-thumb" data-act="introDetail" data-id="${i}" aria-label="${it.tag} 자세히 보기">
+        ${CP_ITEMS.map((it,i)=>`<a class="intro-thumb" href="${it.href}" target="_blank" rel="noopener noreferrer" referrerpolicy="unsafe-url" aria-label="${it.tag} 쿠팡에서 바로 보기 (새 창)">
           <span class="it-img"><img src="${it.img}" alt="${esc(it.name)}" width="300" height="600"></span>
           <b>${it.tab}</b>
-        </button>`).join('')}
-      </div>
-      <div class="intro-checks">
-        <label class="intro-check"><input type="checkbox" id="introHideToday"><span>오늘 하루 보지 않기</span></label>
+          <span class="it-go">쿠팡에서 보기 ↗</span>
+        </a>`).join('')}
       </div>
       <div class="intro-actions">
         <button class="btn yellow" data-act="introDetail" data-id="0">필수템 자세히 보기</button>
-        <button class="btn ghost" data-act="introClose" data-hide="1">오늘 그만 보기</button>
+      </div>
+      <div class="intro-hide-row">
+        <button class="intro-hide" data-act="introClose" data-hide="1">오늘 하루 보지 않기</button>
       </div>
       <p class="intro-note">현재 가격·재고·실제 후기는 쿠팡에서 확인하세요.</p>
     </div>
@@ -3171,14 +3211,79 @@ document.addEventListener('keydown', e=>{
   if(e.key!=='Escape') return;
   const cp=document.getElementById('cpRoot');
   if(cp && cp.innerHTML){ closeCp(); return; }
-  if(introOpen()){ if(introHideChecked()) saveHideToday(); closeIntro(); return; }
+  if(introOpen()){ closeIntro(); return; }
   const ir=document.getElementById('installRoot');
   if(ir && ir.innerHTML) closeInstallGuide();
 });
 
+/* ════════════════ 카테고리 공유하기 · 딥링크 (?tab= / #해시) ════════════════ */
+const SHARE_PAGES = {
+  home:    {tab:'home',    title:'운니 시험 연습',         text:'운전면허 학과·기능·도로연수 한 번에! 운니 시험 연습'},
+  roadmap: {tab:'roadmap', title:'운니 취득순서·준비물',   text:'운전면허 취득 6단계와 준비물·수수료를 한눈에!'},
+  exam:    {tab:'exam',    title:'운니 학과 모의고사',     text:'1·2종 보통 학과시험 146문항 랜덤 40문항 모의고사 풀어보기'},
+  sim:     {tab:'sim',     title:'운니 기능연습',          text:'장내기능 8단계 21문항 시뮬레이터와 3D 체험으로 미리 연습'},
+  driving: {tab:'driving', title:'운니 도로주행 연습',     text:'연습면허·도로주행연습 시작 전 체크포인트 6가지와 준비물 3종'},
+  plan:    {tab:'plan',    title:'운니 시험 일정',         text:'운전면허 시험 날짜를 넣고 D-day와 준비물 체크리스트 챙기기'},
+};
+const TAB_IDS = ['home','roadmap','exam','sim','driving','plan'];
+function shareBaseUrl(){ return location.origin + location.pathname; }
+function shareUrlFor(key){
+  const p = SHARE_PAGES[key] || SHARE_PAGES.home;
+  return shareBaseUrl() + (p.tab === 'home' ? '' : '?tab=' + encodeURIComponent(p.tab));
+}
+function syncUrl(){
+  try{
+    const u = shareBaseUrl() + ((!S.tab || S.tab === 'home') ? '' : '?tab=' + encodeURIComponent(S.tab));
+    history.replaceState(null, '', u);
+  }catch(e){}
+}
+async function copyText(text){
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){ await navigator.clipboard.writeText(text); return true; }
+  }catch(e){ /* 아래 execCommand 폴백 */ }
+  try{
+    const ta=document.createElement('textarea');
+    ta.value=text; ta.setAttribute('readonly',''); ta.style.position='fixed'; ta.style.left='-9999px'; ta.style.top='0';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, ta.value.length);
+    const ok=document.execCommand('copy'); ta.remove(); return !!ok;
+  }catch(e){ return false; }
+}
+async function sharePage(key){
+  const p = SHARE_PAGES[key] || SHARE_PAGES.home;
+  const url = shareUrlFor(key);
+  if(navigator.share){
+    try{
+      await navigator.share({title:p.title, text:p.text, url});
+      toast('공유했어요!');
+      return;
+    }catch(e){ /* 미지원·취소·실패 시 클립보드 복사로 대체 */ }
+  }
+  const ok = await copyText(url);
+  toast(ok ? '공유 링크를 복사했어요! 붙여넣어 보내 보세요.' : '주소창의 링크를 복사해 보내 주세요.');
+}
+function tabFromUrl(){
+  try{
+    const q = new URLSearchParams(location.search).get('tab');
+    const h = (location.hash || '').replace(/^#\/?/, '');
+    const raw = String(q || h || '').trim().toLowerCase();
+    if(raw === 'notes') return {tab:'exam', screen:'notes'};
+    if(TAB_IDS.includes(raw)) return {tab:raw, screen:'home'};
+  }catch(e){}
+  return null;
+}
+function applyUrlTab(){
+  const d = tabFromUrl();
+  if(d){ S.tab=d.tab; S.screen=d.screen; return true; }
+  return false;
+}
+
 /* 시작 */
+applyUrlTab();
 render();
 initSplash();
+window.addEventListener('hashchange', ()=>{
+  if(applyUrlTab()){ render(); window.scrollTo(0,0); }
+});
 </script>
 </body>
 </html>
