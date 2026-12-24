@@ -1071,13 +1071,14 @@
   const WIPER_NAMES = ['OFF', 'INT', 'LO', 'HI'];
 
   // ══════════════════════════════════════════════════════════════════════════════════════
-  // v9 · 실제 장내기능시험장 표준 도면 — 사각 외곽도로 + 십자 내부도로 = 4개 녹색 섬 + 정가운데 4거리 신호교차로 1곳
+  // v9.1 · 실제 장내기능시험장 표준 도면 — 사각 외곽도로 + 십자 내부도로 = 4개 녹색 섬 + 정가운데 4거리 신호교차로 1곳
   //   도로 중심선: 상단 z=−36 · 중앙 z=0 · 하단 z=+29 (가로 3줄) / 좌 x=−50 · 중앙 x=0 · 우 x=+50 (세로 3줄)
   // [별표 23] 1의2(1·2종 보통): 도로 7.0m(3.0m×2차로) · 중앙선 12cm 복선 · 가장자리선 ±3.0m · 연석 ±3.5m · 모퉁이 필렛 R=4.0m
-  //   좌상단 섬 안 T자 직각주차 포켓(차고 3.0×5.0m 6칸·확인선 후미 1m·120초) · 경사로 11%/8% · 정가운데 4색 신호교차로
+  //   좌상단 섬 안 ㅓ자 직각주차 포켓(도면 2 그대로): 세로 직선 통로(폭 6.8m) + 왼쪽(서쪽) 가로 차고 1칸(3.4×5.8m·확인선 후미 1m·120초)
   //   주행 순서(도면 2의 ①~⑫): ① 하단 가로 출발 → ② 경사로(3초 정지)·하단 우측 모서리 좌회전 →
-  //     ③ 우측 세로 북상·중앙 가로 좌회전 → 정가운데 신호교차로 직진 → ④⑤⑥ 좌상단 섬 안 T자 직각주차 →
-  //     좌측 세로 북상·상단 가로 → ⑦ 상단 좌측 모서리 → ⑧ 중앙 세로 남하 → ⑨ 신호교차로 좌회전 →
+  //     ③ 우측 세로 북상·중앙 가로 좌회전 → 정가운데 신호교차로 직진 → ④ 좌상단 ㅓ자 통로 우회전(북) →
+  //     ⑤ 통로 왼쪽 가로 차고로 후진 → 확인선·주차브레이크 → 전진 출차해 통로 남하 → 중앙 가로 우회전(서) →
+  //     ⑥ 좌측 세로 북상·상단 가로 → ⑦ 상단 좌측 모서리 → ⑧ 중앙 세로 남하 → ⑨ 신호교차로 좌회전 →
   //     ⑩ 우측 세로 북상(돌발) → ⑪ 상단 가로 가속(서행 40m) → ⑫ 좌측 세로 남하 → 종료선
   // 좌표계: X+ 동, Z+ 남(북 = −Z). 시작 yaw=−π/2(동향).
   // ══════════════════════════════════════════════════════════════════════════════════════
@@ -1090,23 +1091,35 @@
 
     // ── 4개 녹색 섬(연석 안쪽 잔디) — 모서리는 corners(잔디 볼록)로 R=4 둥글게 깎고 아스팔트로 채운다 ──
     const islands = [
-      { id: 'TL', x0: xW + HALF, z0: zN + HALF, x1: -HALF, z1: -HALF },   // 좌상 — T자 직각주차 포켓
+      { id: 'TL', x0: xW + HALF, z0: zN + HALF, x1: -HALF, z1: -HALF },   // 좌상 — ㅓ자 직각주차 포켓
       { id: 'TR', x0: HALF, z0: zN + HALF, x1: xE - HALF, z1: -HALF },
       { id: 'BL', x0: xW + HALF, z0: HALF, x1: -HALF, z1: zS - HALF },
       { id: 'BR', x0: HALF, z0: HALF, x1: xE - HALF, z1: zS - HALF },
     ];
 
-    // ── T자 직각주차 포켓(좌상단 섬 안): 줄기(진입로) + T 머리, T 머리 북쪽 차고 6칸 ──
+    // ── ㅓ자 직각주차 포켓(좌상단 섬 안 · 도면 2 그대로) ──
+    //   · 세로 직선 통로(줄기): 중앙 가로도로(z=0)에서 북쪽(−z)으로 곧장 뻗는 폭 6.8m 통로 (x −32.4…−25.6 · z −28.2…−3.5)
+    //   · 왼쪽(서쪽) 가로 차고 1칸: 통로 중간에서 왼쪽으로 수직으로 꺾여 튀어나온 차고 (폭 3.4m × 길이 5.8m · x −38.2…−32.4 · z −21.7…−18.3)
+    //   · 서쪽 후미에서 1.0m 안쪽 흰 확인선(15cm) — 뒷바퀴가 밟거나 지나가야 "확인되었습니다" + 주차브레이크 1초
+    //   · 통로의 차고 위쪽 여유 공간(6.5m)까지 올라가 정지 → 왼쪽 차고로 후진(반경 4.15m 호 + 직선 3.5m)
     const PK = {
-      stemX0: -42.0, stemX1: -34.0, stemZ1: -HALF, stemCx: -38.0,   // 줄기(진입로) 8m — 좌상단 섬 서쪽, 줄기 + 긴 차고열의 T자형 포켓
-      headX0: -42.0, headX1: -9.0, headZ0: -31.0, headZ1: -17.0, aisleZ: -22.5,   // 차고열 27m(차고 5m + 진입로 9m)
-      bayX0: -30.5, bayX1: -12.5, bayW: 3.0, bayD: 5.0, n: 6,
-      bayZ0: -31.0, bayZ1: -26.0, confirmZ: -30.0, confirmW: 0.15, backZ: -31.0, limitSec: 120,
-      enterX0: -42.5, enterX1: -8.5, enterZ0: -31.5, enterZ1: -16.5,
-      centerZ0: -29.2, centerZ1: -28.2, outZ: -25.5,
+      stemX0: -32.4, stemX1: -25.6, stemCx: -29.0, stemW: 6.8, stemZ0: -28.2, stemZ1: -HALF, stemL: 24.7,
+      bayX0: -38.2, bayX1: -32.4, bayL: 5.8,
+      bayZ0: -21.7, bayZ1: -18.3, bayW: 3.4, bayCz: -20.0,
+      confirmX: -37.2, confirmW: 0.15, confirmInset: 0.24, bayLineW: 0.12, bayLineInset: 0.12,
+      backX: -38.2, n: 1, limitSec: 120,
+      // 후진 진입·출차 기준 기하(자동주행·힌트·검증 공용)
+      turnR: 4.15, revStraight: 3.5,
+      stopX: -29.55, stopZ: -25.45,          // 통로 위쪽 여유 공간 정지 자세(북향)
+      revCx: -33.7, revCz: -24.15,           // 후진 호 중심(뒷바퀴 축 기준 반경 4.15m)
+      parkCx: -35.9, parkCz: -20.0,          // 확인선 접촉 주차 자세(동향 · 뒷바퀴 축 x = 확인선 −37.2)
+      exitTurnX: -31.5, outX: -30.2,         // 출차 우회전 시작 x · 차고 완전 이탈 판정 x
+      enterX0: -38.7, enterX1: -25.3, enterZ0: -28.5, enterZ1: -3.6,
+      fillet: { top: 1.6, bay: 1.0, inner: 1.2, mouth: 2.0 },   // ㅓ자 포켓 모서리 필렛 반경(통로 끝·차고 후미·안쪽·통로 입구)
     };
+    const PR = PK.fillet;
 
-    // ── 아스팔트(겹침 없는 사각형): 가로 3줄 전체폭 + 세로 3줄 사이구간 + 직각주차 포켓 ──
+    // ── 아스팔트(겹침 없는 사각형): 가로 3줄 전체폭 + 세로 3줄 사이구간 + ㅓ자 직각주차 포켓(세로 통로 + 왼쪽 가로 차고) ──
     const rects = [
       { id: 'TOP',   x0: xW - HALF, z0: zN - HALF, x1: xE + HALF, z1: zN + HALF },
       { id: 'MID',   x0: xW - HALF, z0: -HALF,     x1: xE + HALF, z1: HALF },
@@ -1115,8 +1128,8 @@
       { id: 'LEFT',  x0: xW - HALF, z0: zN + HALF, x1: xW + HALF, z1: zS - HALF },
       { id: 'CV',    x0: -HALF,     z0: zN + HALF, x1: HALF,      z1: zS - HALF },
       { id: 'RIGHT', x0: xE - HALF, z0: zN + HALF, x1: xE + HALF, z1: zS - HALF },
-      { id: 'PK_STEM', x0: PK.stemX0, z0: PK.headZ1, x1: PK.stemX1, z1: PK.stemZ1 },   // 줄기(서쪽)
-      { id: 'PK_HEAD', x0: PK.headX0, z0: PK.headZ0, x1: PK.headX1, z1: PK.headZ1 },
+      { id: 'PK_STEM', x0: PK.stemX0, z0: PK.stemZ0, x1: PK.stemX1, z1: PK.stemZ1 },   // ㅓ자 세로 통로
+      { id: 'PK_BAY',  x0: PK.bayX0,  z0: PK.bayZ0,  x1: PK.bayX1,  z1: PK.bayZ1 },    // ㅓ자 왼쪽 가로 차고
     ];
 
     // ── 경사로 구간(하단 가로도로 x −18…9.75 · 아스팔트 판정에는 도로로 포함, 메시는 경사로 리본이 덮는다) ──
@@ -1132,15 +1145,15 @@
       { id: 'RIGHT', axis: 'z', c: xE, a0: zN, a1: zS },
     ];
 
-    // ── 교차로 구역(차로 판정 제외): 정가운데 4거리 1곳(C) + 8개 T자 교차점 ──
+    // ── 교차로 구역(차로 판정 제외): 정가운데 4거리 1곳(C) + 8개 T자 교차점 + ㅓ자 통로 입구 ──
     const junctions = (function () {
       const pts = [[xW, zN], [0, zN], [xE, zN], [xW, 0], [0, 0], [xE, 0], [xW, zS], [0, zS], [xE, zS], [PK.stemCx, 0]];
       return pts.map((p, i) => ({ id: i === 4 ? 'C' : 'J' + i, x0: p[0] - 8.2, z0: p[1] - 8.2, x1: p[0] + 8.2, z1: p[1] + 8.2 }));
     })();
 
     // ── 모서리 필렛 ──
-    //  · 일반(잔디 볼록): 원호 중심 = (x + sx·r, z + sz·r) — 섬 모서리를 R=4로 깎아 아스팔트로 채운다
-    //  · b:true(아스팔트 볼록): 원호 중심 = (x − sx·r, z − sz·r) — 포켓 끝 모서리를 R=4로 깎아 잔디로 채운다
+    //  · 일반(잔디 볼록, b 없음): 원호 중심 = (x + sx·r, z + sz·r) — 잔디 모서리를 R로 깎아 아스팔트로 채운다
+    //  · b:true(아스팔트 볼록): 원호 중심 = (x − sx·r, z − sz·r) — 포켓 바깥 모서리를 R로 깎아 잔디로 채운다
     const corners = [];
     for (let i = 0; i < islands.length; i++) {
       const s = islands[i];
@@ -1149,12 +1162,16 @@
       corners.push({ x: s.x0, z: s.z1, sx: 1, sz: -1, r: FILLET });
       corners.push({ x: s.x1, z: s.z1, sx: -1, sz: -1, r: FILLET });
     }
-    corners.push({ x: PK.headX0, z: PK.headZ0, sx: -1, sz: -1, r: FILLET, b: true });   // 서북(아스팔트 볼록)
-    corners.push({ x: PK.headX1, z: PK.headZ0, sx: 1, sz: -1, r: FILLET, b: true });    // 동북
-    corners.push({ x: PK.headX1, z: PK.headZ1, sx: 1, sz: 1, r: FILLET, b: true });     // 동남
-    corners.push({ x: PK.stemX1, z: PK.headZ1, sx: 1, sz: 1, r: FILLET });              // 줄기 동쪽이 차고열 남쪽 경계와 만나는 곳(잔디 볼록)
-    corners.push({ x: PK.stemX0, z: PK.stemZ1, sx: -1, sz: -1, r: FILLET });            // 줄기 서쪽이 중앙 가로도로와 만나는 곳
-    corners.push({ x: PK.stemX1, z: PK.stemZ1, sx: 1, sz: -1, r: FILLET });             // 줄기 동쪽이 중앙 가로도로와 만나는 곳
+    //   ㅓ자 포켓 바깥 볼록 모서리 4곳(아스팔트 볼록 → 잔디로 깎음)
+    corners.push({ x: PK.stemX0, z: PK.stemZ0, sx: -1, sz: -1, r: PR.top, b: true });   // 통로 북서(위쪽 여유 공간)
+    corners.push({ x: PK.stemX1, z: PK.stemZ0, sx: 1, sz: -1, r: PR.top, b: true });    // 통로 북동
+    corners.push({ x: PK.bayX0, z: PK.bayZ0, sx: -1, sz: -1, r: PR.bay, b: true });     // 차고 북서(서쪽 후미 위)
+    corners.push({ x: PK.bayX0, z: PK.bayZ1, sx: -1, sz: 1, r: PR.bay, b: true });      // 차고 남서(서쪽 후미 아래)
+    //   ㅓ자 포켓 안쪽 오목 모서리 4곳(잔디 볼록 → 아스팔트로 채움)
+    corners.push({ x: PK.bayX1, z: PK.bayZ0, sx: -1, sz: -1, r: PR.inner });             // 차고 북동 안쪽(차고↔통로)
+    corners.push({ x: PK.bayX1, z: PK.bayZ1, sx: -1, sz: 1, r: PR.inner });              // 차고 남동 안쪽
+    corners.push({ x: PK.stemX0, z: PK.stemZ1, sx: -1, sz: -1, r: PR.mouth });           // 통로 입구 서쪽(중앙 가로도로)
+    corners.push({ x: PK.stemX1, z: PK.stemZ1, sx: 1, sz: -1, r: PR.mouth });            // 통로 입구 동쪽
 
     // 각 모서리 원호의 중심·시작각·스윕·접점 — 3D 연석·미니맵·아스팔트 판정 공용(부호 실수 없이 한 곳에서 계산)
     function arcOf(c) {
@@ -1172,37 +1189,46 @@
     }
     corners.forEach((c) => { c.arc = arcOf(c); });
 
-    // ── 연석 러닝 [axis, c, a0, a1, ec] — ec = 가장자리선 좌표(포켓 연석은 null: 가장자리선 없음) ──
+    // ── 연석 러닝 [axis, c, a0, a1, ec] — ec = 가장자리선 좌표(ㅓ자 포켓 연석은 null: 가장자리선 없음) ──
     function ecOf(c, axis) {
       const centers = axis === 'x' ? [zN, 0, zS] : [xW, 0, xE];
       let best = centers[0];
-      for (let i = 0; i < centers.length; i++) if (Math.abs(centers[i] - c) < Math.abs(best - c)) best = centers[i];
+      for (let i = 1; i < centers.length; i++) if (Math.abs(centers[i] - c) < Math.abs(best - c)) best = centers[i];
       return c + (best > c ? 0.5 : -0.5);
     }
     const curbs = [];
     for (let i = 0; i < islands.length; i++) {
       const s = islands[i];
       curbs.push(['x', s.z0, s.x0 + FILLET, s.x1 - FILLET, ecOf(s.z0, 'x')]);
-      if (i === 0) {                                        // TL 섬 남쪽 경계는 T자 포켓 줄기 입구만큼 끊긴다
-        curbs.push(['x', s.z1, s.x0 + FILLET, PK.stemX0, ecOf(s.z1, 'x')]);
-        curbs.push(['x', s.z1, PK.stemX1, s.x1 - FILLET, ecOf(s.z1, 'x')]);
+      if (i === 0) {                                        // TL 섬 남쪽 경계는 ㅓ자 세로 통로 입구만큼 끊긴다
+        curbs.push(['x', s.z1, s.x0 + FILLET, PK.stemX0 - PR.mouth, ecOf(s.z1, 'x')]);
+        curbs.push(['x', s.z1, PK.stemX1 + PR.mouth, s.x1 - FILLET, ecOf(s.z1, 'x')]);
       } else {
         curbs.push(['x', s.z1, s.x0 + FILLET, s.x1 - FILLET, ecOf(s.z1, 'x')]);
       }
       curbs.push(['z', s.x0, s.z0 + FILLET, s.z1 - FILLET, ecOf(s.x0, 'z')]);
       curbs.push(['z', s.x1, s.z0 + FILLET, s.z1 - FILLET, ecOf(s.x1, 'z')]);
     }
-    // T자 포켓 연석(잔디 쪽 경계) — 접점 좌표는 위 원호(R=4)와 정확히 맞물린다
-    curbs.push(['z', PK.headX0, PK.headZ0 + FILLET, PK.stemZ1 - FILLET, null]);          // 포켓 서쪽 경계(줄기 서쪽과 한 줄)
-    curbs.push(['x', PK.headZ0, PK.headX0 + FILLET, PK.headX1 - FILLET, null]);          // 차고열 북쪽
-    curbs.push(['z', PK.headX1, PK.headZ0 + FILLET, PK.headZ1 - FILLET, null]);          // 차고열 동쪽
-    curbs.push(['x', PK.headZ1, PK.stemX1 + FILLET, PK.headX1 - FILLET, null]);          // 차고열 남쪽
-    curbs.push(['z', PK.stemX1, PK.headZ1 + FILLET, PK.stemZ1 - FILLET, null]);          // 줄기 동쪽
+    // ㅓ자 포켓 연석(잔디 쪽 경계) — 양 끝은 위 원호 접점과 정확히 맞물린다
+    curbs.push(['z', PK.stemX0, PK.stemZ0 + PR.top, PK.bayZ0 - PR.inner, null]);       // 세로 통로 서쪽 벽(위쪽 구간)
+    curbs.push(['z', PK.stemX0, PK.bayZ1 + PR.inner, PK.stemZ1 - PR.mouth, null]);     // 세로 통로 서쪽 벽(차고 아래 구간)
+    curbs.push(['x', PK.stemZ0, PK.stemX0 + PR.top, PK.stemX1 - PR.top, null]);        // 세로 통로 북쪽 끝(위쪽 여유 공간)
+    curbs.push(['z', PK.stemX1, PK.stemZ0 + PR.top, PK.stemZ1 - PR.mouth, null]);      // 세로 통로 동쪽 벽
+    curbs.push(['x', PK.bayZ0, PK.bayX0 + PR.bay, PK.bayX1 - PR.inner, null]);         // 가로 차고 북쪽 벽
+    curbs.push(['z', PK.bayX0, PK.bayZ0 + PR.bay, PK.bayZ1 - PR.bay, null]);           // 가로 차고 서쪽 후미 벽
+    curbs.push(['x', PK.bayZ1, PK.bayX0 + PR.bay, PK.bayX1 - PR.inner, null]);         // 가로 차고 남쪽 벽
 
-    // ── 중앙선(황색 복선) 러닝 [axis, c, a0, a1] — 교차로 정지선·모퉁이에서 끊는다 ──
+    // ── 직각주차 차고 황색 구획선 [axis, c, a0, a1] (연석 안쪽 0.12m): 서쪽 후미선 + 북·남 측면선 ──
+    const bayLines = [
+      ['z', PK.bayX0 + PK.bayLineInset, PK.bayZ0 + PK.bayLineInset, PK.bayZ1 - PK.bayLineInset],
+      ['x', PK.bayZ0 + PK.bayLineInset, PK.bayX0 + PK.bayLineInset, PK.bayX1 - 0.05],
+      ['x', PK.bayZ1 - PK.bayLineInset, PK.bayX0 + PK.bayLineInset, PK.bayX1 - 0.05],
+    ];
+
+    // ── 중앙선(황색 복선) 러닝 [axis, c, a0, a1] — 교차로 정지선·모퉁이·통로 입구에서 끊는다 ──
     const centerLines = [
       ['x', zN, -46.5, -3.5], ['x', zN, 3.5, 46.5],
-      ['x', 0, -46.5, PK.stemX0], ['x', 0, PK.stemX1, -9.5], ['x', 0, 9.5, 46.5],   // 중앙 가로도로 중앙선(−9.5~9.5 교차로 구간 끊김)
+      ['x', 0, -46.5, PK.stemX0], ['x', 0, PK.stemX1, -9.5], ['x', 0, 9.5, 46.5],   // 중앙 가로도로 중앙선(ㅓ자 통로 입구 · 교차로 구간 끊김)
       ['x', zS, -46.5, -3.5], ['x', zS, 3.5, 46.5],
       ['z', xW, -32.5, -3.5], ['z', xW, 3.5, 25.5],
       ['z', 0, -32.5, -9.5], ['z', 0, 9.5, 25.5],
@@ -1263,8 +1289,8 @@
       { kind: 'slope', text: '11%', sub: '오르막', x: -21.0, z: 32.9, h: 2.1, size: 0.95, ry: -Math.PI / 2 },   // 제116·117호: 오르막 3m 전
       { kind: 'crossroad', text: '교차로', x: 16.5, z: -3.9, h: 2.25, size: 0.95, ry: Math.PI / 2 },           // 정지선 7m 전(서행 접근)
       { kind: 'crossroad', text: '교차로', x: -3.9, z: -16.5, h: 2.25, size: 0.95, ry: Math.PI },               // 정지선 7m 전(남행 접근)
-      { kind: 'parking', text: 'P', x: -28.4, z: -5.2, h: 2.05, size: 0.85, ry: 0 },                            // 제319호: 포켓 줄기 입구
-      { kind: 'parking', text: 'P', x: -19.6, z: -5.2, h: 2.05, size: 0.85, ry: 0 },
+      { kind: 'parking', text: 'P', x: -35.4, z: -5.2, h: 2.05, size: 0.85, ry: Math.PI / 2 },                  // 제319호: ㅓ자 통로 입구 서쪽(서행 접근 차량 정면)
+      { kind: 'parking', text: 'P', x: -23.6, z: -5.6, h: 2.05, size: 0.85, ry: Math.PI / 2 },                  // ㅓ자 통로 입구 동쪽
       { kind: 'min', text: '20', sub: '최저', x: 38.0, z: -39.9, h: 2.1, size: 0.9, ry: Math.PI / 2 },         // 제225호: 가속 시작 10m 전
       { kind: 'speed', text: '20', sub: '최고', x: -2.0, z: -39.9, h: 2.1, size: 0.9, ry: Math.PI / 2 },       // 제224호: 가속 종료 10m 전
       { kind: 'slow', text: '서행', x: -53.9, z: 5.0, h: 2.05, size: 0.9, ry: 0 },                             // 제226호: 종료선 7m 전
@@ -1273,7 +1299,7 @@
     const texts = [
       ['출발', -37.0, 30.5, 2.5, 1.25, -Math.PI / 2, '#f5f6f1'],
       ['경사로', -21.0, 30.5, 2.9, 1.45, -Math.PI / 2, '#f5f6f1'],
-      ['직각주차', -24.0, -7.2, 3.6, 1.8, 0, '#f5f6f1'],
+      ['직각주차', -19.5, -1.7, 3.4, 1.6, Math.PI / 2, '#f5f6f1'],
       ['가속', 8.0, -37.5, 2.6, 1.3, Math.PI / 2, '#FFE400'],
       ['20', 20.0, -37.5, 1.6, 0.8, Math.PI / 2, '#f5f6f1'],
       ['종료', -51.5, 11.0, 2.5, 1.25, Math.PI, '#f5f6f1'],
@@ -1288,24 +1314,19 @@
     const Q = Math.PI * RT / 2;
     const totalLen = (function () {
       const L = [];
-      const bayCx = PK.bayX0 + PK.bayW * 3.5;        // 기준 차고(3~4번 사이 평균)
       L.push(Math.abs((xE + LANE_C - RT) - start.x));                   // ① 하단 가로 동행(출발선→② 회전 시작)
       L.push(Q);                                                       // ② 하단 우측 모서리 좌회전
       L.push(Math.abs((zS + LANE_C - RT) - (-LANE_C + RT)));           // ③ 우측 세로 북상
       L.push(Q);                                                       // ③ 중앙 가로 좌회전
-      L.push(Math.abs((xE + LANE_C - RT) - (PK.stemCx + RT)));         // 중앙 가로 서행 → 정가운데 직진 → T자 포켓 진입
-      L.push(Q);                                                       // 포켓 줄기 우회전(북)
-      L.push(Math.abs((PK.aisleZ + RT) - (-LANE_C - RT)));             // 줄기 북상
-      L.push(Q);                                                       // T 머리 좌회전(서)
-      L.push(Math.abs((PK.stemCx - RT) - (bayCx - RT - 1.3)));         // T 머리 안 주차 위치까지
-      L.push(Q);                                                       // ④⑤⑥ 후진 진입 호
-      L.push(3.05);                                                    // 확인선 접촉 후 전진 출차(차고 밖 진입로까지)
-      L.push(Q);                                                       // 출차 후 좌회전(동)
-      L.push(Math.abs((bayCx + RT) - (PK.stemCx - RT)));               // T 머리 동행 → 줄기 앞
-      L.push(Q);                                                       // 줄기 우회전(남)
-      L.push(Math.abs((PK.aisleZ + RT) - (-LANE_C - RT)));             // 줄기 남하
+      L.push(Math.abs((xE + LANE_C - RT) - (PK.stemCx + RT)));         // 중앙 가로 서행 → 정가운데 직진 → ㅓ자 통로 우회전 시작
+      L.push(Q);                                                       // ④ ㅓ자 세로 통로 우회전(북)
+      L.push(Math.abs(PK.stopZ - (-LANE_C - RT)));                     // 통로 북상 → 차고 위쪽 여유 공간 정지(−25.45)
+      L.push(Q + PK.revStraight);                                      // ⑤ 후진 호(4.15m) + 직선 후진 3.5m → 확인선 접촉
+      L.push(Q + PK.revStraight);                                      // 전진 출차(확인선 → 통로)
+      L.push(Q);                                                       // 출차 후 통로 우회전(남)
+      L.push(Math.abs(-5.65 - -15.85));                                // 통로 남하
       L.push(Q);                                                       // 중앙 가로 우회전(서)
-      L.push(Math.abs((PK.stemCx - RT) - (xW + LANE_C + RT)));         // 중앙 가로 서행 → 좌측 모서리
+      L.push(Math.abs(PK.exitTurnX - (xW + LANE_C + 4.9)));            // 중앙 가로 서행 → ⑥ 좌측 모서리
       L.push(Q);                                                       // ⑥ 좌측 세로 우회전(북)
       L.push(Math.abs((zN + LANE_C + RT) - (-LANE_C - RT)));           // 좌측 세로 북상
       L.push(Q);                                                       // ⑦ 상단 좌측 모서리 우회전(동)
@@ -1315,7 +1336,7 @@
       L.push(Q);                                                       // ⑨ 신호교차로 좌회전(동)
       L.push(Math.abs((xE + LANE_C - RT) - (-LANE_C + RT)));           // 중앙 가로 동행
       L.push(Q);                                                       // ⑩ 우측 세로 좌회전(북)
-      L.push(Math.abs((LANE_C - RT) - (zN - LANE_C + RT)));            // 우측 세로 북상(돌발)
+      L.push(Math.abs((LANE_C - RT) - (zN + LANE_C - RT)));            // 우측 세로 북상(돌발)
       L.push(Q);                                                       // ⑪ 상단 우측 모서리 좌회전(서)
       L.push(Math.abs((xE + LANE_C - RT) - (xW - LANE_C + RT)));       // ⑪ 상단 가로 서행 가속 40m
       L.push(Q);                                                       // ⑫ 상단 좌측 모서리 좌회전(남)
@@ -1330,7 +1351,7 @@
       XL: XL, XR: XR, ZN: ZN, ZS: ZS,
       totalLen: totalLen, timeLimit: timeLimit, speedLimit: 20, turnR: RT,
       islands: islands, rects: rects, rampRect: rampRect, roads: roads, junctions: junctions, corners: corners,
-      curbs: curbs, bayCurbs: [], centerLines: centerLines, stopLines: stopLines, crosswalks: crosswalks,
+      curbs: curbs, bayCurbs: [], bayLines: bayLines, centerLines: centerLines, stopLines: stopLines, crosswalks: crosswalks,
       start: start, ramp: ramp, signals: signals, sigHeight: 3.5, sigLens: 0.30, sigPole: 0.15, sig: sig,
       park: park, accel: accel, finish: finish, surpriseLimit: 2.0, hazardLimit: 3.0, surprise: surprise,
       signs: signs, texts: texts, barriers: barriers,
@@ -1343,12 +1364,12 @@
   const FIN = COURSE.finish;
   const SIGC = COURSE.sig;
 
-  // URL 디버그 파라미터(테스트 전용): ?spot=1..5 돌발 후보 고정 · ?bay=1..6 차고 고정
+  // URL 디버그 파라미터(테스트 전용): ?spot=1..5 돌발 후보 고정 · ?bay=1 ㅓ자 가로 차고 1칸 고정
   const V8_QUERY = (function () {
     try {
       const q = new URLSearchParams(location.search);
       const s = q.get('spot'), b = q.get('bay');
-      return { spot: s !== null ? clamp(parseInt(s, 10) - 1, 0, 4) : -1, bay: b !== null ? clamp(parseInt(b, 10) - 1, 0, 5) : -1 };
+      return { spot: s !== null ? clamp(parseInt(s, 10) - 1, 0, 4) : -1, bay: b !== null ? 0 : -1 };   // v9.1: ㅓ자 가로 차고 1칸
     } catch (e) { return { spot: -1, bay: -1 }; }
   })();
 
@@ -1428,10 +1449,11 @@
     for (let i = 0; i < COURSE.junctions.length; i++) if (inRect(x, z, COURSE.junctions[i])) return true;
     return false;
   }
+  // ㅓ자 직각주차 포켓(세로 통로 ∪ 왼쪽 가로 차고)
   function inPocket(x, z) {
     const PK = PARKC;
-    return (x >= PK.stemX0 - 0.001 && x <= PK.stemX1 + 0.001 && z >= PK.headZ1 - 0.001 && z <= PK.stemZ1 + 0.001)
-      || (x >= PK.headX0 - 0.001 && x <= PK.headX1 + 0.001 && z >= PK.headZ0 - 0.001 && z <= PK.headZ1 + 0.001);
+    return (x >= PK.stemX0 - 0.001 && x <= PK.stemX1 + 0.001 && z >= PK.stemZ0 - 0.001 && z <= PK.stemZ1 + 0.001)
+      || (x >= PK.bayX0 - 0.001 && x <= PK.bayX1 + 0.001 && z >= PK.bayZ0 - 0.001 && z <= PK.bayZ1 + 0.001);
   }
   function inBayRect(x, z) { return x >= PARKC.bayX0 && x <= PARKC.bayX1 && z >= PARKC.bayZ0 && z <= PARKC.bayZ1; }
   function isOnAsphalt(x, z) {
@@ -1443,7 +1465,8 @@
     }
     return inFilletPad(x, z);
   }
-  function bayCenter(i) { return PARKC.bayX0 + PARKC.bayW * (i + 0.5); }
+  // ㅓ자 가로 차고 1칸 — 확인선 접촉 주차 자세의 차량 중심 x(차고 중앙 z = bayCz). 1칸뿐이라 i 는 무시한다.
+  function bayCenter(i) { return PARKC.parkCx; }
   // 실제로 그어져 있는 선(러닝) 위인지 — 교차로 입구처럼 선이 끊긴 곳에서는 차선 접촉으로 보지 않는다
   function _runHas(q, a) { return a >= Math.min(q[2], q[3]) - 0.001 && a <= Math.max(q[2], q[3]) + 0.001; }
   function hasCenterLineAt(road, along) {
@@ -1467,7 +1490,7 @@
     { key: 'start', label: '출발' },
     { key: 'ramp', label: '경사로' },
     { key: 'sigA', label: '신호교차로 직진' },
-    { key: 'parking', label: 'T자 직각주차' },
+    { key: 'parking', label: '직각주차 (ㅓ자)' },
     { key: 'sigB', label: '신호교차로 좌회전' },
     { key: 'surprise', label: '돌발' },
     { key: 'accel', label: '가속구간' },
@@ -1610,14 +1633,14 @@
     },
     {
       key: 'park', no: 6, name: '직각주차', icon: '🅿️',
-      desc: '좌상단 섬 안 T자 직각주차 포켓(④⑤⑥)입니다. 줄기로 들어가 차고열 6칸(폭 3.0m × 깊이 5.0m) 중 배정된 1칸에 후진으로 들어갑니다. 후미에서 1m 안쪽 흰 확인선에 뒷바퀴를 맞춥니다.',
+      desc: '좌상단 섬 안 ㅓ자 직각주차 포켓(④⑤⑥)입니다. 중앙 가로도로에서 우회전해 세로 직선 통로(폭 6.8m)로 올라간 뒤, 왼쪽(서쪽) 가로 차고 1칸(폭 3.4m × 길이 5.8m)으로 후진해 들어갑니다. 차고 서쪽 끝에서 1m 안쪽 흰 확인선에 뒷바퀴를 맞춥니다.',
       mission: [
-        '포켓 줄기(8m)로 북상 → 진입로에서 북상하며 배정 차고 앞에서 남향 정지 → 후진으로 차고에 진입 (차체 각도 ±12° 이내)',
-        '뒷바퀴가 확인선(후미 1m)에 닿으면 “확인되었습니다”',
-        '주차브레이크를 1초 이상 올렸다가 해제 → 전진으로 차고 밖 출차',
-        '전 과정 120초 이내',
+        '중앙 가로도로 우회전 → 세로 통로 북상 → 왼쪽 차고를 지나 위쪽 여유 공간(6.5m)에 정지',
+        '기어 R — 왼쪽(서쪽) 가로 차고로 후진 (차체는 동향 ±12° 이내, 차고 중앙 ±0.55m)',
+        '뒷바퀴가 확인선(서쪽 끝 1m)을 밟거나 지나가면 “확인되었습니다”',
+        '주차브레이크를 1초 이상 올렸다가 해제 → 기어 D로 전진 출차 → 통로 남하 → 중앙 가로 ⑤로 — 전 과정 120초 이내',
       ],
-      points: ['확인선에 닿지 않고 나오면 실격 · 주차브레이크 미작동 −10점', '구획선 접촉 −10점 · 120초 초과 120초마다 −10점', '차고 폭 3.0m — 좌우 여유가 1m도 안 돼요'],
+      points: ['확인선에 닿지 않고 나오면 실격 · 주차브레이크 미작동 −10점', '구획선 접촉 −10점 · 120초 초과 120초마다 −10점', '차고 폭 3.4m — 좌우 여유 약 0.8m, 천천히 뒤로'],
       action: '직각주차 연습하기',
     },
     {
@@ -2148,13 +2171,13 @@
       g.setIndex(idx); g.computeVertexNormals();
       return wadd(new THREE.Mesh(g, mat));
     }
-    function pocketHeadPoly(x0, z0, x1, z1, r) {   // 차고열: 서북·동북·동남 3모서리만 둥글고 서남은 줄기와 이어진 각진 모서리
-      const out = [], N = 8;
-      function arc(cx, cz, a0, a1) { for (let i = 0; i <= N; i++) { const th = a0 + (a1 - a0) * i / N; out.push([cx + Math.cos(th) * r, cz + Math.sin(th) * r]); } }
-      out.push([x0, z1]);
-      arc(x0 + r, z0 + r, Math.PI, Math.PI * 1.5);
-      arc(x1 - r, z0 + r, -Math.PI / 2, 0);
-      arc(x1 - r, z1 - r, 0, Math.PI / 2);
+    function pocketRectPoly(x0, z0, x1, z1, rNW, rNE, rSE, rSW) {   // 둥근 모서리 사각형 폴리곤(0 = 각진 모서리) — ㅓ자 통로·가로 차고
+      const out = [], N = 6;
+      function arc(cx, cz, a0, a1, r) { for (let i = 0; i <= N; i++) { const th = a0 + (a1 - a0) * i / N; out.push([cx + Math.cos(th) * r, cz + Math.sin(th) * r]); } }
+      if (rNW > 0) arc(x0 + rNW, z0 + rNW, Math.PI, Math.PI * 1.5, rNW); else out.push([x0, z0]);
+      if (rNE > 0) arc(x1 - rNE, z0 + rNE, -Math.PI / 2, 0, rNE); else out.push([x1, z0]);
+      if (rSE > 0) arc(x1 - rSE, z1 - rSE, 0, Math.PI / 2, rSE); else out.push([x1, z1]);
+      if (rSW > 0) arc(x0 + rSW, z1 - rSW, Math.PI / 2, Math.PI, rSW); else out.push([x0, z1]);
       return out;
     }
     function arcPts(c, n) {   // 모서리 원호 위 점(접점 t1 → t2). COURSE.corners의 c.arc 사용
@@ -2187,12 +2210,13 @@
       return wadd(m);
     }
 
-    // ── 아스팔트: 도로 6줄 + T자 직각주차 포켓(겹침 없음 → z-파이팅 없음). T 머리는 둥근 사각형(R=4) 폴리곤 ──
+    // ── 아스팔트: 도로 6줄 + ㅓ자 직각주차 포켓(세로 통로 + 왼쪽 가로 차고 · 겹침 없음 → z-파이팅 없음) ──
     let ay = 0.0006;
     for (let i = 0; i < Rc.rects.length; i++) {
       const r = Rc.rects[i];
       ay += 0.0005;
-      if (r.id === 'PK_HEAD') { polyFan(pocketHeadPoly(r.x0, r.z0, r.x1, r.z1, Rc.FILLET), M_ROAD2, ay); continue; }
+      if (r.id === 'PK_STEM') { polyFan(pocketRectPoly(r.x0, r.z0, r.x1, r.z1, PK.fillet.top, PK.fillet.top, 0, 0), M_ROAD2, ay); continue; }
+      if (r.id === 'PK_BAY') { polyFan(pocketRectPoly(r.x0, r.z0, r.x1, r.z1, PK.fillet.bay, 0, 0, PK.fillet.bay), M_ROAD2, ay); continue; }
       asphaltRect(r.x0, r.z0, r.x1, r.z1, ay);
     }
     ay += 0.0005;
@@ -2251,13 +2275,13 @@
     // ── 종료선(50cm)·"종료"(1m 전) — 좌측 세로도로 남행 차로 ──
     slab(Rc.finish.x0, Rc.finish.z - Rc.finish.w / 2, Rc.finish.x1, Rc.finish.z + Rc.finish.w / 2, M_W.white, 0.026);
 
-    // ── 직각주차 차고: 황색 구획선·후미선·확인선(후미 1m) ──
-    slab(PK.bayX0, PK.bayZ0 - 0.06, PK.bayX1, PK.bayZ0 + 0.06, M_W.yellow, 0.026);
-    for (let k = 0; k <= PK.n; k++) { const gx = PK.bayX0 + k * PK.bayW; slab(gx - 0.06, PK.bayZ0, gx + 0.06, PK.bayZ1, M_W.yellow, 0.026); }
-    for (let k = 0; k < PK.n; k++) {
-      const bx = PK.bayX0 + k * PK.bayW;
-      slab(bx + 0.15, PK.confirmZ - PK.confirmW / 2, bx + PK.bayW - 0.15, PK.confirmZ + PK.confirmW / 2, M_W.white, 0.028);
+    // ── 직각주차 차고(ㅓ자 왼쪽 가로 1칸): 황색 구획선(후미선·북·남 측면선) · 흰 확인선(서쪽 후미 1m 안쪽 · 15cm) ──
+    for (let i = 0; i < Rc.bayLines.length; i++) {
+      const q = Rc.bayLines[i], axis = q[0], c = q[1], lo = Math.min(q[2], q[3]), hi = Math.max(q[2], q[3]), hw = PK.bayLineW / 2;
+      if (axis === 'z') slab(c - hw, lo, c + hw, hi, M_W.yellow, 0.026);
+      else slab(lo, c - hw, hi, c + hw, M_W.yellow, 0.026);
     }
+    slab(PK.confirmX - PK.confirmW / 2, PK.bayZ0 + PK.confirmInset, PK.confirmX + PK.confirmW / 2, PK.bayZ1 - PK.confirmInset, M_W.white, 0.028);
 
     // ── 가속구간 시작(검정선)·종료(흰 선) 0.3m — 상단 가로도로 서행 차로 ──
     slab(Rc.accel.xHi - 0.15, Rc.accel.z0, Rc.accel.xHi + 0.15, Rc.accel.z1, M_W.dark, 0.026);
@@ -2926,7 +2950,7 @@
 
   function zoneName() {
     const x = S.carX, z = S.carZ;
-    if (x > -42.5 && x < -8.5 && z < -3.6 && z > -31.5) return 'T자 직각주차 구역';
+    if (x > PARKC.bayX0 - 0.5 && x < PARKC.stemX1 + 0.5 && z < -3.6 && z > PARKC.stemZ0 - 0.5) return '직각주차 구역 (ㅓ자 통로)';
     if (Math.abs(x) <= 8.2 && Math.abs(z) <= 8.2) return '신호교차로 (정가운데)';
     if (z >= RAMP.z0 && z <= RAMP.z1 && x >= RAMP.xStart - 1.5 && x <= RAMP.xEnd + 1.0) return '경사로 구간';
     if (z >= -39.6 && z <= -32.4 && x >= ACC.xLo && x <= ACC.xHi) return '가속구간 (상단 가로 · 서행)';
@@ -2971,8 +2995,11 @@
         return { idx, name: '신호교차로 · 직진 정지', hint: s.yellow ? '황색 — 정지선(x +9.5) 앞에서 정지하세요' : '빨간불 — 정지선(x +9.5) 앞에서 정지 후 초록불에 직진' };
       }
       case 3:
-        if (S.park.confirm) return { idx, name: 'T자 직각주차', hint: S.park.pbrakeCycle ? '주차브레이크 확인 완료 — 전진으로 차고를 빠져나오세요' : '확인되었습니다! 주차브레이크를 1초 이상 올렸다가 내리세요' };
-        return { idx, name: 'T자 직각주차 (' + (S.park.bay + 1) + '번 차고)', hint: S.park.inBay ? '후진으로 뒷바퀴를 확인선에 맞추세요' : (S.park.active ? (S.park.bay + 1) + '번 차고에 후진으로 진입 — 뒷바퀴가 흰 확인선에 닿게' : '좌상단 섬 안 T자 포켓 줄기로 진입해 ' + (S.park.bay + 1) + '번 차고로 후진') };
+        if (S.park.confirm) return { idx, name: '직각주차 (ㅓ자)', hint: S.park.pbrakeCycle ? '주차브레이크 확인 완료 — 기어 D로 전진해 차고를 빠져나오세요' : '확인되었습니다! 주차브레이크를 1초 이상 올렸다가 내리세요' };
+        if (!S.park.active) return { idx, name: '직각주차 (ㅓ자)', hint: '중앙 가로도로에서 우회전해 세로 직선 통로로 진입하세요' };
+        if (S.park.inBay) return { idx, name: '직각주차 (ㅓ자)', hint: '후진으로 뒷바퀴를 서쪽 흰 확인선에 맞추세요' };
+        if (S.carZ < PARKC.bayZ0) return { idx, name: '직각주차 (ㅓ자)', hint: (Math.abs(S.speed) < 0.05 && S.carZ < PARKC.stopZ + 0.5) ? '정지! 기어 R — 왼쪽 가로 차고로 후진하세요' : '왼쪽 차고를 지나 위쪽 여유 공간까지 올라가 정지하세요' };
+        return { idx, name: '직각주차 (ㅓ자)', hint: '세로 통로로 직진 — 왼쪽 가로 차고를 지나 위쪽 여유 공간까지 올라가 정지' };
       case 4: {
         if (S.sigB.turned) return { idx, name: '좌회전 완료', hint: '중앙 가로도로 동행 차로를 유지하세요' };
         const s = signalState(tSim, 'C', 'NS');
@@ -3305,18 +3332,22 @@
       });
     })();
 
-    // 직각주차 차고: 구획선 7개 + 확인선 점선 + 배정 칸 (좌상단 섬 안 T자 포켓)
+    // ㅓ자 직각주차 가로 차고: 황색 구획선(후미·북·남) + 흰 확인선 + 주차 상태 색칠 (좌상단 섬 안 ㅓ자 통로 왼쪽)
     (function () {
       c.strokeStyle = 'rgba(255,204,22,.9)'; c.lineWidth = 1;
-      for (let k = 0; k <= PK.n; k++) { const gx = mmX(PK.bayX0 + k * PK.bayW); c.beginPath(); c.moveTo(gx, mmY(PK.bayZ0)); c.lineTo(gx, mmY(PK.bayZ1)); c.stroke(); }
-      c.beginPath(); c.moveTo(mmX(PK.bayX0), mmY(PK.bayZ0)); c.lineTo(mmX(PK.bayX1), mmY(PK.bayZ0)); c.stroke();
-      const bi = (S.park && S.park.bay >= 0) ? S.park.bay : -1;
-      if (bi >= 0) {
-        c.fillStyle = S.park.done ? 'rgba(74,222,128,.45)' : (S.park.confirm ? 'rgba(74,222,128,.28)' : 'rgba(255,228,0,.32)');
-        c.fillRect(mmX(PK.bayX0 + bi * PK.bayW) + 0.6, mmY(PK.bayZ0) + 0.6, PK.bayW * s - 1.2, PK.bayD * s - 1.2);
+      for (let i = 0; i < Rc.bayLines.length; i++) {
+        const q = Rc.bayLines[i];
+        c.beginPath();
+        if (q[0] === 'z') { c.moveTo(mmX(q[1]), mmY(q[2])); c.lineTo(mmX(q[1]), mmY(q[3])); }
+        else { c.moveTo(mmX(q[2]), mmY(q[1])); c.lineTo(mmX(q[3]), mmY(q[1])); }
+        c.stroke();
       }
-      c.strokeStyle = 'rgba(245,246,241,.9)'; c.lineWidth = 1.2; c.setLineDash([2, 1.6]);
-      c.beginPath(); c.moveTo(mmX(PK.bayX0), mmY(PK.confirmZ)); c.lineTo(mmX(PK.bayX1), mmY(PK.confirmZ)); c.stroke();
+      if (S.park && S.park.active) {
+        c.fillStyle = S.park.done ? 'rgba(74,222,128,.45)' : (S.park.confirm ? 'rgba(74,222,128,.28)' : 'rgba(255,228,0,.32)');
+        c.fillRect(mmX(PK.bayX0) + 0.6, mmY(PK.bayZ0) + 0.6, (PK.bayX1 - PK.bayX0) * s - 1.2, (PK.bayZ1 - PK.bayZ0) * s - 1.2);
+      }
+      c.strokeStyle = 'rgba(245,246,241,.95)'; c.lineWidth = Math.max(1.4, PK.confirmW * s); c.setLineDash([2.6, 1.4]);
+      c.beginPath(); c.moveTo(mmX(PK.confirmX), mmY(PK.bayZ0) + 1.2); c.lineTo(mmX(PK.confirmX), mmY(PK.bayZ1) - 1.2); c.stroke();
       c.setLineDash([]);
     })();
     // 신호등(실시간 색): 정가운데 교차로 4색 램프 점
@@ -3367,7 +3398,7 @@
     if (p.start !== 'done') return [COURSE.start.x, COURSE.start.zc];
     if (p.ramp === 'pending' || p.ramp === 'active') return [-13.0, 30.5];
     if (p.sigA === 'pending' || p.sigA === 'active') return [COURSE.sig.stopX, -1.5];
-    if (p.parking === 'pending' || p.parking === 'active') return (S.park && S.park.bay >= 0) ? [bayCenter(S.park.bay), -28.5] : [-38.0, -22.5];
+    if (p.parking === 'pending' || p.parking === 'active') return [PARKC.parkCx, PARKC.bayCz];
     if (p.sigB === 'pending' || p.sigB === 'active') return [-1.5, COURSE.sig.stopZ];
     if (p.surprise === 'pending' || p.surprise === 'active') { const sp = COURSE.surprise[S.surpriseSpot]; return sp ? [sp.ped[0], sp.ped[1]] : [51.5, -20.0]; }
     if (p.accel === 'pending' || p.accel === 'active') return [8.0, -37.5];
@@ -4132,7 +4163,7 @@
   function judgeLane(t) {
     if (!S.started || S.testOver) return;
     if (inJunctionZone(S.carX, S.carZ)) return;
-    if (S.carX > -42.5 && S.carX < -8.5 && S.carZ < -3.6) return;    // T자 직각주차 포켓(줄기·T 머리)
+    if (inPocket(S.carX, S.carZ)) return;                          // ㅓ자 직각주차 포켓(세로 통로·가로 차고)
     const pts = [[WHEEL_BASE, -WHEEL_TRACK], [WHEEL_BASE, WHEEL_TRACK], [-WHEEL_BASE, -WHEEL_TRACK], [-WHEEL_BASE, WHEEL_TRACK]];
     let hitCenter = false, hitEdge = false, curb = false;
     for (let i = 0; i < pts.length; i++) {
@@ -4262,41 +4293,41 @@
           if (stA.red) { disq('신호교차로 신호위반 (적색 신호 직진 진입)'); return; }
           S.lastEvent = { id: 'sigA_ok', pts: 0, label: '신호교차로 직진 통과 (서행)', t: S.elapsed };
           if (S.prog.sigA !== 'bad') S.prog.sigA = 'done';
-          setMsg(stA.yellow ? '황색 신호 통과 — 교차로를 비워 두세요' : '신호교차로 통과! 왼쪽 T자 직각주차로 이동하세요', 'ok', 2200);
+          setMsg(stA.yellow ? '황색 신호 통과 — 교차로를 비워 두세요' : '신호교차로 통과! 왼쪽 ㅓ자 직각주차 통로로 이동하세요', 'ok', 2200);
         }
       }
 
-      // ── 5) T자 직각주차(④⑤⑥): 좌상단 섬 안 포켓 · T 머리 북쪽 차고 6칸 3.0×5.0m · 확인선 후미 1m · 120초 ──
+      // ── 5) 직각주차(④⑤⑥): 좌상단 섬 안 ㅓ자 포켓 · 세로 통로 → 왼쪽 가로 차고 1칸(3.4×5.8m) · 확인선 서쪽 후미 1m · 120초 ──
       const PKs = S.park;
       if (!PKs.done && S.prog.parking !== 'done') {
         if (!PKs.active && S.carX > PARKC.enterX0 && S.carX < PARKC.enterX1 && S.carZ > PARKC.enterZ0 && S.carZ < PARKC.enterZ1) {
           PKs.active = true; PKs.t0 = t;
         }
         if (PKs.active) {
-          const bx0 = PARKC.bayX0 + PARKC.bayW * PKs.bay, bx1 = bx0 + PARKC.bayW, bayCx = bayCenter(PKs.bay);
-          const facingSouth = fz > 0.97;
-          const inBay = S.carZ < PARKC.bayZ1 + 0.15 && S.carZ > PARKC.bayZ0 - 1.0 && S.carX > bx0 && S.carX < bx1 && Math.abs(S.carX - bayCx) <= 0.55 && Math.abs(fx) < 0.21;
+          const facingEast = fx > 0.97;                                   // 동향 — 차고 안에서 차 앞이 오른쪽(통로)을 향함
+          const rearX = S.carX - WHEEL_BASE * fx;                          // 뒷바퀴 축 x
+          const inBay = S.carX < PARKC.bayX1 && S.carX > PARKC.bayX0 + 0.9 && Math.abs(S.carZ - PARKC.bayCz) <= 0.55 && Math.abs(fz) < 0.21;
           if (inBay) PKs.inBay = true;
-          if (inBay && facingSouth && S.carZ >= PARKC.centerZ0 && S.carZ <= PARKC.centerZ1 && !PKs.confirm) {
+          if (inBay && facingEast && rearX <= PARKC.confirmX + PARKC.confirmW / 2 && rearX >= PARKC.confirmX - 1.2 && !PKs.confirm) {
             PKs.confirm = true;
             beep(880, 0.08);
             setMsg('확인되었습니다! 주차브레이크를 1초 이상 올렸다가 내리세요', 'ok', 3000);
           }
           if (PKs.confirm) {
             if (S.pbrake) { PKs.pbrakeT += dt; if (PKs.pbrakeT >= 1.0) PKs.pbrakeCycle = true; }
-            if (S.carZ > PARKC.outZ + 0.2) {
+            if (S.carX > PARKC.outX) {                                      // 전진으로 차고를 빠져나와 세로 통로로
               if (PKs.pbrakeCycle) {
                 PKs.done = true; PKs.exited = true;
                 if (S.prog.parking !== 'bad') S.prog.parking = 'done';
-                S.lastEvent = { id: 'park_done', pts: 0, label: 'T자 직각주차 완료 (확인선·주차브레이크·전진 출차)', t: S.elapsed };
-                setMsg('T자 직각주차 완료! 줄기로 나와 왼쪽으로 진행하세요', 'ok', 2600);
+                S.lastEvent = { id: 'park_done', pts: 0, label: '직각주차 완료 (확인선·주차브레이크·전진 출차)', t: S.elapsed };
+                setMsg('직각주차 완료! 세로 통로로 나와 아래쪽 중앙 가로도로로 진행하세요', 'ok', 2600);
               } else if (!PKs.pbrakePen) {
                 PKs.pbrakePen = true; PKs.done = true;
                 if (penalize('park_pbrake', 10, '직각주차 주차브레이크 미작동')) S.prog.parking = 'bad';
                 setMsg('감점 -10 · 직각주차 주차브레이크 미작동', 'warn', 2400);
               }
             }
-          } else if (PKs.inBay && S.carZ > PARKC.bayZ1 + 0.4 && S.carX > bx0 && S.carX < bx1) {
+          } else if (PKs.inBay && S.carX > PARKC.bayX1 + 0.5) {
             disq('직각주차 확인선 미접촉 (후진 확인선 접촉 실패)');
             return;
           }
@@ -4306,15 +4337,15 @@
             if (penalize('park_time_' + PKs.timePen, 10, '직각주차 120초 초과')) S.prog.parking = 'bad';
             setMsg('감점 -10 · 직각주차 120초 초과', 'warn', 2400);
           }
-          // 구획선(황색) 접촉 −10
-          if (S.carZ < PARKC.bayZ1 - 0.6 && S.carX > PARKC.bayX0 - 1 && S.carX < PARKC.bayX1 + 1) {   // 차고 안으로 0.6m 이상 들어간 뒤에만 구획선 접촉 판정
+          // 구획선(황색: 후미선·북·남 측면선) 접촉 −10 — 차고 안으로 0.6m 이상 들어간 뒤에만 판정
+          if (S.carX < PARKC.bayX1 - 0.6 && S.carZ > PARKC.bayZ0 - 0.6 && S.carZ < PARKC.bayZ1 + 0.6) {
             const pts2 = [[WHEEL_BASE, -WHEEL_TRACK], [WHEEL_BASE, WHEEL_TRACK], [-WHEEL_BASE, -WHEEL_TRACK], [-WHEEL_BASE, WHEEL_TRACK]];
+            const zL0 = PARKC.bayZ0 + PARKC.bayLineInset, zL1 = PARKC.bayZ1 - PARKC.bayLineInset, xLb = PARKC.bayX0 + PARKC.bayLineInset;
             let onLine = false;
             for (let i = 0; i < pts2.length && !onLine; i++) {
               const w = carOffsetPt(pts2[i][0], pts2[i][1]);
-              if (w[1] > PARKC.bayZ1 || w[1] < PARKC.bayZ0 - 0.5) continue;
-              const lx = PARKC.bayX0 + Math.round((w[0] - PARKC.bayX0) / PARKC.bayW) * PARKC.bayW;
-              if (Math.abs(w[0] - lx) < 0.1) onLine = true;
+              if (w[0] > PARKC.bayX1 + 0.3 || w[0] < PARKC.bayX0 - 0.5) continue;
+              if (Math.abs(w[1] - zL0) < 0.1 || Math.abs(w[1] - zL1) < 0.1 || Math.abs(w[0] - xLb) < 0.1) onLine = true;
             }
             if (onLine && t - PKs.lineCool > 4) {
               PKs.lineCool = t; PKs.linePenN = (PKs.linePenN || 0) + 1;
@@ -4841,9 +4872,9 @@
     // 돌발(⑩): 우측 세로도로 북상 후보 고정, 트리거 z=−20 14m 전
     surprise: { x: 51.5, z: -6.0, yaw: 0, spot: 0, prog: { start: 'done', ramp: 'done', sigA: 'done', parking: 'done', sigB: 'done', accel: 'done' }, surpriseClear: false,
       hint: '돌발등이 켜지면 2초 안에 정지 → 정지 후 3초 안에 비상점멸등 → 끄고 출발' },
-    // 직각주차(④⑤⑥): T자 포켓 줄기 입구(−24, −6) 북향
-    park: { x: -38.0, z: -6.0, yaw: 0, prog: { start: 'done', ramp: 'done', sigA: 'done' }, surpriseClear: false,
-      hint: '줄기로 들어가 차고열 진입로에서 남향 정지 → 배정 차고로 후진 진입 — 뒷바퀴가 확인선에 닿으면 주차브레이크 1초 이상 ON→OFF 후 전진 출차' },
+    // 직각주차(④⑤⑥): ㅓ자 세로 통로 입구(−29, −6) 북향
+    park: { x: -29.0, z: -6.0, yaw: 0, prog: { start: 'done', ramp: 'done', sigA: 'done' }, surpriseClear: false,
+      hint: '세로 통로로 올라가 왼쪽 차고를 지나 위쪽 여유 공간에 정지 → 기어 R로 왼쪽 가로 차고에 후진 — 뒷바퀴가 흰 확인선을 밟으면 주차브레이크 1초 이상 ON→OFF 후 전진 출차' },
     // 교차로: 중앙 가로도로 서행 차로, 1차 정지선(x +9.5) 10.5m 전
     cross: { x: 20.0, z: -1.5, yaw: Math.PI / 2, prog: { start: 'done', ramp: 'done' }, surpriseClear: false,
       hint: '정지선(x +9.5) 적색 정지 → 초록 직진 통과 · 중앙 세로도로 정지선(z −9.5)에서 좌회전 신호에 좌회전' },
@@ -5601,7 +5632,7 @@
         surpriseSpot: S.surpriseSpot,
         ramp: { reached: S.ramp.reached, stopT: S.ramp.stopT, done: S.ramp.done, judged: S.ramp.judged, xRef: S.ramp.xRef, rollbackPen: S.ramp.rollbackPen },
         sigA: Object.assign({}, S.sigA), sigB: Object.assign({}, S.sigB),
-        parkV8: { bay: S.park.bay, active: S.park.active, inBay: S.park.inBay, confirm: S.park.confirm, pbrakeT: S.park.pbrakeT, pbrakeCycle: S.park.pbrakeCycle, done: S.park.done, pbrakePen: S.park.pbrakePen, timePen: S.park.timePen },
+        parkV8: { bay: S.park.bay, active: S.park.active, inBay: S.park.inBay, confirm: S.park.confirm, pbrakeT: S.park.pbrakeT, pbrakeCycle: S.park.pbrakeCycle, exited: S.park.exited, done: S.park.done, pbrakePen: S.park.pbrakePen, timePen: S.park.timePen, rearX: S.carX - 1.3 * (-Math.sin(S.yaw)) },
         accV8: Object.assign({}, S.accel),
         lane: Object.assign({}, S.lane), speedPenN: S.speedPenN, timePen: S.timePen,
         zoneName: zoneName(), t: tSim,
@@ -5709,7 +5740,7 @@
         topLen: R.xTopEnd - R.xTop, upLen: R.upLen, downLen: R.downLen,
         corners: COURSE.corners.length, cornerB: COURSE.corners.filter((c) => c.b).length, curbs: COURSE.curbs.length, signals: COURSE.signals.length,
         stopLines: COURSE.stopLines.length, crosswalks: COURSE.crosswalks.length, junctions: COURSE.junctions.length,
-        surprise: COURSE.surprise, bayCenters: [0, 1, 2, 3, 4, 5].map(bayCenter), rects: COURSE.rects.map((r) => r.id),
+        surprise: COURSE.surprise, bayCenters: [bayCenter(0)], bayCz: P.bayCz, bayLines: COURSE.bayLines.length, rects: COURSE.rects.map((r) => r.id),
         signalPoles: COURSE.signals.map((j) => j.poles.length), headCount: SIG_HEADS.length,
       };
     },
@@ -5717,6 +5748,7 @@
       return COURSE.corners.map((c) => ({ x: c.x, z: c.z, r: c.r, b: !!c.b, cx: c.arc.cx, cz: c.arc.cz, a1: c.arc.a1, sw: c.arc.sw }));
     },
     pocket() { return Object.assign({}, COURSE.park); },
+    inPocket(x, z) { return inPocket(x, z); },
     rampAt(x, z) { return rampHeight(x, z); },
     signalAt(t, id, group) { return signalState(t, id, group || (id === 'A' ? 'NS' : 'E')); },
     onAsphalt(x, z) { return isOnAsphalt(x, z); },
