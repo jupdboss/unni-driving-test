@@ -11,11 +11,12 @@
     --yellow:#FFE400; --yellow-d:#F0D600; --ink:#18181B; --ink2:#27272A;
     --panel:rgba(15,16,20,.84); --line:rgba(255,255,255,.14);
     --muted:#A1A1AA; --text:#F4F4F5; --ok:#22C55E; --warn:#FF5A4E;
+    --ochre:#C88A12; --ochre-l:#D99B26; --ochre-hi:#FFE29A;
   }
   html,body{margin:0;height:100%;background:#0b0c0f;color:var(--text);
     font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans CJK KR","Malgun Gothic","NanumGothic",sans-serif;
     overflow:hidden;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;
-    user-select:none;-webkit-user-select:none;touch-action:manipulation;overscroll-behavior:none}
+    user-select:none;-webkit-user-select:none;touch-action:none;-webkit-touch-callout:none;overscroll-behavior:none}
   button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
   #app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:1700px;margin:0 auto;background:#0b0c0f}
 
@@ -750,6 +751,187 @@
     .dr-go{min-height:34px;font-size:12.5px}
     .dr-all{min-height:30px;font-size:11px}
   }
+
+  /* ═════════════════ v9.2: 시야 확보 HUD · 멀티터치 · 황토 아이콘 · 사이드미러 · 가로모드 안내 ═════════════════ */
+  html,body{touch-action:none}
+  #gl{touch-action:none}
+  /* 조작 UI 전체: 멀티터치 동시 조작 보장 (스크롤·핀치·선택 차단) */
+  #controls, #controls *, #panel, #panel *, #boardPanel, #boardPanel *,
+  #topHud .hud-btn, #topHud .back-unn, #sbToggle, #rotateStay { touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+  /* ── 상단 얇은 1줄 HUD + 8개 시험 아이콘 배지 줄 ── */
+  #topHud{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;align-items:center;gap:5px;padding:4px 6px;min-height:30px;pointer-events:none;
+    background:linear-gradient(180deg,rgba(10,11,14,.72),rgba(10,11,14,.26) 72%,rgba(10,11,14,0))}
+  .hud-left{display:flex;align-items:center;gap:4px;min-width:0;flex:none}
+  .hud-left .brand{display:flex;align-items:center;gap:4px;min-width:0}
+  .hud-left .brand .logo{background:var(--yellow);color:var(--ink);font-weight:900;font-size:11px;letter-spacing:.02em;padding:2px 6px;border-radius:6px;line-height:1.1;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+  .hud-left .brand .sub{font-size:10.5px;font-weight:800;color:#fff;letter-spacing:-.02em;text-shadow:0 1px 3px rgba(0,0,0,.7);white-space:nowrap}
+  .hud-stats{display:flex;gap:3px;align-items:center;flex:1 1 auto;min-width:0;justify-content:center;overflow:hidden}
+  .hud-stats .chip{display:inline-flex;align-items:center;gap:2px;font-size:9.5px;font-weight:800;color:#E4E4E7;letter-spacing:-.02em;
+    background:rgba(15,16,20,.74);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:2px 5px;white-space:nowrap;line-height:1.1;flex:none}
+  .hud-stats .chip b{font-weight:900;color:#fff;font-size:10.5px}
+  .hud-stats .chip.gear b{color:var(--yellow);font-size:12px;min-width:8px;text-align:center}
+  .hud-stats .chip .unit{font-size:8px;font-weight:800;color:var(--muted)}
+  .hud-stats .chip.pen b{color:#A1A1AA}
+  .hud-stats .chip.pen.has b{color:#FF7A70}
+  .hud-btn{display:inline-flex;align-items:center;justify-content:center;gap:3px;min-height:22px;padding:2px 6px;border-radius:999px;
+    background:rgba(15,16,20,.74);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:10.5px;font-weight:800;letter-spacing:-.02em;line-height:1.15;white-space:nowrap;pointer-events:auto;flex:none}
+  .hud-btn:active{background:rgba(255,228,0,.92);color:#18181B;border-color:#FFE400}
+  .hud-btn.items{background:var(--yellow);color:var(--ink);border-color:#C9B400}
+  .hud-btn.sb-toggle.on{background:var(--yellow);color:var(--ink);border-color:#C9B400}
+  .back-unn{display:inline-flex;align-items:center;justify-content:center;min-height:22px;min-width:26px;padding:2px 7px;border-radius:999px;
+    background:rgba(15,16,20,.74);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:12px;font-weight:900;line-height:1.1;text-decoration:none;white-space:nowrap;flex:none;pointer-events:auto}
+  .back-unn:active{background:rgba(255,228,0,.92);color:#18181B;border-color:#FFE400}
+  #iconStrip{position:absolute;top:30px;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:center;gap:3px;padding:1px 6px 2px;pointer-events:none}
+  .ib{position:relative;width:21px;height:21px;border-radius:6px;overflow:hidden;flex:none;background:#162131;border:1px solid rgba(140,160,190,.38);
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.28);transition:background .12s,border-color .12s,box-shadow .12s}
+  .ib svg{width:100%;height:100%;display:block;filter:brightness(0) invert(1);opacity:.42}
+  .ib.state-active{background:#D99B26;border-color:#FFE9A8;box-shadow:0 0 0 1.5px #FFE9A8,0 0 10px rgba(217,155,38,.95)}
+  .ib.state-active svg{filter:brightness(0);opacity:.82}
+  .ib.state-done{background:#0E2A1C;border-color:#22C55E;box-shadow:0 0 0 1px rgba(34,197,94,.55)}
+  .ib.state-done svg{filter:brightness(0) invert(1);opacity:.5}
+  .ib.state-done::after{content:"✓";position:absolute;right:0;bottom:0;width:10px;height:10px;border-radius:50%;background:#22C55E;color:#04220F;font-size:8px;font-weight:900;line-height:10px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.6)}
+  .ib.state-bad{background:#3B1212;border-color:#EF4444}
+  .ib.state-bad svg{opacity:.55}
+  /* ── 기기조작: 기본 우측 슬림 아이콘 독(46px) · 펼침(full)은 사용자/튜토리얼/기기조작 평가 때만 ── */
+  #panel{right:4px;top:54px;width:46px;padding:3px;gap:3px;border-radius:13px;z-index:6;background:rgba(15,16,20,.78)}
+  #panel:not(.full) .panel-grid{display:grid;grid-template-columns:1fr;gap:3px}
+  #panel:not(.full) .pb{height:36px;padding:0;justify-content:center;align-items:center;border-radius:10px;gap:0}
+  #panel:not(.full) .pb .tx{display:none}
+  #panel:not(.full) .pb .ic,#panel:not(.full) .pb .ic svg{width:18px;height:18px}
+  #panel:not(.full) .pb[data-act="view"]{grid-column:auto}
+  #panel:not(.full) .panel-toggle{height:15px;font-size:0;line-height:1;gap:0}
+  #panel:not(.full) .panel-toggle #panelToggleLabel{display:none}
+  #panel:not(.full) .panel-toggle .chev{font-size:10px}
+  #panel.full{width:180px;padding:5px;gap:4px}
+  #panel.full .panel-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+  #panel.full .panel-toggle{height:18px;font-size:9px}
+  #panel.full .panel-toggle .chev{font-size:8px}
+  #panel.full .panel-grid .pb{height:34px}
+  #panel.full .pb[data-act="view"]{grid-column:1/-1}
+  /* ── 안내 배너: 포트레이트는 아이콘 줄 아래 · 가로는 하단 중앙(시야 중앙 비가림) ── */
+  #banner{top:56px;left:8px;right:56px;padding:5px 12px;font-size:12px;border-radius:16px;white-space:normal}
+  /* ── 채점판: 기본 접힘 + ▼ 채점판 버튼으로 펼치기 ── */
+  #scoreBoard.collapsed{display:none!important}
+  .c-tile{background:#141E2E;opacity:.95;box-shadow:inset 0 0 0 .12cqw rgba(130,150,180,.38)}
+  .c-tile svg{filter:brightness(0) invert(1);opacity:.42}
+  .c-tile.state-active{opacity:1;background:#D99B26;box-shadow:0 0 0 .28cqw #FFE9A8,0 0 1.7cqw rgba(217,155,38,.95);transform:translateY(-.28cqw)}
+  .c-tile.state-active svg{filter:brightness(0);opacity:.84}
+  .c-tile.state-done{opacity:1;background:#0E2A1C;box-shadow:inset 0 0 0 .24cqw #22C55E}
+  .c-tile.state-done svg{opacity:.78}
+  .c-tile.state-done .badge{display:grid;background:#22C55E}
+  .c-tile.state-bad{opacity:1;background:#3B1212;box-shadow:inset 0 0 0 .24cqw #EF4444}
+  .c-tile.state-bad svg{opacity:.55}
+  /* ── 감점 토스트 (2.8초) ── */
+  #penToast{position:absolute;left:50%;top:106px;transform:translateX(-50%);z-index:8;max-width:calc(100% - 16px);
+    background:rgba(70,14,14,.95);border:1.5px solid #FF6B6B;color:#FFE4E1;border-radius:999px;padding:6px 14px;
+    font-size:12px;font-weight:900;letter-spacing:-.02em;box-shadow:0 6px 20px rgba(0,0,0,.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+  #penToast b{color:#FF8A80}
+  #penToast.show{animation:penToastIn .2s ease-out}
+  @keyframes penToastIn{0%{transform:translate(-50%,-6px);opacity:0}100%{transform:translate(-50%,0);opacity:1}}
+  /* ── 양쪽 사이드미러 프레임 (내부는 WebGL scissor가 실시간 3D로 렌더) ── */
+  .side-mirror{position:absolute;z-index:3;pointer-events:none;background:transparent;border:2px solid #1c2028;outline:1px solid rgba(255,255,255,.28);
+    border-radius:10px;box-shadow:0 5px 16px rgba(0,0,0,.45);overflow:hidden}
+  .side-mirror .sm-lab{position:absolute;left:4px;bottom:3px;padding:1px 5px;border-radius:6px;background:rgba(10,12,16,.72);
+    font-size:8px;font-weight:900;color:#fff;letter-spacing:-.02em;line-height:1.15;white-space:nowrap;text-shadow:0 1px 2px #000}
+  #mirrorL{left:6px;bottom:267px;width:76px;height:48px}
+  #mirrorR{right:6px;bottom:267px;width:76px;height:48px}
+  #mirrorL .sm-lab,#mirrorR .sm-lab{font-size:7px;padding:1px 4px}
+  body[data-flow="boarding"] .side-mirror,body[data-flow="intro"] .side-mirror{display:none}
+  /* ── 기기조작·출발·탑승 패널 기본 위치 (아이콘 줄 아래) ── */
+  #mkHud{top:56px}
+  #depHud{top:56px}
+  #boardPanel{top:56px}
+  #coBar{top:56px}
+  /* ── 가로모드 전환 유도 ── */
+  #rotateModal{position:fixed;inset:0;z-index:62;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(5,7,10,.84);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+  #rotateModal[hidden]{display:none}
+  .rot-card{width:min(360px,100%);background:#12151c;border:1.5px solid var(--yellow);border-radius:22px;padding:22px 18px 16px;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.6)}
+  .rot-phone{width:64px;height:64px;margin:0 auto 10px;border-radius:14px;border:3px solid var(--yellow);display:grid;place-items:center;animation:rotPhone 1.6s ease-in-out infinite}
+  .rot-phone i{display:block;width:28px;height:46px;border-radius:8px;background:rgba(255,228,0,.18);border:2px solid var(--yellow)}
+  @keyframes rotPhone{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
+  .rot-title{margin:0 0 6px;font-size:21px;font-weight:900;color:#fff;letter-spacing:-.04em;line-height:1.25}
+  .rot-sub{margin:0 0 14px;font-size:13px;font-weight:800;color:#D4D4D8;line-height:1.45;letter-spacing:-.02em;word-break:keep-all}
+  .rot-sub b{color:var(--yellow)}
+  #rotateStay{width:100%;min-height:48px;border-radius:14px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.24);color:#FAFAFA;font-size:15px;font-weight:900;letter-spacing:-.02em}
+  #rotateStay:active{transform:scale(.98)}
+  @media (max-width:640px){
+    #topHud .hud-left .brand{display:none}
+    .hud-btn{font-size:10px;padding:2px 6px;min-height:21px}
+    .back-unn{font-size:11px;min-height:21px;min-width:24px;padding:2px 6px}
+  }
+  @media (min-width:760px){
+    #topHud{padding:5px 12px;gap:8px;min-height:34px}
+    .hud-left .brand .logo{font-size:13px;padding:3px 8px}
+    .hud-left .brand .sub{font-size:12px}
+    .hud-stats{gap:5px}
+    .hud-stats .chip{font-size:11px;padding:3px 8px;gap:3px}
+    .hud-stats .chip b{font-size:12px}
+    .hud-stats .chip.gear b{font-size:13.5px}
+    .hud-stats .chip .unit{font-size:9.5px}
+    .hud-btn{font-size:11.5px;min-height:26px;padding:3px 10px}
+    .back-unn{font-size:13px;min-height:26px;padding:3px 10px}
+    #iconStrip{top:34px;gap:4px}
+    .ib{width:24px;height:24px;border-radius:7px}
+    .ib.state-done::after{font-size:10px;width:12px;height:12px;line-height:12px}
+    #banner{top:64px;left:50%;right:auto;transform:translateX(-50%);max-width:min(62%,640px);font-size:13.5px;padding:8px 18px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #bannerText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+    #penToast{top:108px;font-size:13px}
+    #panel{right:10px;top:64px;width:50px;padding:3px;gap:3px}
+    #panel:not(.full) .pb{height:40px}
+    #panel:not(.full) .pb .ic,#panel:not(.full) .pb .ic svg{width:20px;height:20px}
+    #panel.full{width:250px;padding:8px;border-radius:16px;gap:6px}
+    #panel.full .panel-toggle{height:20px;font-size:10.5px;gap:5px}
+    #panel.full .panel-toggle .chev{font-size:9px}
+    #panel.full .panel-grid{gap:6px}
+    #panel.full .panel-grid .pb{height:46px;padding:0 8px;gap:7px;border-radius:11px}
+    #panel.full .pb .ic,#panel.full .pb .ic svg{width:16px;height:16px}
+    #panel.full .pb .tx b{font-size:12px}
+    #panel.full .pb .st{font-size:10px}
+    #miniMap{width:156px;height:121px;left:10px;right:auto;bottom:10px}
+    #mkHud{top:64px}
+    #depHud{top:64px}
+    #boardPanel{top:64px}
+    #coBar{top:64px}
+    #mirrorL{left:10px;bottom:142px;width:170px;height:106px}
+    #mirrorR{right:14px;bottom:12px;width:170px;height:106px}
+    .side-mirror .sm-lab{font-size:10px;padding:2px 7px}
+  }
+  @media (max-height:430px) and (orientation:landscape){
+    #topHud{padding:3px 8px;min-height:26px;gap:4px}
+    .hud-stats{gap:4px}
+    .hud-stats .chip{font-size:9px;padding:1.5px 5px}
+    .hud-stats .chip b{font-size:10px}
+    .hud-stats .chip.gear b{font-size:11px}
+    .hud-stats .chip .unit{font-size:8px}
+    .hud-btn{min-height:20px;font-size:9.5px;padding:2px 6px}
+    .back-unn{min-height:20px;min-width:22px;font-size:10.5px;padding:2px 6px}
+    #iconStrip{top:26px;gap:3px;padding:0 6px 1px}
+    .ib{width:20px;height:20px;border-radius:5px}
+    .ib.state-done::after{font-size:10px}
+    #banner{top:auto;bottom:6px;left:50%;right:auto;transform:translateX(-50%);font-size:11.5px;padding:5px 14px;
+      max-width:min(56%,430px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:999px}
+    #bannerText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+    #penToast{top:auto;bottom:38px;font-size:11px;padding:4px 12px}
+    #panel{top:48px;right:4px;width:44px;padding:2px;gap:2px;border-radius:11px}
+    #panel:not(.full) .pb{height:30px;border-radius:9px}
+    #panel:not(.full) .panel-toggle{height:13px}
+    #panel:not(.full) .pb .ic,#panel:not(.full) .pb .ic svg{width:17px;height:17px}
+    #panel.full{width:200px;padding:4px;border-radius:12px;gap:3px}
+    #panel.full .panel-toggle{height:15px;font-size:9.5px}
+    #panel.full .panel-grid{gap:3px}
+    #panel.full .panel-grid .pb{height:30px;padding:0 5px;border-radius:8px;gap:4px}
+    #panel.full .pb .ic,#panel.full .pb .ic svg{width:13px;height:13px}
+    #panel.full .pb .tx b{font-size:10.5px}
+    #panel.full .pb .st{display:none}
+    #miniMap{width:104px;height:81px;left:6px;right:auto;top:50px;bottom:auto;border-radius:8px}
+    #mkHud{top:50px}
+    #depHud{top:50px}
+    #boardPanel{top:50px;right:52px}
+    #coBar{top:50px}
+    #mirrorL{left:6px;bottom:6px;width:144px;height:90px}
+    #mirrorR{right:6px;bottom:6px;width:144px;height:90px}
+    .side-mirror .sm-lab{font-size:8.5px;padding:1px 6px}
+  }
 </style>
 </head>
 <body data-flow="intro">
@@ -758,17 +940,25 @@
     <canvas id="gl" tabindex="0" aria-label="운니 3D 장내기능 운전 시야"></canvas>
 
     <div id="topHud">
-      <a class="back-unn" id="backToUnni" href="../?tab=sim" aria-label="운니로 돌아가기">← 운니로 돌아가기</a>
-      <div class="brand"><span class="logo">UNNI</span><span class="sub">3D 장내기능</span></div>
-      <div class="hud-tools">
-        <button type="button" id="btnTut" class="hud-btn" aria-label="튜토리얼 다시 보기">? 튜토리얼</button>
-        <button type="button" id="btnItems" class="hud-btn items" aria-label="7개 항목 선택">☰ 항목</button>
+      <div class="hud-left">
+        <a class="back-unn" id="backToUnni" href="../?tab=sim" aria-label="운니로 돌아가기" title="운니로 돌아가기">←</a>
+        <div class="brand"><span class="logo">UNNI</span><span class="sub">3D 장내기능</span></div>
+        <div class="hud-tools">
+          <button type="button" id="btnTut" class="hud-btn" aria-label="튜토리얼 다시 보기" title="튜토리얼">?</button>
+          <button type="button" id="btnItems" class="hud-btn items" aria-label="7개 항목 선택" title="7개 항목">☰</button>
+        </div>
       </div>
-      <div class="chips">
+      <div class="hud-stats">
+        <span class="chip score">총점수 <b id="hudScore">100</b></span>
+        <span class="chip time">시간 <b id="hudTime">0:00</b></span>
+        <span class="chip pen">감점 <b id="hudPen">0</b></span>
         <span class="chip gear">기어 <b id="hudGear">P</b></span>
-        <span class="chip"><b id="hudSpeed">0</b> km/h</span>
+        <span class="chip speed"><b id="hudSpeed">0</b><span class="unit">km/h</span></span>
       </div>
+      <button type="button" id="sbToggle" class="hud-btn sb-toggle" aria-expanded="false" aria-controls="scoreBoard" aria-label="채점판 펼치기 또는 접기">▼ 채점판</button>
     </div>
+    <div id="iconStrip" aria-label="시험 항목 진행 상태"></div>
+    <div id="penToast" role="status" aria-live="polite" hidden></div>
 
     <div id="banner" role="status" aria-live="polite" data-tone="info">
       <span class="bdot"></span><span id="bannerText">지시가 나오면 제한시간 안에 조작하세요</span>
@@ -850,7 +1040,7 @@
       </ol>
     </div>
 
-    <div id="scoreBoard" data-pole="ok" aria-label="전자채점판">
+    <div id="scoreBoard" class="collapsed" data-pole="ok" aria-label="전자채점판">
       <div class="sb-pole" aria-hidden="true">
         <div class="sb-pole-in">
           <span class="sb-pole-cap"></span>
@@ -915,6 +1105,8 @@
     </div>
 
     <canvas id="miniMap" width="300" height="232" aria-hidden="true"></canvas>
+    <div id="mirrorL" class="side-mirror" aria-label="왼쪽 사이드미러 · 뒷바퀴"><span class="sm-lab">L 미러 · 뒷바퀴</span></div>
+    <div id="mirrorR" class="side-mirror" aria-label="오른쪽 사이드미러 · 뒷바퀴"><span class="sm-lab">R 미러 · 뒷바퀴</span></div>
 
     <div id="alertOverlay" aria-hidden="true">
       <div class="alert-box">
@@ -978,6 +1170,16 @@
     <div class="result-list-title">감점 내역</div>
     <ul id="resultList"></ul>
     <button type="button" id="btnRetry">다시 연습하기</button>
+  </div>
+</div>
+
+<!-- v9.2: 가로모드 전환 유도 (세로 진입 시 → 가로 회전하면 자동 닫힘 · 세로로 계속 보기) -->
+<div id="rotateModal" hidden>
+  <div class="rot-card" role="dialog" aria-modal="true" aria-labelledby="rotTitle">
+    <div class="rot-phone" aria-hidden="true"><i></i></div>
+    <h2 id="rotTitle" class="rot-title">폰을 가로로 돌려 주세요</h2>
+    <p class="rot-sub">가로모드로 돌려야 <b>양쪽 사이드미러(뒷바퀴)</b>와 <b>전방 시야·신호등</b>이 한눈에 보여요</p>
+    <button type="button" id="rotateStay">세로로 계속 보기</button>
   </div>
 </div>
 
@@ -1767,6 +1969,10 @@
     loading: $('#loading'), topHud: $('#topHud'), panel: $('#panel'),
     panelToggle: $('#panelToggle'), panelToggleLabel: $('#panelToggleLabel'), panelChev: $('#panelChev'),
     hudGear: $('#hudGear'), hudSpeed: $('#hudSpeed'),
+    hudScore: $('#hudScore'), hudTime: $('#hudTime'), hudPen: $('#hudPen'),
+    iconStrip: $('#iconStrip'), penToast: $('#penToast'), sbToggle: $('#sbToggle'),
+    mirrorL: $('#mirrorL'), mirrorR: $('#mirrorR'),
+    rotateModal: $('#rotateModal'), rotateStay: $('#rotateStay'),
     scoreBoard: $('#scoreBoard'),
     sbScore: $('#sbScore'), sbTotal: $('#sbTotal'), sbTime: $('#sbTime'), sbViol: $('#sbViol'),
     sbMission: $('#sbMission'), sbGrid: $('#sbGrid'), sbCourse: $('#sbCourse'),
@@ -3029,7 +3235,8 @@
   // ───────────────────────── 전자채점판 (실제 기기 사진 재현 · 2D DOM) ─────────────────────────
   const SB_PAPER = '#F4F9FE', SB_BLUE = '#1E6FE8', SB_BLUE_D = '#1357BE';
   function sbTileSvg(inner, bg) {
-    return '<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect width="48" height="48" fill="' + (bg || SB_PAPER) + '"/>' + inner + '</svg>';
+    // v9.2: 기본 배경은 투명(타일 CSS 배경 사용) · bg 지정 시에만 배경 사각형
+    return '<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">' + (bg ? '<rect width="48" height="48" fill="' + bg + '"/>' : '') + inner + '</svg>';
   }
   function sbBand(color) { return '<rect y="37" width="48" height="11" fill="' + (color || SB_BLUE) + '"/>'; }
 
@@ -3083,6 +3290,12 @@
         '<rect y="42" width="48" height="6" fill="' + B + '"/>'),
     };
   })();
+  // v9.2: 상태 타일/배지용 투명 배경 아이콘 — CSS filter 로 흰 피크토그램 + 상태별(대기 남색 / 황토 / 완료 초록) 배경
+  const SB_TILE_ICO = {};
+  (function () {
+    const bgRe = /^(<svg[^>]*>)<rect width="48" height="48" fill="[^"]*"\/>/;
+    Object.keys(SB_TILE_SVG).forEach((k) => { SB_TILE_ICO[k] = SB_TILE_SVG[k].replace(bgRe, '$1'); });
+  })();
 
   // 2×6 상태 미니 아이콘 그리드 (실시간 ON/OFF 점등)
   const SB_GRID = [
@@ -3105,7 +3318,17 @@
     { k: 'park', label: '직각주차' }, { k: 'accel', label: '가속구간' }, { k: 'siren', label: '돌발' }, { k: 'finish', label: '종료' },
   ];
 
-  const sbRef = { built: false, grid: {}, tiles: {}, gearTxt: null, scoreStr: '', totStr: '', curStr: '', violStr: '', dedStr: '', penSig: '', gridSig: '', tileSig: '', pole: '', missionKey: '', missionIdx: null, missionStart: 0 };
+  const sbRef = { built: false, grid: {}, tiles: {}, strip: {}, stripSig: '', gearTxt: null, scoreStr: '', totStr: '', curStr: '', violStr: '', dedStr: '', penSig: '', gridSig: '', tileSig: '', pole: '', missionKey: '', missionIdx: null, missionStart: 0 };
+  // v9.2: 상단 8개 시험 아이콘 배지 줄 — 탑승시 → 기기조작 → 경사로 → 신호교차로 → 직각주차 → 돌발 → 가속 → 종료
+  const STRIP = [
+    { k: 'board', label: '탑승시' }, { k: 'check', label: '기기조작' }, { k: 'ramp', label: '경사로' }, { k: 'cross', label: '신호교차로' },
+    { k: 'park', label: '직각주차' }, { k: 'siren', label: '돌발' }, { k: 'accel', label: '가속' }, { k: 'finish', label: '종료' },
+  ];
+  const STRIP_SVG = {
+    board: sbTileSvg('<circle cx="23" cy="10.5" r="5" fill="' + SB_BLUE + '"/>' +
+      '<path d="M12.5 41c0-11.5 3.5-18.5 9.8-20.5l10.2 14.5" stroke="' + SB_BLUE + '" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M22 41h16M8 9.5l13 15M21 9.5L8 24.5" stroke="' + SB_BLUE + '" stroke-width="3.4" stroke-linecap="round"/>' + sbBand()),
+  };
   let sbRedUntil = 0;
 
   function sbClock(sec) { const s = Math.max(0, Math.floor(sec)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
@@ -3116,10 +3339,48 @@
     els.sbGrid.innerHTML = SB_GRID.map((c) =>
       '<div class="g-cell' + (c.cls ? ' ' + c.cls : '') + '" data-k="' + c.k + '" title="' + c.label + '" aria-label="' + c.label + '">' + c.svg + '</div>').join('');
     els.sbCourse.innerHTML = SB_COURSE.map((c) =>
-      '<div class="c-tile" data-k="' + c.k + '" title="' + c.label + '" aria-label="' + c.label + '">' + SB_TILE_SVG[c.k] + '<i class="badge"></i></div>').join('');
+      '<div class="c-tile" data-k="' + c.k + '" title="' + c.label + '" aria-label="' + c.label + '">' + SB_TILE_ICO[c.k] + '<i class="badge"></i></div>').join('');
     els.sbGrid.querySelectorAll('.g-cell').forEach((el) => { sbRef.grid[el.dataset.k] = el; });
     els.sbCourse.querySelectorAll('.c-tile').forEach((el) => { sbRef.tiles[el.dataset.k] = el; });
     sbRef.gearTxt = els.sbGrid.querySelector('.g-gear');
+    buildIconStrip();
+  }
+  function buildIconStrip() {
+    if (!els.iconStrip) return;
+    els.iconStrip.innerHTML = STRIP.map((c) =>
+      '<span class="ib" data-k="' + c.k + '" title="' + c.label + '" aria-label="' + c.label + '">' + (STRIP_SVG[c.k] || SB_TILE_ICO[c.k]) + '</span>').join('');
+    els.iconStrip.querySelectorAll('.ib').forEach((el) => { sbRef.strip[el.dataset.k] = el; });
+  }
+  function stripStates() {
+    const flow = document.body.dataset.flow || '';
+    const cs = sbCourseStates();
+    const out = { board: 'pending', check: 'pending', ramp: cs.ramp, cross: cs.cross, park: cs.park, siren: cs.siren, accel: cs.accel, finish: cs.finish };
+    if (S.testOver) out.board = 'done';
+    else if (flow === 'intro' || (!S.intro.done && flow !== 'boarding')) out.board = 'pending';
+    else if (flow === 'boarding' || S.board.active) out.board = 'active';
+    else out.board = 'done';
+    if (out.board === 'active' || flow === 'boarding') out.check = 'pending';
+    else if (flow === 'intro' || (!S.intro.done && flow !== 'boarding')) out.check = 'pending';
+    else if (S.testOver) out.check = 'done';
+    else if (!S.mk.done) out.check = 'active';
+    else out.check = 'done';
+    // 출발(dep) 단계: 기기조작을 마치고 아직 출발 전이면 다음 과제 '경사로'를 진행 중으로 표시
+    if (!S.testOver && out.check === 'done' && out.ramp === 'pending' && !S.started) out.ramp = 'active';
+    return out;
+  }
+  function updateStripStates(force) {
+    if (!sbRef.built || !els.iconStrip) return;
+    if (!els.iconStrip.children.length) buildIconStrip();
+    const sts = stripStates();
+    const sig = STRIP.map((c) => sts[c.k]).join(',');
+    if (!force && sbRef.stripSig === sig) return;
+    sbRef.stripSig = sig;
+    STRIP.forEach((c) => {
+      const el = sbRef.strip[c.k]; if (!el) return;
+      el.classList.remove('state-active', 'state-done', 'state-bad');
+      const st = sts[c.k];
+      if (st === 'active' || st === 'done' || st === 'bad') el.classList.add('state-' + st);
+    });
   }
 
   // 현재 미션 → 미션 카드 아이콘
@@ -3146,7 +3407,8 @@
     const p = S.prog;
     const sigSt = (p.sigA === 'bad' || p.sigB === 'bad') ? 'bad'
       : ((p.sigA === 'done' && p.sigB === 'done') ? 'done'
-        : ((p.sigA === 'active' || p.sigB === 'active' || p.sigA === 'done') ? 'active' : 'pending'));
+        : ((p.sigA === 'active' || p.sigB === 'active') ? 'active'
+          : ((p.sigA === 'done') ? 'done' : 'pending')));
     const st = { check: 'pending', start: p.start, ramp: p.ramp, cross: sigSt, park: p.parking, accel: p.accel, siren: p.surprise, finish: p.finish };
     if (S.started) st.check = 'done';
     else if (!S.testOver) st.check = S.engineOn ? 'done' : 'active';
@@ -3412,6 +3674,44 @@
   };
   // v8: 촬영·검증용 상공 탑뷰 카메라(기본 꺼짐)
   const DBG_CAM = { on: false, pos: [0, 108, -3.5], look: [0, 0, -3.5], fov: 50 };   // v9 검증용 상공 탑뷰
+  // v9.2 UI 상태: 기기조작 독/펼침 · 가로모드 안내 · 사이드미러 scissor 박스
+  const UI = { panelFull: false, panelAuto: '', rotateVisible: false, rotateDismissed: false, introPending: false };
+  const MIR = { boxes: { L: null, R: null }, enabled: true };
+  function isPortraitView() { return window.innerHeight > window.innerWidth; }
+  function updateMirrorBoxes() {
+    if (!els.stage || !els.mirrorL || !els.mirrorR) return;
+    const sr = els.stage.getBoundingClientRect();
+    ['L', 'R'].forEach((s) => {
+      const el = s === 'L' ? els.mirrorL : els.mirrorR;
+      const cs = getComputedStyle(el);
+      if (!MIR.enabled || cs.display === 'none' || cs.visibility === 'hidden') { MIR.boxes[s] = null; return; }
+      const r = el.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2) { MIR.boxes[s] = null; return; }
+      MIR.boxes[s] = { left: r.left - sr.left, top: r.top - sr.top, width: r.width, height: r.height };
+    });
+  }
+  function setPanelMode(mode, source) {
+    if (!els.panel) return;
+    const full = mode === 'full';
+    UI.panelFull = full;
+    UI.panelAuto = full ? (source || '') : '';
+    els.panel.classList.toggle('full', full);
+    els.panel.classList.toggle('dock', !full);
+    if (els.panelToggle) {
+      els.panelToggle.setAttribute('aria-expanded', full ? 'true' : 'false');
+      els.panelToggle.setAttribute('aria-label', full ? '기기조작 패널 접기' : '기기조작 패널 펼치기');
+      els.panelToggleLabel.textContent = full ? '기기조작 접기' : '기기조작';
+      els.panelChev.textContent = full ? '▴' : '▾';
+    }
+    if (els.stage) layoutOverlays();
+  }
+  function syncSbToggle() {
+    if (!els.sbToggle || !els.scoreBoard) return;
+    const open = !els.scoreBoard.classList.contains('collapsed');
+    els.sbToggle.textContent = open ? '▲ 채점판' : '▼ 채점판';
+    els.sbToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    els.sbToggle.classList.toggle('on', open);
+  }
   function setCamTargets() {
     const w = els.stage.clientWidth, h = Math.max(1, els.stage.clientHeight);
     const asp = w / h;
@@ -3428,47 +3728,47 @@
     }
     if (!CAM.init) { CAM.pos.copy(CAM.tPos); CAM.look.copy(CAM.tLook); CAM.fov = CAM.tFov; CAM.init = true; }
   }
-  // ───────────────────────── 시야·오버레이 배치 ─────────────────────────
-  // 전자채점판: 세로(모바일)는 배너 아래 상단 중앙, 가로/PC는 사진처럼 우측 하단 대시보드 위.
-  // 세로에서는 우측 기기조작 패널이 채점판 아래로 내려와 겹치지 않게 한다.
+  // ───────────────────────── 시야·오버레이 배치 (v9.2: 유리창 중앙 비가림) ─────────────────────────
+  // 채점판은 기본 접힘(상단 1줄 HUD + 아이콘 배지 줄만) · 펼치면 포트레이트=배너 아래 중앙 / 가로=우측 하단
   function layoutOverlays() {
-    if (!els.stage || !els.scoreBoard) return;
+    if (!els.stage) return;
     const sr = els.stage.getBoundingClientRect();
-    const portrait = sr.height > 0 && (sr.width / sr.height) < 0.95;
-    els.scoreBoard.classList.toggle('top', portrait);
-    if (portrait) {
-      els.scoreBoard.style.width = '';
-      const br = els.banner.getBoundingClientRect();
-      const sbTop = Math.max(74, Math.round(br.bottom - sr.top + 6));
-      els.scoreBoard.style.top = sbTop + 'px';
-      const sbR = els.scoreBoard.getBoundingClientRect();
-      els.panel.style.top = Math.round(sbR.bottom - sr.top + 6) + 'px';
-      if (els.mkHud) {
-        els.mkHud.style.top = Math.round(sbR.bottom - sr.top + 6) + 'px';
-        const pw = els.panel.getBoundingClientRect().width || 180;
-        els.mkHud.style.width = Math.max(140, Math.round(sr.width - pw - 24)) + 'px';
-        if (els.depHud) {
-          els.depHud.style.top = els.mkHud.style.top;
-          els.depHud.style.width = els.mkHud.style.width;
-        }
+    const portrait = sr.width > 0 && (sr.width / sr.height) < 0.95;
+    if (els.scoreBoard) {
+      const open = !els.scoreBoard.classList.contains('collapsed');
+      els.scoreBoard.classList.toggle('top', portrait);
+      if (open && portrait) {
+        els.scoreBoard.style.width = '';
+        const br = els.banner.getBoundingClientRect();
+        els.scoreBoard.style.top = Math.max(60, Math.round(br.bottom - sr.top + 6)) + 'px';
+      } else {
+        els.scoreBoard.style.top = '';
+        els.scoreBoard.style.width = '';
       }
-      if (els.boardPanel) els.boardPanel.style.top = Math.round(sbR.bottom - sr.top + 6) + 'px';
+    }
+    if (portrait) {
+      const panelW = (els.panel && getComputedStyle(els.panel).display !== 'none') ? (els.panel.getBoundingClientRect().width || (UI.panelFull ? 180 : 46)) : 0;
+      if (els.banner) els.banner.style.right = UI.panelFull ? (Math.round(panelW) + 14) + 'px' : '';
+      const br = els.banner.getBoundingClientRect();
+      const below = Math.max(56, Math.round(br.bottom - sr.top + 6));
+      if (els.boardPanel) els.boardPanel.style.top = below + 'px';
+      const sideW = UI.panelFull ? (panelW + 4) : Math.max(8, panelW + 4);
+      const mw = Math.max(180, Math.round(sr.width - sideW - 16));
+      if (els.mkHud) {
+        els.mkHud.style.top = below + 'px';
+        els.mkHud.style.width = mw + 'px';
+      }
+      if (els.depHud) {
+        els.depHud.style.top = below + 'px';
+        els.depHud.style.width = mw + 'px';
+      }
     } else {
+      if (els.banner) els.banner.style.right = '';
       if (els.mkHud) { els.mkHud.style.top = ''; els.mkHud.style.width = ''; }
       if (els.depHud) { els.depHud.style.top = ''; els.depHud.style.width = ''; }
       if (els.boardPanel) els.boardPanel.style.top = '';
-      els.scoreBoard.style.top = '';
-      els.panel.style.top = '';
-      els.scoreBoard.style.width = '';
-      // 가로/PC: 사진처럼 우측 하단. 펼친 기기조작 패널·배너와 겹치면 비율을 유지한 채 폭을 줄인다.
-      const pr = els.panel.getBoundingClientRect();
-      const br = els.banner.getBoundingClientRect();
-      const sbR = els.scoreBoard.getBoundingClientRect();
-      const availH = sr.bottom - Math.max(pr.bottom, br.bottom) - 10;
-      if (sbR.height > 0 && sbR.height > availH && availH > 60) {
-        els.scoreBoard.style.width = Math.max(150, Math.round(sbR.width * availH / sbR.height)) + 'px';
-      }
     }
+    updateMirrorBoxes();
     if (coach.active) coachLayout();
   }
 
@@ -3479,7 +3779,6 @@
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     layoutOverlays();
-    if (coach.active) coachLayout();
   }
 
   // ───────────────────────── 주행 물리 (v8 · 경사로 구배·도로 코리더 충돌) ─────────────────────────
@@ -3610,6 +3909,123 @@
     beep(1180, 0.20, 0.085);
     setTimeout(() => beep(1180, 0.46, 0.09), 240);
   }
+  // ───────────────────────── v9.2: 효과음 (방향지시등 릴레이 똑-딱 · 돌발 경보) ─────────────────────────
+  // TTS 음성 설정과 독립 — 효과음은 기본 ON, 첫 터치/키 입력에서 AudioContext 언락 보장
+  const SFX = { relayOn: false, relayTimer: null, tickN: 0, tickLog: [], log: [], alarmN: 0, alarmLog: [], unlocked: false, unlockCalls: 0, noiseBuf: null, startedAt: 0, stoppedAt: 0 };
+  function ensureAudioCtx() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') { try { audioCtx.resume(); } catch (e) { /* ignore */ } }
+      if (audioCtx.state === 'running') SFX.unlocked = true;
+      return audioCtx;
+    } catch (e) { return null; }
+  }
+  function audioUnlock() {
+    SFX.unlockCalls++;
+    const c = ensureAudioCtx();
+    if (c) {
+      try { c.onstatechange = () => { if (c.state === 'running') SFX.unlocked = true; }; } catch (e) { /* ignore */ }
+    }
+  }
+  ['pointerdown', 'touchstart', 'keydown'].forEach((ev) => {
+    try { window.addEventListener(ev, audioUnlock, { capture: true, passive: true }); }
+    catch (e) { try { window.addEventListener(ev, audioUnlock, true); } catch (e2) { /* ignore */ } }
+  });
+  function recordSfx(type, f, d) {
+    SFX.log.push({ type: type, f: f || 0, d: d || 0, t: Math.round(tSim * 100) / 100 });
+    if (SFX.log.length > 260) SFX.log.shift();
+  }
+  function noiseBurst(ctx, t0, gain) {
+    try {
+      if (!SFX.noiseBuf) {
+        const len = Math.floor(ctx.sampleRate * 0.02);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2);
+        SFX.noiseBuf = buf;
+      }
+      const src = ctx.createBufferSource(); src.buffer = SFX.noiseBuf;
+      const ng = ctx.createGain(); ng.gain.value = gain;
+      src.connect(ng); ng.connect(ctx.destination); src.start(t0);
+    } catch (e) { /* ignore */ }
+  }
+  function relayClick(kind) {
+    // kind 0 = '똑'(높은 톤 1720Hz) / 1 = '딱'(낮은 톤 1120Hz) — 0.45초 간격 교대
+    const f = kind === 0 ? 1720 : 1120;
+    const dur = kind === 0 ? 0.032 : 0.042;
+    recordSfx('tick', f, dur);
+    const c = ensureAudioCtx();
+    if (!c) return;
+    try {
+      const t0 = c.currentTime + 0.001;
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(f, t0);
+      o.frequency.exponentialRampToValueAtTime(f * 0.52, t0 + dur);
+      g.gain.setValueAtTime(0.085, t0);
+      g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(t0); o.stop(t0 + dur + 0.012);
+      noiseBurst(c, t0, 0.06);
+    } catch (e) { /* ignore */ }
+  }
+  function tickRelay() {
+    if (!SFX.relayOn) return;
+    const kind = SFX.tickN % 2;
+    SFX.tickN++;
+    SFX.tickLog.push({ n: SFX.tickN, kind: kind === 0 ? 'tok' : 'tak', t: Math.round(performance.now()) });
+    if (SFX.tickLog.length > 160) SFX.tickLog.shift();
+    relayClick(kind);
+  }
+  function relayWanted() { return !S.testOver && (!!S.hazard || S.blinker === 'left' || S.blinker === 'right'); }
+  function syncRelaySound() {
+    const want = relayWanted();
+    if (want && !SFX.relayOn) {
+      SFX.relayOn = true; SFX.tickN = 0; SFX.startedAt = Math.round(performance.now());
+      tickRelay();
+      if (SFX.relayTimer) clearInterval(SFX.relayTimer);
+      SFX.relayTimer = setInterval(tickRelay, 450);
+    } else if (!want && SFX.relayOn) {
+      SFX.relayOn = false; SFX.stoppedAt = Math.round(performance.now());
+      if (SFX.relayTimer) { clearInterval(SFX.relayTimer); SFX.relayTimer = null; }
+    }
+  }
+  function playAlarm() {
+    // 돌발 경보: 삐-삐-삐 3연타(1040Hz) + 짧은 경보 버저(620↔980Hz) — 음성 OFF·TTS 불가와 무관하게 재생
+    SFX.alarmN++;
+    SFX.alarmLog.push({ n: SFX.alarmN, t: Math.round(performance.now()) });
+    recordSfx('alarm', 1040, 0.15); recordSfx('alarm', 1040, 0.15); recordSfx('alarm', 1040, 0.15);
+    recordSfx('alarm', 620, 0.56);
+    const c = ensureAudioCtx();
+    if (!c) return;
+    try {
+      const t0 = c.currentTime + 0.01;
+      for (let i = 0; i < 3; i++) {
+        const st = t0 + i * 0.21;
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = 'square'; o.frequency.setValueAtTime(1040, st);
+        g.gain.setValueAtTime(0.001, st);
+        g.gain.linearRampToValueAtTime(0.11, st + 0.015);
+        g.gain.setValueAtTime(0.11, st + 0.115);
+        g.gain.exponentialRampToValueAtTime(0.0008, st + 0.15);
+        o.connect(g); g.connect(c.destination); o.start(st); o.stop(st + 0.16);
+      }
+      const st2 = t0 + 0.68;
+      const o2 = c.createOscillator(), g2 = c.createGain();
+      o2.type = 'sawtooth';
+      o2.frequency.setValueAtTime(620, st2);
+      o2.frequency.linearRampToValueAtTime(980, st2 + 0.16);
+      o2.frequency.linearRampToValueAtTime(620, st2 + 0.32);
+      o2.frequency.linearRampToValueAtTime(980, st2 + 0.48);
+      g2.gain.setValueAtTime(0.0008, st2);
+      g2.gain.linearRampToValueAtTime(0.07, st2 + 0.04);
+      g2.gain.setValueAtTime(0.07, st2 + 0.46);
+      g2.gain.exponentialRampToValueAtTime(0.0008, st2 + 0.56);
+      o2.connect(g2); g2.connect(c.destination); o2.start(st2); o2.stop(st2 + 0.58);
+    } catch (e) { /* ignore */ }
+  }
   // TTS: utterance.onend(재생 완료)가 올 때까지 다음 단계로 넘어가지 않는다.
   //  · utterance 전역 참조 배열 유지(모바일 브라우저 GC로 중간에 끊기는 현상 방지)
   //  · 재생 중 주기적으로 resume() (안드로이드 크롬 문장 중간 멈춤 방지)
@@ -3694,7 +4110,17 @@
   function showAlert(on) {
     if (!els.alertOverlay) return;
     els.alertOverlay.classList.toggle('show', !!on);
+    document.body.classList.toggle('alert-on', !!on);
     els.alertOverlay.setAttribute('aria-hidden', on ? 'false' : 'true');
+  }
+  let penToastTimer = null;
+  function showPenToast(ev) {
+    if (!els.penToast || !ev) return;
+    els.penToast.innerHTML = '감점 <b>' + ev.pts + '점</b> · ' + escapeHtml(ev.label);
+    els.penToast.hidden = false;
+    els.penToast.classList.remove('show'); void els.penToast.offsetWidth; els.penToast.classList.add('show');
+    if (penToastTimer) clearTimeout(penToastTimer);
+    penToastTimer = setTimeout(() => { els.penToast.hidden = true; els.penToast.classList.remove('show'); }, 2800);
   }
   function penalize(id, pts, label) {
     if (coach.active) return false;                     // v7: 튜토리얼 중에는 감점 없음
@@ -3706,6 +4132,7 @@
     S.lastEvent = ev;
     sbRedUntil = tSim + 3.5;
     if (id.indexOf('mk_') === 0 || id === 'pbrake_release') mkPenFlash();
+    try { showPenToast(ev); } catch (e) { /* ignore */ }
     return true;
   }
 
@@ -3830,6 +4257,7 @@
     const M = S.mk;
     M.done = true; M.phase = 'done'; M.cur = null;
     M.speechPending = false;
+    setPanelMode('dock', '');
     updatePanel();
     beginDeparture(tSim);
   }
@@ -4395,6 +4823,7 @@
           S.surprise = { active: true, t0: t, spot: S.surpriseSpot, stopAt: null, stopOk: false, stopJudged: false, hazardOk: false, hazardJudged: false, judged: false, success: false, cleared: false };
           if (pedGrp) { pedGrp.visible = true; pedGrp.position.set(sp.pedFrom[0], 0, sp.pedFrom[1]); }
           showAlert(true);
+          playAlarm();
           beep(920, 0.18); setTimeout(() => beep(920, 0.18), 230);
           speak('돌발 상황. 2초 이내에 정지하고 비상점멸등을 켜세요.');
           setMsg('돌발 상황! 2초 이내 정지 → 정지 후 3초 내 비상점멸등', 'warn', 2600);
@@ -4514,6 +4943,7 @@
     hold.accel = hold.brake = false; kb.l = kb.r = kb.up = kb.down = false; steerDir = 0; steerPointer = null;
     S.throttle = 0; S.brake = 0; S.speed = 0;
     ttsStop();
+    syncRelaySound();
     const passed = !S.disqualified && S.score >= 80;
     S.result = { passed, disqualified: S.disqualified, score: S.score, time: S.elapsed, events: S.events.slice(), reason: S.disqReason };
     els.resultBadge.textContent = S.disqualified ? '실격' : passed ? '합격' : '불합격';
@@ -4605,6 +5035,7 @@
     clearTimeout(boardStep.autoT);
     B.active = false;
     els.boardPanel.hidden = true;
+    setPanelMode('full', 'mk');
     setFlow('mk');
     startMkClock();
     updateMkHud(tSim, true);
@@ -4631,15 +5062,15 @@
     el.style.width = Math.max(0, Math.round(w)) + 'px'; el.style.height = Math.max(0, Math.round(h)) + 'px';
   }
   function coachEnsureExpanded() {
-    if (!els.panel || !els.panel.classList.contains('collapsed')) return;
-    els.panel.classList.remove('collapsed');
-    els.panelToggle.setAttribute('aria-expanded', 'true');
-    els.panelToggleLabel.textContent = '기기조작';
-    els.panelChev.textContent = '▾';
+    if (!els.panel || UI.panelFull) return;
+    setPanelMode('full', 'coach');
   }
   function coachGo() {
     const st = COACH_STEPS[coach.step];
     const def = coachDef();
+    const needFull = !!(def.sel && def.sel.indexOf('#panel') === 0);
+    if (needFull) setPanelMode('full', 'coach');
+    else if (UI.panelAuto === 'coach') setPanelMode('dock', '');
     coach.snap = def.snap ? def.snap() : null;
     coach.lastSub = coachSubText();
     els.coProg.textContent = (coach.step + 1) + ' / ' + COACH_TOTAL;
@@ -4824,8 +5255,34 @@
   }
   function showIntroPopup() {
     if (S.intro.done || coach.active) return;
+    if (UI.rotateVisible) { UI.introPending = true; return; }
     S.intro.popupShown = true;
     els.tutModal.hidden = false;
+  }
+  function showRotatePrompt() {
+    if (!els.rotateModal || UI.rotateDismissed || !isPortraitView() || S.intro.done) return false;
+    UI.rotateVisible = true;
+    els.rotateModal.hidden = false;
+    return true;
+  }
+  function hideRotatePrompt(showIntro) {
+    if (!UI.rotateVisible) return;
+    UI.rotateVisible = false;
+    if (els.rotateModal) els.rotateModal.hidden = true;
+    if (showIntro) { UI.introPending = false; showIntroPopup(); }
+  }
+  function onFirstReady() {
+    if (S.intro.done || coach.active) return;
+    if (isPortraitView()) { if (!showRotatePrompt()) showIntroPopup(); return; }
+    showIntroPopup();
+  }
+  function handleOrientationChange() {
+    // 가로로 회전하면 가로모드 안내 즉시 자동 닫힘 → 이어서 튜토리얼 팝업
+    if (!isPortraitView() && UI.rotateVisible) hideRotatePrompt(true);
+    else if (isPortraitView() && !UI.rotateVisible && !UI.rotateDismissed && !S.intro.done && !S.intro.popupShown && !coach.active && els.tutModal.hidden) {
+      showRotatePrompt();
+    }
+    layoutOverlays();
   }
 
   // ───────────────────────── v5: 7개 항목 드로어 ─────────────────────────
@@ -4921,9 +5378,12 @@
     CAM.init = false;
     setCamTargets();
     sbRedUntil = 0;
-    sbRef.scoreStr = ''; sbRef.totStr = ''; sbRef.curStr = ''; sbRef.violStr = ''; sbRef.dedStr = ''; sbRef.penSig = ''; sbRef.gridSig = ''; sbRef.tileSig = ''; sbRef.pole = ''; sbRef.missionKey = ''; sbRef.missionIdx = null; sbRef.missionStart = 0;
+    sbRef.scoreStr = ''; sbRef.totStr = ''; sbRef.curStr = ''; sbRef.violStr = ''; sbRef.dedStr = ''; sbRef.penSig = ''; sbRef.gridSig = ''; sbRef.tileSig = ''; sbRef.pole = ''; sbRef.missionKey = ''; sbRef.missionIdx = null; sbRef.missionStart = 0; sbRef.stripSig = '';
     ttsStop();
-    updatePanel(); drawCluster(0, true); updateScoreBoard(0, true); drawMiniMap();
+    syncRelaySound();
+    if (UI.rotateVisible) hideRotatePrompt(false);
+    if (els.penToast) { els.penToast.hidden = true; els.penToast.classList.remove('show'); }
+    updatePanel(); drawCluster(0, true); updateScoreBoard(0, true); updateStripStates(true); drawMiniMap();
     mkRef.sig = ''; mkRef.count = ''; mkRef.bar = ''; mkRef.logSig = ''; mkRef.tts = '';
     renderDepHudMode('depart');
     finRef.sig = '';
@@ -4932,8 +5392,10 @@
     mkShowBanner(DEFAULT_HINT, 'info');
     S.intro.done = true; S.intro.popupShown = true;
     if (m === 'board') {
+      setPanelMode('dock', '');
       startBoarding(true);
     } else if (m === 'tut') {
+      setPanelMode('dock', '');
       // v7: 튜토리얼 샌드박스 — 채점·타이머 없이 패널·레버·조작 UI만 보이는 'course' 화면
       BOARD_STEPS.forEach((s) => { S.board.done[s.key] = true; });
       S.board.count = 6; S.board.allDone = true; S.board.active = false;
@@ -4945,17 +5407,20 @@
       mkShowBanner('튜토리얼 — 밝게 표시된 곳을 직접 눌러 보세요', 'info');
     } else if (m === 'jump') {
       // jumpToSection이 이어서 상태를 세팅한다
+      setPanelMode('dock', '');
     } else {
       // 'mk' (기본, 다시 하기): 탑승시는 이미 마친 것으로 보고 기기조작부터 시작
       BOARD_STEPS.forEach((s) => { S.board.done[s.key] = true; });
       S.board.count = 6; S.board.allDone = true; S.board.active = false;
       S.belt = true;
+      setPanelMode('full', 'mk');
       updatePanel();
       updateBoardHud();
       setFlow('mk');
       startMkClock();
       updateMkHud(tSim, true);
     }
+    updateStripStates(true);
     layoutOverlays();
   }
 
@@ -5019,6 +5484,97 @@
     } else { camera.up.set(0, 1, 0); cockpit.visible = true; }
   }
 
+  // ───────────────────────── v9.2: 양쪽 사이드미러 실시간 3D 뷰 (뒷바퀴·연석·구획선) ─────────────────────────
+  let mirrorCamL = null, mirrorCamR = null, mirrorRTL = null, mirrorRTR = null, mirrorBlitScene = null, mirrorBlitCam = null, mirrorBlitMesh = null;
+  function buildSideMirrors() {
+    // 차량 외관(미러 카메라 전용 layer 2): 좌/우 차체 옆판 + 뒷범퍼 + 뒷바퀴(좌/우) — 메인 카메라에는 보이지 않는다
+    const ext = new THREE.Group();
+    const paint = new THREE.MeshLambertMaterial({ color: 0xf0f3f6 });
+    const paintD = new THREE.MeshLambertMaterial({ color: 0x7a8594 });
+    const tire = new THREE.MeshLambertMaterial({ color: 0x15171b });
+    const rim = new THREE.MeshLambertMaterial({ color: 0xe2e7ee });
+    const hubDark = new THREE.MeshLambertMaterial({ color: 0x2a2e35 });
+    const glassM = new THREE.MeshLambertMaterial({ color: 0x1d2b3a });
+    [-1, 1].forEach((s) => {
+      const x = s < 0 ? -0.84 : 1.24;
+      const side = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.34, 2.72), paint);
+      side.position.set(x, 0.86, 0.30); ext.add(side);
+      const win = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.18, 1.15), glassM);
+      win.position.set(x, 1.11, 0.12); ext.add(win);
+      const arch = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.09, 0.98), paintD);
+      arch.position.set(x, 0.665, 1.30); ext.add(arch);
+      const sill = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.055, 2.55), paintD);
+      sill.position.set(x + (s < 0 ? 0.004 : -0.004), 0.665, 0.30); ext.add(sill);
+      const wx = s < 0 ? -0.80 : 1.20;
+      const w = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.24, 24), tire);
+      w.rotation.z = Math.PI / 2; w.position.set(wx, 0.35, 1.30); ext.add(w);
+      const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.20, 0.285, 18), rim);
+      hub.rotation.z = Math.PI / 2; hub.position.set(wx, 0.35, 1.30); ext.add(hub);
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.30, 12), hubDark);
+      cap.rotation.z = Math.PI / 2; cap.position.set(wx, 0.35, 1.30); ext.add(cap);
+    });
+    const bumper = new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.34, 0.18), paintD);
+    bumper.position.set(0.20, 0.52, 1.98); ext.add(bumper);
+    const rearPanel = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.32, 0.06), paint);
+    rearPanel.position.set(0.20, 0.86, 1.86); ext.add(rearPanel);
+    ext.traverse((o) => { o.layers.set(2); });
+    scene.add(ext);
+    mirrorCamL = new THREE.PerspectiveCamera(56, 288 / 180, 0.05, 60);
+    mirrorCamL.position.set(-1.20, 1.06, -0.62);
+    mirrorCamL.lookAt(-1.30, -0.05, 1.95);
+    mirrorCamL.layers.enable(2);   // layer 0 월드 + layer 2 차량 외관 (운전석 layer 1 제외)
+    mirrorCamR = new THREE.PerspectiveCamera(56, 288 / 180, 0.05, 60);
+    mirrorCamR.position.set(1.60, 1.06, -0.62);
+    mirrorCamR.lookAt(1.70, -0.05, 1.95);
+    mirrorCamR.layers.enable(2);
+    // 실제 사이드미러처럼 좌우 반전 — RT에 렌더 후 정면 블릿 메시 UV를 x 반전해 DOM 미러 자리에 scissor 출력
+    const rtOpt = { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true, stencilBuffer: false };
+    mirrorRTL = new THREE.WebGLRenderTarget(288, 180, rtOpt);
+    mirrorRTR = new THREE.WebGLRenderTarget(288, 180, rtOpt);
+    mirrorBlitScene = new THREE.Scene();
+    mirrorBlitCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const geo = new THREE.PlaneGeometry(2, 2);
+    const uv = geo.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setX(i, 1 - uv.getX(i));
+    uv.needsUpdate = true;
+    mirrorBlitMesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: mirrorRTL.texture, depthTest: false, depthWrite: false }));
+    mirrorBlitMesh.frustumCulled = false;
+    mirrorBlitScene.add(mirrorBlitMesh);
+  }
+  function renderSideMirrors() {
+    if (!mirrorCamL || !mirrorCamR || !mirrorRTL || DBG_CAM.on) return;
+    const bL = MIR.boxes.L, bR = MIR.boxes.R;
+    if (!bL && !bR) return;
+    const W = Math.max(1, els.stage.clientWidth), H = Math.max(1, els.stage.clientHeight);
+    const jobs = [['L', bL, mirrorCamL, mirrorRTL], ['R', bR, mirrorCamR, mirrorRTR]];
+    // 1) 미러 카메라로 RT 렌더 (고정 288×180 → 모바일 부하 작음)
+    renderer.setScissorTest(false);
+    for (let i = 0; i < jobs.length; i++) {
+      if (!jobs[i][1]) continue;
+      renderer.setRenderTarget(jobs[i][3]);
+      renderer.autoClear = true;
+      renderer.render(scene, jobs[i][2]);
+    }
+    renderer.setRenderTarget(null);
+    // 2) DOM 미러 프레임 박스에 scissor + 좌우 반전 방향으로 블릿
+    renderer.autoClear = false;
+    renderer.setScissorTest(true);
+    for (let i = 0; i < jobs.length; i++) {
+      const b = jobs[i][1], rt = jobs[i][3];
+      if (!b) continue;
+      const x = Math.round(b.left), w = Math.max(1, Math.round(b.width)), h = Math.max(1, Math.round(b.height));
+      const y = Math.round(H - b.top - b.height);
+      renderer.setViewport(x, y, w, h);
+      renderer.setScissor(x, y, w, h);
+      mirrorBlitMesh.material.map = rt.texture;
+      renderer.clear(true, true, false);
+      renderer.render(mirrorBlitScene, mirrorBlitCam);
+    }
+    renderer.setScissorTest(false);
+    renderer.setViewport(0, 0, W, H);
+    renderer.setScissor(0, 0, W, H);
+    renderer.autoClear = true;
+  }
   function render() {
     // 룸미러 (2프레임마다)
     if (mirrorRT && mirrorCam && (renderCount % 2 === 0)) {
@@ -5026,7 +5582,11 @@
       renderer.render(scene, mirrorCam);
       renderer.setRenderTarget(null);
     }
+    renderer.autoClear = true;
+    renderer.setScissorTest(false);
+    renderer.setViewport(0, 0, Math.max(1, els.stage.clientWidth), Math.max(1, els.stage.clientHeight));
     renderer.render(scene, camera);
+    renderSideMirrors();
     renderCount++;
   }
 
@@ -5175,6 +5735,7 @@
     if (S.hazard) S.hazard = false;
     S.blinker = S.blinker === side ? 'none' : side;
     if (S.blinker !== 'none') S.checked.blink = true;
+    syncRelaySound();
     updatePanel();
     if (M.phase === 'timer' && M.cur && M.cur.itemKey === 'blink') {
       if (M.cur.kind === 'blink1' && S.blinker === M.cur.dir) { mkPassStep(tSim, sideKr + ' 점멸'); return; }
@@ -5186,6 +5747,7 @@
     if (S.testOver) return;
     if (mkGate('hazard')) return;
     S.hazard = !S.hazard;
+    syncRelaySound();
     setMsg(S.hazard ? '비상점멸등 점멸' : '비상점멸등 OFF', S.hazard ? 'warn' : 'info', 1500);
     updatePanel();
   }
@@ -5239,18 +5801,44 @@
       case 'view': toggleView(); break;
     }
   }
-  Object.keys(panelBtns).forEach((act) => {
-    panelBtns[act].addEventListener('click', () => { onAct(act); panelBtns[act].blur(); });
-  });
-  // 기기조작 패널 접기/펼치기
-  if (els.panelToggle) {
-    els.panelToggle.addEventListener('click', () => {
-      const collapsed = els.panel.classList.toggle('collapsed');
-      els.panelToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-      els.panelToggleLabel.textContent = collapsed ? '기기조작 펼치기' : '기기조작';
-      els.panelChev.textContent = collapsed ? '▸' : '▾';
-      els.panelToggle.blur();
+  // v9.2: pointerId 기반 독립 멀티터치 — 즉시 토글 버튼은 pointerdown 에서 바로 반응(click 이중 발동 가드)
+  function bindTap(el, fn) {
+    if (!el) return;
+    let lastDown = 0;
+    el.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (e.cancelable) e.preventDefault();
+      lastDown = performance.now();
+      el.classList.add('press');
+      try { fn(e); } catch (err) { /* ignore */ }
     });
+    const rel = () => el.classList.remove('press');
+    el.addEventListener('pointerup', rel);
+    el.addEventListener('pointercancel', rel);
+    el.addEventListener('pointerleave', rel);
+    // 키보드(Enter/Space)·보조기술용 click 폴백 — 포인터 탭 직후 click 이중 발동 방지
+    el.addEventListener('click', (e) => {
+      if (performance.now() - lastDown < 900) return;
+      try { fn(e); } catch (err) { /* ignore */ }
+    });
+  }
+  Object.keys(panelBtns).forEach((act) => {
+    bindTap(panelBtns[act], () => onAct(act));
+  });
+  // 기기조작 패널: 기본 슬림 독 ↔ 펼침(full) 토글
+  if (els.panelToggle) {
+    bindTap(els.panelToggle, () => { setPanelMode(UI.panelFull ? 'dock' : 'full', 'user'); });
+  }
+  if (els.sbToggle) {
+    bindTap(els.sbToggle, () => {
+      const collapsed = els.scoreBoard.classList.toggle('collapsed');
+      syncSbToggle();
+      layoutOverlays();
+      if (!collapsed) setMsg(missionInfo().hint || DEFAULT_HINT, 'info', 1600);
+    });
+  }
+  if (els.rotateStay) {
+    bindTap(els.rotateStay, () => { UI.rotateDismissed = true; hideRotatePrompt(true); });
   }
 
   function trySetGear(g) {
@@ -5278,14 +5866,25 @@
     setMsg('기어 ' + g + ' 선택', 'info', 1300);
   }
   Object.keys(gearBtns).forEach((g) => {
-    gearBtns[g].addEventListener('click', () => { trySetGear(g); gearBtns[g].blur(); });
+    bindTap(gearBtns[g], () => trySetGear(g));
   });
 
-  // 페달 홀드
+  // 페달 홀드 — pointerId 별 독립 추적 (브레이크를 꾹 누른 채 다른 손가락으로 기어·주차브레이크·레버 조작 가능)
   function bindHold(el, key) {
     let pid = null;
-    const down = (e) => { e.preventDefault(); pid = e.pointerId; try { el.setPointerCapture(pid); } catch (_) { } hold[key] = true; el.classList.add('press'); };
-    const up = () => { if (pid !== null || hold[key]) { pid = null; hold[key] = false; el.classList.remove('press'); } };
+    const down = (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (pid !== null && pid !== e.pointerId) return;   // 같은 페달에 다른 손가락이 겹치면 무시
+      if (e.cancelable) e.preventDefault();
+      pid = e.pointerId;
+      try { el.setPointerCapture(pid); } catch (_) { }
+      hold[key] = true; el.classList.add('press');
+    };
+    const up = (e) => {
+      if (pid === null) { if (!hold[key]) return; }
+      else if (e && typeof e.pointerId === 'number' && e.pointerId !== pid) return;
+      pid = null; hold[key] = false; el.classList.remove('press');
+    };
     el.addEventListener('pointerdown', down);
     el.addEventListener('pointerup', up);
     el.addEventListener('pointercancel', up);
@@ -5306,7 +5905,9 @@
     els.steerR.classList.toggle('press', st > 0);
   }
   els.steerWrap.addEventListener('pointerdown', (e) => {
-    e.preventDefault(); steerPointer = e.pointerId;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (steerPointer !== null && steerPointer !== e.pointerId) return;   // 다른 손가락은 각자 제어
+    if (e.cancelable) e.preventDefault(); steerPointer = e.pointerId;
     try { els.steerWrap.setPointerCapture(e.pointerId); } catch (_) { }
     steerDir = steerFromEvent(e); paintSteer();
   });
@@ -5359,6 +5960,7 @@
     el.addEventListener('pointerdown', (e) => {
       if (pad.pid !== null) return;                     // 이 레버에 이미 잡힌 포인터가 있으면 무시 (다른 손가락 조향·페달은 각자 포인터)
       if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (e.cancelable) e.preventDefault();
       pad.pid = e.pointerId; pad.x0 = e.clientX; pad.y0 = e.clientY; pad.t0 = performance.now();
       const z = (e.target && e.target.closest) ? e.target.closest('[data-lv]') : null;
       pad.zone = z ? z.dataset.lv : null;
@@ -5445,16 +6047,33 @@
     paintSteer();
   }
 
-  // HUD 텍스트 & 버튼 점멸
-  const hudCache = { gear: '', speed: '', time: '', score: '' };
+  // HUD 텍스트 & 버튼 점멸 (v9.2: 총점수·시간·감점·기어·속도 + 8개 아이콘 배지 줄)
+  const hudCache = { gear: '', speed: '', time: '', score: '', pen: '' };
   function updateHud(t) {
     const kmh = Math.round(Math.abs(S.speed) * 3.6);
     if (hudCache.speed !== String(kmh)) { hudCache.speed = String(kmh); els.hudSpeed.textContent = String(kmh); }
     if (hudCache.gear !== S.gear) { hudCache.gear = S.gear; els.hudGear.textContent = S.gear; }
+    const scoreStr = String(S.score);
+    if (hudCache.score !== scoreStr) {
+      hudCache.score = scoreStr;
+      if (els.hudScore) { els.hudScore.textContent = scoreStr; els.hudScore.style.color = S.score < 80 ? '#FF7A70' : ''; }
+    }
+    const timeStr = sbClock(S.elapsed);
+    if (hudCache.time !== timeStr) { hudCache.time = timeStr; if (els.hudTime) els.hudTime.textContent = timeStr; }
+    let ded = 0;
+    for (let i = 0; i < S.events.length; i++) if (S.events[i].pts < 0) ded += -S.events[i].pts;
+    if (hudCache.pen !== String(ded)) {
+      hudCache.pen = String(ded);
+      if (els.hudPen) {
+        els.hudPen.textContent = String(ded);
+        if (els.hudPen.parentElement) els.hudPen.parentElement.classList.toggle('has', ded > 0);
+      }
+    }
     // 방향지시등/비상점멸등 점멸 표시 — 패널 비상점멸등 버튼 + 좌우 레버
     const bl = blinkOn(t);
     if (panelBtns.hazard) panelBtns.hazard.classList.toggle('lit', S.hazard && bl);
     updateLeverUI(t);
+    updateStripStates();
   }
 
   // ───────────────────────── v8 검증용 자동주행(테스트 전용) ─────────────────────────
@@ -5514,6 +6133,7 @@
   // ───────────────────────── 초기화 & 루프 ─────────────────────────
   buildWorld();
   buildCockpit();
+  buildSideMirrors();
   buildPedestrian();
   buildHeadlights();
   try { if ('speechSynthesis' in window && window.speechSynthesis.getVoices) window.speechSynthesis.getVoices(); } catch (e) { /* ignore */ }
@@ -5527,11 +6147,11 @@
     els.mkTts.blur();
   });
 
-  // v5: 탑승시 카드 · 튜토리얼 · 7개 항목 드로어
+  // v5: 탑승시 카드 · 튜토리얼 · 7개 항목 드로어 (v9.2: pointerdown 즉시 반응)
   Object.keys(bpCards).forEach((k) => {
-    bpCards[k].addEventListener('click', () => { boardStep(k); bpCards[k].blur(); });
+    bindTap(bpCards[k], () => boardStep(k));
   });
-  if (els.bpNext) els.bpNext.addEventListener('click', () => { finishBoarding(); els.bpNext.blur(); });
+  if (els.bpNext) bindTap(els.bpNext, () => finishBoarding());
   if (els.tutStart) els.tutStart.addEventListener('click', () => { els.tutModal.hidden = true; coachStart(true); });
   if (els.tutSkip) els.tutSkip.addEventListener('click', () => { els.tutModal.hidden = true; resetTest('board'); });
   if (els.btnTut) els.btnTut.addEventListener('click', () => { coachStart(false); els.btnTut.blur(); });
@@ -5545,17 +6165,28 @@
   if (els.drawerBack) els.drawerBack.addEventListener('click', closeDrawer);
 
   window.addEventListener('resize', onResize);
+  window.addEventListener('resize', () => { handleOrientationChange(); });
+  window.addEventListener('orientationchange', () => { setTimeout(handleOrientationChange, 120); setTimeout(onResize, 180); });
   if (window.ResizeObserver) { new ResizeObserver(() => onResize()).observe(els.stage); }
   els.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   els.canvas.addEventListener('pointerdown', () => { els.canvas.focus({ preventScroll: true }); });
 
+  // 조작 패널·레버의 터치 스크롤/핀치 차단(구형 iOS 대비 보강)
+  ['controls', 'panel'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('touchmove', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+  });
+
   onResize();
+  setPanelMode('dock', '');
+  syncSbToggle();
   updatePanel();
-  drawCluster(0, true); buildScoreBoard(); updateScoreBoard(0, true); drawMiniMap();
+  drawCluster(0, true); buildScoreBoard(); updateScoreBoard(0, true); updateStripStates(true); drawMiniMap();
   applyHeadlightState();
   updateMkHud(0, true);
   updateBoardHud(); updateDepHud(0, true);
   setFlow('intro');
+  updateMirrorBoxes();
   els.boardPanel.hidden = true;
 
   let lastScoreDraw = -9, lastMapDraw = -9, lastClusterDraw = -9;
@@ -5582,6 +6213,7 @@
       updateExam(dt, tSim, px, pz);
     }
     updateVisuals(dt, tSim);
+    syncRelaySound();
 
     if (tSim - lastClusterDraw > 0.06) { lastClusterDraw = tSim; drawCluster(tSim); }
     if (tSim - lastScoreDraw > 0.1) { lastScoreDraw = tSim; updateScoreBoard(tSim); }
@@ -5600,8 +6232,8 @@
       ready = true;
       els.loading.classList.add('hide');
       setTimeout(() => { try { els.loading.remove(); } catch (_) { } }, 600);
-      // v5: 진입 직후(시험 자동 시작 전) 튜토리얼 팝업
-      setTimeout(showIntroPopup, 420);
+      // v5/v9.2: 진입 직후 — 세로모드면 가로모드 안내 → 닫거나 가로 회전 후 튜토리얼 팝업
+      setTimeout(onFirstReady, 420);
     }
   }
   requestAnimationFrame(tick);
@@ -5621,7 +6253,10 @@
         wiperAngle: S.wiperAngle, wheelRot: wheelGrp ? wheelGrp.rotation.z : 0,
         banner: els.bannerText.textContent, tone: els.banner.dataset.tone,
         renders: renderCount, drawCalls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
-        fov: camera.fov, camPos: camera.position.toArray(),
+        fov: camera.fov, camPos: camera.position.toArray(), brake: S.brake, throttle: S.throttle,
+        scoreboardOpen: els.scoreBoard ? !els.scoreBoard.classList.contains('collapsed') : false,
+        panelMode: UI.panelFull ? 'full' : 'dock', rotatePrompt: !!(els.rotateModal && !els.rotateModal.hidden),
+        strip: stripStates(),
         started: S.started, checked: Object.assign({}, S.checked), prog: Object.assign({}, S.prog),
         events: S.events.map((e) => ({ id: e.id, pts: e.pts, label: e.label })),
         lastEvent: S.lastEvent ? { id: S.lastEvent.id, pts: S.lastEvent.pts, label: S.lastEvent.label } : null,
@@ -5643,10 +6278,10 @@
         pbrakeAttempt: S.pbrakeAttempt,
         alertShown: els.alertOverlay.classList.contains('show'),
         resultModalShown: !els.resultModal.hidden,
-        panelCollapsed: els.panel.classList.contains('collapsed'),
+        panelCollapsed: !UI.panelFull,
         // v5
         flow: document.body.dataset.flow || '',
-        intro: { popupShown: S.intro.popupShown, done: S.intro.done, popupOpen: !els.tutModal.hidden },
+        intro: { popupShown: S.intro.popupShown, done: S.intro.done, popupOpen: !els.tutModal.hidden, rotateVisible: UI.rotateVisible, rotateOpen: !!(els.rotateModal && !els.rotateModal.hidden) },
         coach: { active: coach.active, step: coach.step, sub: coach.sub, total: COACH_TOTAL, key: COACH_STEPS[coach.step].key, final: !!COACH_STEPS[coach.step].final },
         board: { active: S.board.active, count: S.board.count, allDone: S.board.allDone, done: Object.assign({}, S.board.done) },
         dep: { active: S.dep.active, done: S.dep.done, step: S.dep.step, beeped: S.dep.beeped, beepAt: S.dep.beepAt },
@@ -5657,6 +6292,21 @@
       };
     },
     beeps() { return beepLog.slice(); },
+    sfx() {
+      return { relayOn: SFX.relayOn, running: !!SFX.relayTimer, tickCount: SFX.tickLog.length, tickN: SFX.tickN,
+        ticks: SFX.tickLog.slice(-8), alarmCount: SFX.alarmN, alarms: SFX.alarmLog.slice(-4),
+        logCount: SFX.log.length, log: SFX.log.slice(-16), unlocked: SFX.unlocked, unlockCalls: SFX.unlockCalls,
+        ctxState: audioCtx ? audioCtx.state : 'none', startedAt: SFX.startedAt, stoppedAt: SFX.stoppedAt };
+    },
+    glError() { try { return renderer.getContext().getError(); } catch (e) { return -1; } },
+    mirrors() { return { enabled: MIR.enabled, boxes: JSON.parse(JSON.stringify(MIR.boxes)),
+      L: mirrorCamL ? { pos: mirrorCamL.position.toArray(), fov: mirrorCamL.fov, layers: mirrorCamL.layers.mask } : null,
+      R: mirrorCamR ? { pos: mirrorCamR.position.toArray(), fov: mirrorCamR.fov, layers: mirrorCamR.layers.mask } : null,
+      renderCount: renderCount, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles } },
+    toggleMirrors(on) { MIR.enabled = on === undefined ? !MIR.enabled : !!on; updateMirrorBoxes(); return MIR.enabled; },
+    toggleScoreboard(on) { els.scoreBoard.classList.toggle('collapsed', on === undefined ? !els.scoreBoard.classList.contains('collapsed') : !on); syncSbToggle(); layoutOverlays(); return !els.scoreBoard.classList.contains('collapsed'); },
+    penaltyTest(pts, label) { const id = 'dbg_' + (S.events.length + 1) + '_' + Math.round(performance.now()); return penalize(id, pts || 5, label || '테스트 감점'); },
+    forceStrip() { updateStripStates(true); return stripStates(); },
     signal(t, grp) { return signalState(t === undefined ? tSim : t, 'C', grp || 'EW'); },
     tts() { return { speaking: TTS.speaking, lastText: TTS.lastText, keep: TTS.keep.length, seq: TTS.seq, onEndWaiting: !!TTS.onEnd }; },
     practice(key) { closeDrawer(); jumpToSection(key); },
