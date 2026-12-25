@@ -900,6 +900,10 @@
   body.forceland #app{position:fixed;inset:auto;left:50%;top:50%;width:100vh;height:100vw;max-width:none;margin:0;
     transform:translate(-50%,-50%) rotate(90deg);transform-origin:center center}
   body.forceland #rotateModal{display:none!important}
+  /* v9.4.1: 강제 가로에서는 앱 로컬 높이 = 100vw(폭 단위). vh로 잡은 모달 높이 제한을 vw로 맞춰 회전된 앱 밖으로 넘치지 않게 한다 */
+  body.forceland .result-card{max-height:88vw}
+  body.forceland .tut-card{max-height:82vw}
+  body.forceland .dr-sheet{max-height:88vw}
   #rotateExit{display:none!important}
   body.forceland #rotateExit{display:inline-flex!important}
   .rot-btns{display:flex;flex-direction:column;gap:8px}
@@ -999,7 +1003,7 @@
   body.forceland .dep-steps li {font-size:9px;padding:2px 5px;gap:4px;border-radius:6px}
   body.forceland .dep-steps li i {width:13px;height:13px;font-size:8px}
   body.forceland #tutModal {align-items:center;padding:6px}
-  body.forceland .tut-card {width:min(560px,100%);max-height:94vh;padding:10px 14px 10px;border-radius:16px}
+  body.forceland .tut-card {width:min(560px,100%);max-height:94vw;padding:10px 14px 10px;border-radius:16px}
   body.forceland .tut-title {font-size:18px;margin:6px 0 2px}
   body.forceland .tut-sub {font-size:11.5px}
   body.forceland .tut-note {display:none}
@@ -1009,14 +1013,14 @@
   body.forceland #coProg {font-size:11px}
   body.forceland .co-dots {display:none}
   body.forceland .co-b {height:21px;font-size:10.5px;padding:0 8px}
-  body.forceland #coTip {width:min(300px,calc(100vw - 16px));padding:8px 12px;border-radius:13px}
+  body.forceland #coTip {width:min(300px,calc(100vh - 16px));padding:8px 12px;border-radius:13px}
   body.forceland #coTipTx {font-size:14.5px}
   body.forceland #coTipSub {font-size:11px;margin-top:3px}
   body.forceland #coTipFeed {margin-top:4px;font-size:11px;padding:2px 8px}
   body.forceland #coFinish {height:34px;font-size:13.5px;margin-top:6px;border-radius:10px}
   body.forceland #coArrow {width:32px;height:32px;font-size:24px}
   body.forceland #itemDrawer {align-items:center;padding:6px}
-  body.forceland .dr-sheet {width:min(640px,100%);max-height:96vh;border-radius:14px;padding:8px 12px}
+  body.forceland .dr-sheet {width:min(640px,100%);max-height:96vw;border-radius:14px;padding:8px 12px}
   body.forceland .dr-title {font-size:14px}
   body.forceland .dr-tabs {gap:3px;margin-top:5px}
   body.forceland .dr-tab {min-height:28px;padding:3px 7px;font-size:10.5px;border-radius:8px}
@@ -1086,7 +1090,7 @@
   body.forceland #shoulderGuide .sg-k {font-size:10px}
   body.forceland #shoulderGuide .sg-hint {font-size:8.5px}
   body.forceland #btnEngine {left:calc(50% + 98px);bottom:33px}
-  body.forceland #boardPanel {left:50%;right:auto;transform:translateX(-50%);top:50px;width:auto;max-width:min(560px,82vw);padding:4px 7px 5px;gap:2px;border-radius:12px}
+  body.forceland #boardPanel {left:50%;right:auto;transform:translateX(-50%);top:50px;width:auto;max-width:min(560px,82vh);padding:4px 7px 5px;gap:2px;border-radius:12px}
   body.forceland .bp-head {gap:5px}
   body.forceland .bp-title {font-size:11px}
   body.forceland .bp-prog {font-size:9.5px;padding:1px 6px}
@@ -1569,7 +1573,9 @@
       <p class="fs-msg" id="fsCopyMsg" role="status" aria-live="polite" hidden>주소를 복사했어요</p>
     </div>
   </div>
-</div>
+
+  <!-- v9.4.1: 아래 모달·코치마크(#resultModal · #rotateModal · #tutModal · #coach · #itemDrawer)는 #app 안에 둔다.
+       body.forceland에서 #app이 90° 회전하므로(position:fixed는 transform 조상 기준) 강제 가로에서도 함께 회전한다. -->
 
 <div id="resultModal" hidden>
   <div class="result-card" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
@@ -1649,6 +1655,7 @@
     <div class="dr-body" id="itemBody"></div>
   </div>
 </div>
+</div><!-- /#app (v9.4.1: 모달·코치마크 포함) -->
 
 <script>
 
@@ -6077,7 +6084,25 @@
     const v = typeof raw === 'function' ? raw() : (raw || '');
     return v || '';
   }
-  function coachRect(el) { const r = el.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height }; }
+  // v9.4.1: 강제 가로(forceland)에서는 #app이 90° 회전(transform)돼 있어 getBoundingClientRect()가 화면(세로) 좌표를 준다.
+  // #coach는 회전한 #app 안(로컬 좌표계: 너비 = #app 높이, 높이 = #app 폭)이므로 화면 사각형을 로컬로 역변환해 링·마스크·화살표·말풍선을 배치한다.
+  function coachView() {
+    if (FORCE.on) {
+      const app = document.getElementById('app');
+      const ar = app ? app.getBoundingClientRect() : null;
+      if (ar && ar.width > 1 && ar.height > 1) return { w: ar.height, h: ar.width, app: ar };
+    }
+    return { w: window.innerWidth, h: window.innerHeight, app: null };
+  }
+  function coachLocalRect(b, view) {
+    if (!view.app) return { left: b.left, top: b.top, right: b.right, bottom: b.bottom, width: b.width, height: b.height };
+    const ar = view.app;
+    // 시계방향 90° 회전: 로컬(lx, ly) → 화면(x = ar.right − ly, y = ar.top + lx)
+    const left = b.top - ar.top, top = ar.right - b.right;
+    const right = b.bottom - ar.top, bottom = ar.right - b.left;
+    return { left: left, top: top, right: right, bottom: bottom, width: right - left, height: bottom - top };
+  }
+  function coachRect(el, view) { const r = el.getBoundingClientRect(); return coachLocalRect(r, view || coachView()); }
   function coachSetBox(el, l, t, w, h) {
     el.style.left = Math.round(l) + 'px'; el.style.top = Math.round(t) + 'px';
     el.style.width = Math.max(0, Math.round(w)) + 'px'; el.style.height = Math.max(0, Math.round(h)) + 'px';
@@ -6182,12 +6207,13 @@
     if (!coach.active) return;
     const st = COACH_STEPS[coach.step];
     const def = coachDef();
-    const vw = window.innerWidth, vh = window.innerHeight;
-    const barR = coachRect(els.coBar);
+    const view = coachView();
+    const vw = view.w, vh = view.h;                 // v9.4.1: 강제 가로면 회전된 #app의 로컬 폭·높이
+    const barR = coachRect(els.coBar, view);
     const M = 8, GAP = 14;
     const el = def.sel ? coachCurrentTarget() : null;
     let r = null;
-    if (el) { const b = el.getBoundingClientRect(); if (b.width > 1 && b.height > 1) r = { left: b.left, top: b.top, right: b.right, bottom: b.bottom, width: b.width, height: b.height }; }
+    if (el) { const b = coachLocalRect(el.getBoundingClientRect(), view); if (b.width > 1 && b.height > 1) r = b; }
     // 링 + 타겟 구멍이 뚫린 4면 마스크 (pointer-events:none → 실제 버튼을 그대로 누를 수 있음)
     if (r) {
       // 정수 픽셀 경계로 맞춰 링·마스크 구멍 좌표를 완전히 일치시킨다(뷰포트 밖으로 1px도 안 나가게)
@@ -7515,6 +7541,7 @@
       const def = coachDef();
       const rectOf = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return { l: +r.left.toFixed(1), t: +r.top.toFixed(1), r: +r.right.toFixed(1), b: +r.bottom.toFixed(1), w: +r.width.toFixed(1), h: +r.height.toFixed(1) }; };
       const tgt = def.sel ? document.querySelector(def.sel) : null;
+      const view = coachView();
       return {
         active: coach.active, step: coach.step, sub: coach.sub, total: COACH_TOTAL, key: st.key, sel: def.sel || '', final: !!st.final,
         progress: els.coProg.textContent, tip: els.coTipTx.textContent, subHint: els.coTipSub.hidden ? '' : els.coTipSub.textContent,
@@ -7525,7 +7552,8 @@
         tipRect: rectOf(els.coTip), barRect: rectOf(els.coBar),
         masks: [rectOf(els.coMaskT), rectOf(els.coMaskB), rectOf(els.coMaskL), rectOf(els.coMaskR)],
         finishVisible: !els.coFinish.hidden, nextVisible: !els.coNext.hidden,
-        vw: window.innerWidth, vh: window.innerHeight,
+        vw: view.w, vh: view.h, forced: !!FORCE.on,
+        appRect: view.app ? { l: +view.app.left.toFixed(1), t: +view.app.top.toFixed(1), r: +view.app.right.toFixed(1), b: +view.app.bottom.toFixed(1), w: +view.app.width.toFixed(1), h: +view.app.height.toFixed(1) } : null,
       };
     },
     course() {
