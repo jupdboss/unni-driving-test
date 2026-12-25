@@ -1061,6 +1061,20 @@
   body.forceland #mirrorL {left:6px;bottom:6px;width:144px;height:90px}
   body.forceland #mirrorR {right:6px;bottom:6px;width:144px;height:90px}
   body.forceland .side-mirror .sm-lab {font-size:8.5px;padding:1px 6px}
+  body.forceland #fullscreenBtn {width:auto;min-width:0;height:32px;min-height:0;margin:-3px 0;padding:0 8px;gap:3px;font-size:10.5px}
+  body.forceland #fullscreenBtn .fs-ico {font-size:14px}
+  body.forceland #fullscreenBtn .fs-lab {display:inline}
+  body.forceland #fsHelp {padding:8px}
+  body.forceland .fs-card {width:min(430px,100%);padding:10px 12px 9px;border-radius:16px}
+  body.forceland .fs-x {width:32px;height:32px;font-size:18px;top:3px;right:3px}
+  body.forceland .fs-title {margin:0 30px 2px;font-size:15px}
+  body.forceland .fs-sub {margin:0 0 5px;font-size:11.5px}
+  body.forceland .fs-btn {min-height:38px;font-size:13px}
+  body.forceland .fs-btn.ghost {min-height:34px;font-size:12.5px}
+  body.forceland .fs-tip {margin:4px 0 5px;font-size:11px}
+  body.forceland .fs-tip b.fs-vdots {font-size:14px}
+  body.forceland .fs-best {margin:5px 0;padding:5px 8px;font-size:11px}
+  body.forceland .fs-msg {margin:4px 0 0;font-size:11px}
 
 </style>
 <style>
@@ -1101,6 +1115,79 @@
     .side-mirror .sm-lab{font-size:8.5px;padding:1px 6px}
   }
 </style>
+<style id="fsStyle">
+  /* ═════════════════ v9.3.1: ⛶ 전체화면 토글 · 인앱 브라우저 'Chrome으로 열기' 안내 ═════════════════ */
+  #fullscreenBtn{display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:none;height:32px;margin:-3px 0;padding:0 10px;
+    border-radius:999px;background:rgba(15,16,20,.84);border:1px solid rgba(255,255,255,.44);color:#fff;
+    font-size:11.5px;font-weight:900;letter-spacing:-.03em;line-height:1;white-space:nowrap;pointer-events:auto;
+    touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  #fullscreenBtn .fs-ico{font-size:15px;line-height:1;display:inline-block}
+  #fullscreenBtn .fs-lab{display:inline}
+  #fullscreenBtn.press{transform:scale(.96);background:rgba(255,228,0,.92);color:var(--ink);border-color:#FFE400}
+  #fullscreenBtn.on{background:var(--yellow);color:var(--ink);border-color:#C9B400}
+  #fullscreenBtn.on.press{background:var(--yellow-d)}
+  @media (max-width:640px) and (orientation:portrait){
+    #fullscreenBtn{width:34px;min-width:34px;padding:0;gap:0;margin:-4px 0}
+    #fullscreenBtn .fs-lab{display:none}
+    .hud-stats{gap:2px}
+    .hud-stats .chip{padding:2px 4px}
+  }
+  @media (max-width:400px) and (orientation:portrait){
+    .hud-stats{gap:1.5px}
+    .hud-stats .chip{font-size:8px;padding:1.5px 3px;gap:1px}
+    .hud-stats .chip b{font-size:9.5px}
+    .hud-stats .chip.gear b{font-size:10.5px}
+    .hud-stats .chip .unit{font-size:7.5px}
+  }
+  @media (min-width:760px){
+    #fullscreenBtn{font-size:12px;padding:0 12px}
+  }
+  @media (max-height:430px) and (orientation:landscape){
+    #fullscreenBtn{width:auto;min-width:0;height:32px;min-height:0;margin:-3px 0;padding:0 8px;gap:3px;font-size:10.5px}
+    #fullscreenBtn .fs-ico{font-size:14px}
+    #fullscreenBtn .fs-lab{display:inline}
+  }
+  /* 인앱 브라우저 안내 — ⛶ 전체화면을 눌렀는데 막혔을 때만 표시 (자동 팝업 없음) */
+  #fsHelp{position:absolute;inset:0;z-index:58;display:flex;align-items:center;justify-content:center;padding:12px;
+    background:rgba(5,7,10,.8);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+  #fsHelp[hidden]{display:none}
+  .fs-card{position:relative;width:min(360px,100%);max-height:100%;overflow:auto;background:#12151c;border:1.5px solid var(--yellow);
+    border-radius:18px;padding:15px 14px 12px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6);pointer-events:auto}
+  .fs-x{position:absolute;top:4px;right:4px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;
+    font-size:20px;font-weight:900;line-height:1;color:#E4E4E7;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22)}
+  .fs-x:active{background:var(--yellow);color:var(--ink)}
+  .fs-title{margin:0 30px 5px;font-size:17px;font-weight:900;color:#fff;letter-spacing:-.03em;line-height:1.25}
+  .fs-sub{margin:0 0 9px;font-size:12.5px;font-weight:800;color:#E4E4E7;line-height:1.4;letter-spacing:-.02em;word-break:keep-all}
+  .fs-sub b{color:var(--yellow)}
+  .fs-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;padding:6px 12px;border-radius:12px;
+    font-size:14px;font-weight:900;letter-spacing:-.02em;text-decoration:none;line-height:1.2;cursor:pointer}
+  .fs-btn.primary{background:var(--yellow);color:var(--ink);border:1px solid #C9B400;box-shadow:0 4px 14px rgba(255,228,0,.2)}
+  .fs-btn.primary:active{transform:scale(.98)}
+  .fs-btn.ghost{background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.26);color:#FAFAFA;min-height:42px;font-size:13.5px}
+  .fs-btn.ghost:active{transform:scale(.98)}
+  .fs-tip{margin:6px 0 8px;font-size:12px;font-weight:800;color:#D4D4D8;line-height:1.4;letter-spacing:-.02em;word-break:keep-all}
+  .fs-tip b{color:#fff}
+  .fs-tip b.fs-vdots{font-size:16px;line-height:1;vertical-align:-1px;letter-spacing:0;display:inline-block}
+  .fs-tip[hidden],#fsAndroid[hidden]{display:none}
+  .fs-best{margin:8px 0;padding:7px 9px;border-radius:10px;background:rgba(255,228,0,.1);border:1px solid rgba(255,228,0,.35);
+    font-size:12px;font-weight:800;color:#FFF7C2;line-height:1.4;letter-spacing:-.02em;word-break:keep-all}
+  .fs-best b{color:var(--yellow)}
+  .fs-msg{margin:6px 0 0;font-size:12px;font-weight:900;color:#4ADE80;letter-spacing:-.02em}
+  .fs-msg[hidden]{display:none}
+  @media (max-height:430px) and (orientation:landscape){
+    #fsHelp{padding:8px}
+    .fs-card{width:min(430px,100%);padding:10px 12px 9px;border-radius:16px}
+    .fs-x{width:32px;height:32px;font-size:18px;top:3px;right:3px}
+    .fs-title{margin:0 30px 2px;font-size:15px}
+    .fs-sub{margin:0 0 5px;font-size:11.5px}
+    .fs-btn{min-height:38px;font-size:13px}
+    .fs-btn.ghost{min-height:34px;font-size:12.5px}
+    .fs-tip{margin:4px 0 5px;font-size:11px}
+    .fs-tip b.fs-vdots{font-size:14px}
+    .fs-best{margin:5px 0;padding:5px 8px;font-size:11px}
+    .fs-msg{margin:4px 0 0;font-size:11px}
+  }
+</style>
 </head>
 <body data-flow="intro">
 <div id="app">
@@ -1123,6 +1210,7 @@
         <span class="chip gear">기어 <b id="hudGear">P</b></span>
         <span class="chip speed"><b id="hudSpeed">0</b><span class="unit">km/h</span></span>
       </div>
+      <button type="button" id="fullscreenBtn" class="hud-btn" aria-pressed="false" aria-label="전체화면으로 보기" title="전체화면"><span class="fs-ico" aria-hidden="true">⛶</span><span class="fs-lab" id="fsBtnLabel">전체화면</span></button>
       <button type="button" id="sbToggle" class="hud-btn sb-toggle" aria-expanded="false" aria-controls="scoreBoard" aria-label="채점판 펼치기 또는 접기">▼ 채점판</button>
       <button type="button" id="rotateExit" class="hud-btn" aria-label="가로 고정 해제 · 세로로 보기">↺ 가로 고정 해제</button>
     </div>
@@ -1328,6 +1416,25 @@
       <button type="button" class="gbtn" data-gear="R" aria-pressed="false">R<small>후진</small></button>
       <button type="button" class="gbtn" data-gear="N" aria-pressed="false">N<small>중립</small></button>
       <button type="button" class="gbtn" data-gear="D" aria-pressed="false">D<small>주행</small></button>
+    </div>
+  </div>
+
+  <!-- v9.3.1: ⛶ 전체화면이 막힌 인앱 브라우저 안내 — 사용자가 ⛶ 전체화면을 눌렀을 때만 표시(자동 팝업 없음) -->
+  <div id="fsHelp" hidden>
+    <div class="fs-card" role="dialog" aria-modal="true" aria-labelledby="fsHelpTitle">
+      <button type="button" id="fsHelpClose" class="fs-x" aria-label="닫기">×</button>
+      <h2 id="fsHelpTitle" class="fs-title">주소창 없이 크게 보기</h2>
+      <p class="fs-sub">이 브라우저에서는 <b>전체화면이 막혀 있어요</b>.<br>아래 방법으로 열면 주소창 없이 시원하게 볼 수 있어요.</p>
+      <div id="fsAndroid">
+        <a id="fsOpenChrome" class="fs-btn primary" href="intent://jupdboss.github.io/unni-driving-test/sim3d/index.html#Intent;scheme=https;package=com.android.chrome;end">Chrome으로 열기</a>
+        <p class="fs-tip">또는 오른쪽 위 <b class="fs-vdots">⋮</b> → <b>Chrome으로 열기</b></p>
+      </div>
+      <p class="fs-tip" id="fsIosTip" hidden>하단(또는 상단) <b>공유</b> → <b>Safari로 열기</b> → <b>홈 화면에 추가</b></p>
+      <p class="fs-best"><b>가장 확실한 방법</b> · 홈 화면에 저장해 열면 주소창 없이 앱처럼 열려요</p>
+      <div class="fs-row">
+        <button type="button" id="fsCopyUrl" class="fs-btn ghost">주소 복사</button>
+      </div>
+      <p class="fs-msg" id="fsCopyMsg" role="status" aria-live="polite" hidden>주소를 복사했어요</p>
     </div>
   </div>
 </div>
@@ -2243,6 +2350,8 @@
     iconStrip: $('#iconStrip'), penToast: $('#penToast'), sbToggle: $('#sbToggle'),
     mirrorL: $('#mirrorL'), mirrorR: $('#mirrorR'),
     rotateModal: $('#rotateModal'), rotateStay: $('#rotateStay'), rotateNow: $('#rotateNow'), rotateExit: $('#rotateExit'),
+    fullscreenBtn: $('#fullscreenBtn'), fsBtnLabel: $('#fsBtnLabel'), fsHelp: $('#fsHelp'), fsHelpClose: $('#fsHelpClose'),
+    fsAndroid: $('#fsAndroid'), fsOpenChrome: $('#fsOpenChrome'), fsIosTip: $('#fsIosTip'), fsCopyUrl: $('#fsCopyUrl'), fsCopyMsg: $('#fsCopyMsg'),
     scoreBoard: $('#scoreBoard'),
     sbScore: $('#sbScore'), sbTotal: $('#sbTotal'), sbTime: $('#sbTime'), sbViol: $('#sbViol'),
     sbMission: $('#sbMission'), sbGrid: $('#sbGrid'), sbCourse: $('#sbCourse'),
@@ -4118,6 +4227,110 @@
     UI.rotateDismissed = true;
     handleOrientationChange();
   }
+
+  // ───────────────────────── v9.3.1: ⛶ 전체화면 토글 · 인앱 브라우저 'Chrome으로 열기' 안내 ─────────────────────────
+  //  · 사용자가 ⛶ 전체화면을 누를 때만 동작 · 안내 모달은 전체화면이 거부·미지원(인앱 Custom Tab/WebView 등)일 때만 표시(자동 팝업 없음)
+  const FS = { active: false, inApp: false, platform: 'other', ios: false, android: false, helpOpen: false, copyT: 0, chromeClicks: 0, reqTries: 0, ua: '' };
+  (function detectFsEnv() {
+    let ua = '';
+    try { ua = navigator.userAgent || ''; } catch (e) { ua = ''; }
+    FS.ua = ua;
+    const ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const android = /Android/i.test(ua);
+    FS.ios = ios; FS.android = android;
+    FS.platform = ios ? 'ios' : (android ? 'android' : 'other');
+    FS.inApp = /KAKAOTALK|Instagram|FBAN|FBAV|Line\/|NAVER|DaumApps|EverytimeApp|WebView|;\s*wv\)|\bwv\b/i.test(ua);
+  })();
+  function fsNow() {
+    try { return document.fullscreenElement || document.webkitFullscreenElement || null; } catch (e) { return null; }
+  }
+  function fsHideHelp() {
+    if (!els.fsHelp) return;
+    els.fsHelp.hidden = true;
+    FS.helpOpen = false;
+  }
+  function fsShowHelp() {
+    if (!els.fsHelp) return;
+    if (els.fsAndroid) els.fsAndroid.hidden = FS.platform !== 'android';
+    if (els.fsIosTip) els.fsIosTip.hidden = FS.platform !== 'ios';
+    if (els.fsCopyMsg) els.fsCopyMsg.hidden = true;
+    els.fsHelp.hidden = false;
+    FS.helpOpen = true;
+  }
+  function syncFullscreenBtn() {
+    const on = !!fsNow();
+    FS.active = on;
+    if (els.fullscreenBtn) {
+      els.fullscreenBtn.classList.toggle('on', on);
+      els.fullscreenBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      els.fullscreenBtn.setAttribute('aria-label', on ? '전체화면 종료' : '전체화면으로 보기');
+      els.fullscreenBtn.setAttribute('title', on ? '전체화면 종료' : '전체화면');
+    }
+    if (els.fsBtnLabel) els.fsBtnLabel.textContent = on ? '전체화면 종료' : '전체화면';
+    if (on && FS.helpOpen) fsHideHelp();
+  }
+  function fsCopyFallback(text) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return !!ok;
+    } catch (e) { return false; }
+  }
+  function fsCopyCurrentUrl() {
+    const url = location.href;
+    const show = (ok) => {
+      if (!els.fsCopyMsg) return;
+      els.fsCopyMsg.textContent = ok ? '주소를 복사했어요' : '주소를 복사하지 못했어요. 주소창을 길게 눌러 복사하세요';
+      els.fsCopyMsg.style.color = ok ? '#4ADE80' : '#FF8A80';
+      els.fsCopyMsg.hidden = false;
+      clearTimeout(FS.copyT);
+      FS.copyT = setTimeout(() => { if (els.fsCopyMsg) els.fsCopyMsg.hidden = true; }, 2400);
+    };
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        Promise.resolve(navigator.clipboard.writeText(url)).then(() => show(true)).catch(() => show(fsCopyFallback(url)));
+        return;
+      }
+    } catch (e) { /* ignore */ }
+    show(fsCopyFallback(url));
+  }
+  function fsToggle() {
+    FS.reqTries++;
+    if (fsNow()) {
+      try {
+        if (typeof document.exitFullscreen === 'function') { const q = document.exitFullscreen(); if (q && q.catch) q.catch(() => {}); }
+        else if (typeof document.webkitExitFullscreen === 'function') document.webkitExitFullscreen();
+      } catch (e) { /* ignore */ }
+      return 'exit';
+    }
+    const de = document.documentElement;
+    let p = null, called = false;
+    try {
+      if (typeof de.requestFullscreen === 'function') { p = de.requestFullscreen({ navigationUI: 'hide' }); called = true; }
+      else if (typeof de.webkitRequestFullscreen === 'function') { de.webkitRequestFullscreen(); called = true; }
+    } catch (e) { called = false; p = null; }
+    if (!called) {
+      // 전체화면 API 미지원(인앱 웹뷰 등) → 에러 없이 안내 모달
+      setTimeout(() => { syncFullscreenBtn(); if (!fsNow()) fsShowHelp(); }, 20);
+      return 'unsupported';
+    }
+    let settled = false;
+    const finish = (ok) => {
+      if (settled) return;
+      settled = true;
+      syncFullscreenBtn();
+      if (ok) { if (FS.helpOpen) fsHideHelp(); }
+      else if (!fsNow()) fsShowHelp();
+    };
+    try { Promise.resolve(p).then(() => finish(!!fsNow() || FS.active), () => finish(false)); } catch (e) { finish(false); }
+    setTimeout(() => { if (!settled) finish(!!fsNow()); }, 900);
+    return 'request';
+  }
+  document.addEventListener('fullscreenchange', syncFullscreenBtn);
+  document.addEventListener('webkitfullscreenchange', syncFullscreenBtn);
   function updateMirrorBoxes() {
     if (!els.stage || !els.mirrorL || !els.mirrorR) return;
     ['L', 'R'].forEach((s) => {
@@ -6426,6 +6639,23 @@
   if (els.rotateExit) {
     bindTap(els.rotateExit, () => { exitForceLandscape(); });
   }
+  // v9.3.1: ⛶ 전체화면 토글 · 거부/인앱 안내 모달 닫기·주소 복사·Chrome으로 열기 카운트
+  if (els.fullscreenBtn) {
+    bindTap(els.fullscreenBtn, () => { fsToggle(); });
+  }
+  if (els.fsHelpClose) {
+    bindTap(els.fsHelpClose, () => { fsHideHelp(); });
+  }
+  if (els.fsHelp) {
+    els.fsHelp.addEventListener('pointerdown', (e) => { if (e.target === els.fsHelp) fsHideHelp(); });
+  }
+  if (els.fsCopyUrl) {
+    bindTap(els.fsCopyUrl, () => { fsCopyCurrentUrl(); });
+  }
+  if (els.fsOpenChrome) {
+    els.fsOpenChrome.addEventListener('click', () => { FS.chromeClicks++; });
+  }
+  syncFullscreenBtn();
 
   function trySetGear(g) {
     if (S.gear === g) return;
@@ -6931,6 +7161,14 @@
     rotateNow() { rotateToLandscape(); return true; },
     forceLandscape(on) { return setForceLandscape(on === undefined ? !FORCE.on : on, 'api'); },
     rotateExit() { exitForceLandscape(); return FORCE.on; },
+    // v9.3.1: 전체화면 상태·인앱 감지·안내 모달 (검증용 · 사용자 버튼과 동일 경로)
+    fullscreen() {
+      return { active: !!fsNow(), supported: (typeof document.documentElement.requestFullscreen === 'function') || (typeof document.documentElement.webkitRequestFullscreen === 'function'),
+        inApp: FS.inApp, platform: FS.platform, helpOpen: !!(els.fsHelp && !els.fsHelp.hidden), copyMsg: (els.fsCopyMsg && !els.fsCopyMsg.hidden) ? els.fsCopyMsg.textContent : '',
+        chromeClicks: FS.chromeClicks, label: els.fsBtnLabel ? els.fsBtnLabel.textContent : '', btnOn: !!(els.fullscreenBtn && els.fullscreenBtn.classList.contains('on')), tried: FS.reqTries };
+    },
+    fullscreenToggle() { return fsToggle(); },
+    hideFullscreenHelp() { fsHideHelp(); return !FS.helpOpen; },
     toggleSfx() { SFX.muted = !SFX.muted; try { localStorage.setItem('unni_sim_sfx', SFX.muted ? '0' : '1'); } catch (e) { /* ignore */ } updateMkHud(tSim, true); return SFX.muted; },
     toggleScoreboard(on) { els.scoreBoard.classList.toggle('collapsed', on === undefined ? !els.scoreBoard.classList.contains('collapsed') : !on); syncSbToggle(); layoutOverlays(); return !els.scoreBoard.classList.contains('collapsed'); },
     penaltyTest(pts, label) { const id = 'dbg_' + (S.events.length + 1) + '_' + Math.round(performance.now()); return penalize(id, pts || 5, label || '테스트 감점'); },
