@@ -757,7 +757,7 @@
   #gl{touch-action:none}
   /* 조작 UI 전체: 멀티터치 동시 조작 보장 (스크롤·핀치·선택 차단) */
   #controls, #controls *, #panel, #panel *, #boardPanel, #boardPanel *,
-  #topHud .hud-btn, #topHud .back-unn, #sbToggle, #rotateStay { touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+  #topHud .hud-btn, #topHud .back-unn, #sbToggle, #rotateStay, #rotateNow, #rotateExit, #hazardBtn, #mkSfx { touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
   /* ── 상단 얇은 1줄 HUD + 8개 시험 아이콘 배지 줄 ── */
   #topHud{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;align-items:center;gap:5px;padding:4px 6px;min-height:30px;pointer-events:none;
     background:linear-gradient(180deg,rgba(10,11,14,.72),rgba(10,11,14,.26) 72%,rgba(10,11,14,0))}
@@ -896,6 +896,174 @@
     #mirrorR{right:14px;bottom:12px;width:170px;height:106px}
     .side-mirror .sm-lab{font-size:10px;padding:2px 7px}
   }
+  /* ═════════════════ v9.3: 강제 가로(세로 화면 90° 회전) 폴백 · 가로 전환 버튼 · 비상등 버튼 ═════════════════ */
+  body.forceland #app{position:fixed;inset:auto;left:50%;top:50%;width:100vh;height:100vw;max-width:none;margin:0;
+    transform:translate(-50%,-50%) rotate(90deg);transform-origin:center center}
+  body.forceland #rotateModal{display:none!important}
+  #rotateExit{display:none!important}
+  body.forceland #rotateExit{display:inline-flex!important}
+  .rot-btns{display:flex;flex-direction:column;gap:8px}
+  #rotateNow{width:100%;min-height:50px;border-radius:14px;background:var(--yellow);color:var(--ink);font-size:16px;font-weight:900;letter-spacing:-.02em;
+    box-shadow:0 6px 20px rgba(255,228,0,.22)}
+  #rotateNow:active{transform:scale(.98)}
+  .rot-note{margin:10px 0 0;font-size:11px;font-weight:700;color:var(--muted);line-height:1.35;letter-spacing:-.02em;word-break:keep-all}
+  /* 비상등 — 핸들 바로 오른쪽(대시보드 센터) 실차 위치 */
+  #hazardBtn{position:absolute;left:calc(50% + 24px);bottom:36px;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    width:66px;height:48px;padding:3px 4px;border-radius:12px;background:rgba(26,27,32,.92);border:1.5px solid #6b2a2e;color:#FF5A4E;
+    box-shadow:0 6px 18px rgba(0,0,0,.45);pointer-events:auto;transition:background .1s,border-color .1s,box-shadow .1s,transform .06s}
+  #hazardBtn .hz-tri{display:flex;align-items:center;gap:4px;line-height:1}
+  #hazardBtn .hz-tri svg{width:19px;height:19px;display:block}
+  #hazardBtn .hz-tx{font-size:10.5px;font-weight:900;letter-spacing:-.05em;color:#FFD9D4;line-height:1.1;white-space:nowrap}
+  #hazardBtn .st{font-style:normal;font-size:8px;font-weight:900;color:#A1A1AA;line-height:1.1;letter-spacing:.02em}
+  #hazardBtn.on{background:rgba(60,16,16,.95);border-color:#FF5A4E;color:#FF6B60}
+  #hazardBtn.on .hz-tx{color:#FFE4E1}
+  #hazardBtn.on .st{color:#FFB4AE}
+  #hazardBtn.lit{background:#FF3B30!important;border-color:#FFE2DE!important;color:#fff!important;box-shadow:0 0 18px rgba(255,59,48,.9)}
+  #hazardBtn.lit .hz-tx,#hazardBtn.lit .st{color:#fff!important}
+  #hazardBtn.press{transform:scale(.95)}
+  body[data-flow="intro"] #hazardBtn,body[data-flow="boarding"] #hazardBtn{display:none!important}
+  .mk-foot{flex-wrap:nowrap}
+  .mk-btn{min-width:0;overflow:hidden;text-overflow:ellipsis}
+</style>
+<!-- v9.3: 강제 가로(세로 화면 90° 회전) 폴백용 가로 레이아웃 복제 규칙은 빌드에서 이 자리에 자동 주입됩니다 -->
+<style id="forceLandCss">
+/* v9.3: 강제 가로(세로 화면 90° 회전) 폴백 — 가로 미디어쿼리 규칙 자동 복제 */
+  body.forceland #topHud {padding:4px 8px}
+  body.forceland #topHud .chips {display:none}
+  body.forceland #banner {top:32px;left:50%;right:auto;transform:translateX(-50%);font-size:12px;padding:6px 14px;
+      max-width:calc(100% - 460px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:999px}
+  body.forceland #panel {top:30px;right:6px;width:200px;padding:4px;border-radius:12px;gap:3px}
+  body.forceland .panel-toggle {height:15px;font-size:9.5px}
+  body.forceland .panel-grid {display:grid;grid-template-columns:1fr 1fr;gap:3px}
+  body.forceland .pb {width:auto;height:30px;padding:0 5px;border-radius:8px;gap:4px}
+  body.forceland .pb .ic, body.forceland .pb .ic svg {width:13px;height:13px}
+  body.forceland .pb .tx b {font-size:10.5px}
+  body.forceland .pb[data-act="engine"] .tx b {font-size:10px}
+  body.forceland .pb[data-act="blinkL"] .tx b, body.forceland .pb[data-act="blinkR"] .tx b {font-size:9.4px}
+  body.forceland .pb[data-act="hazard"] .tx b, body.forceland .pb[data-act="pbrake"] .tx b {font-size:9.6px}
+  body.forceland .pb .st {display:none}
+  body.forceland #miniMap {width:104px;height:81px;left:4px;right:auto;bottom:4px;border-radius:8px}
+  body.forceland #controls {padding:5px 8px calc(5px + env(safe-area-inset-bottom));gap:14px}
+  body.forceland .steer-wrap {width:200px;gap:7px}
+  body.forceland .sbtn {height:56px;border-radius:13px;gap:6px}
+  body.forceland .sbtn small {display:inline;font-size:9.5px}
+  body.forceland .sbtn .arr {font-size:18px}
+  body.forceland .pedal {height:56px}
+  body.forceland .pedal small {display:none}
+  body.forceland .pedal.brake {width:88px}
+  body.forceland .pedal.accel {width:68px}
+  body.forceland .pedal b {font-size:12.5px}
+  body.forceland .gbtn {width:44px;height:36px;font-size:14px}
+  body.forceland .gbtn small {display:none}
+  body.forceland .gear-lab {display:block;font-size:9.5px}
+  body.forceland .alert-k {font-size:19px}
+  body.forceland .alert-t {font-size:12.5px}
+  body.forceland .lever {position:static;bottom:auto;flex-direction:column;gap:2px;width:64px;height:56px;padding:2px;border-radius:11px}
+  body.forceland #leverL, body.forceland #leverR {left:auto;right:auto}
+  body.forceland .lever .lv-head {width:100%;height:18px;flex:0 0 18px;flex-direction:row;gap:2px;border-radius:7px}
+  body.forceland .lever .lv-head .lv-ic {font-size:10px}
+  body.forceland .lever .lv-head .lv-tx {font-size:9.5px}
+  body.forceland .lever .lv-col {flex-direction:row;gap:2px}
+  body.forceland .lv-seg {border-radius:7px}
+  body.forceland .lv-seg .lv-arr {font-size:13px}
+  body.forceland .lv-seg .lv-lb {display:none}
+  body.forceland .lv-dots {flex-wrap:wrap;gap:1px 2px;padding:0 2px}
+  body.forceland .lv-dots i {width:5px;height:5px}
+  body.forceland #scoreBoard {width:296px;right:6px;bottom:6px}
+  body.forceland .back-unn {min-height:20px;padding:2px 8px;font-size:10.5px}
+  body.forceland #mkHud {left:6px;top:32px;width:216px;padding:5px 7px;gap:3px;border-radius:12px}
+  body.forceland .mk-title {font-size:10.5px}
+  body.forceland .mk-prog {font-size:9.5px}
+  body.forceland .mk-pb {font-size:9px}
+  body.forceland .mk-instr {font-size:11px;line-height:1.22}
+  body.forceland .mk-state {font-size:9.5px;padding:1px 5px}
+  body.forceland .mk-count {font-size:20px}
+  body.forceland #mkHud[data-phase="timer"] .mk-count {font-size:22px}
+  body.forceland .mk-hint {display:none}
+  body.forceland .mk-btn {min-height:21px;font-size:8.8px}
+  body.forceland .hud-btn {font-size:9.5px;padding:2px 6px;min-height:19px}
+  body.forceland #boardPanel {left:6px;right:306px;top:30px;width:auto;transform:none;padding:5px 7px;gap:3px;border-radius:12px}
+  body.forceland .bp-title {font-size:11px}
+  body.forceland .bp-prog {font-size:9.5px;padding:1px 6px}
+  body.forceland .bp-sub {display:none}
+  body.forceland .bp-grid {grid-template-columns:repeat(3,1fr);gap:3px}
+  body.forceland .bp-card {min-height:36px;padding:3px 5px;gap:4px;border-radius:9px}
+  body.forceland .bp-card .bp-ic {width:18px;height:18px;font-size:11px;border-radius:6px}
+  body.forceland .bp-card .bp-tx b {font-size:9.5px}
+  body.forceland .bp-card .bp-tx span {display:none}
+  body.forceland .bp-card .bp-ck {width:15px;height:15px;font-size:9px}
+  body.forceland .bp-next {flex:none;height:28px;min-height:28px;font-size:11px}
+  body.forceland #depHud {left:6px;top:32px;width:216px;padding:5px 7px;gap:3px;border-radius:12px}
+  body.forceland .dep-title {font-size:10.5px}
+  body.forceland .dep-msg {font-size:11px;line-height:1.22}
+  body.forceland .dep-steps li {font-size:9px;padding:2px 5px;gap:4px;border-radius:6px}
+  body.forceland .dep-steps li i {width:13px;height:13px;font-size:8px}
+  body.forceland #tutModal {align-items:center;padding:6px}
+  body.forceland .tut-card {width:min(560px,100%);max-height:94vh;padding:10px 14px 10px;border-radius:16px}
+  body.forceland .tut-title {font-size:18px;margin:6px 0 2px}
+  body.forceland .tut-sub {font-size:11.5px}
+  body.forceland .tut-note {display:none}
+  body.forceland .tut-pop-btns {flex-direction:row;margin-top:8px;gap:8px}
+  body.forceland .tut-btn {min-height:38px;font-size:13.5px}
+  body.forceland #coBar {top:34px;height:26px;padding:0 4px 0 8px;gap:5px}
+  body.forceland #coProg {font-size:11px}
+  body.forceland .co-dots {display:none}
+  body.forceland .co-b {height:21px;font-size:10.5px;padding:0 8px}
+  body.forceland #coTip {width:min(300px,calc(100vw - 16px));padding:8px 12px;border-radius:13px}
+  body.forceland #coTipTx {font-size:14.5px}
+  body.forceland #coTipSub {font-size:11px;margin-top:3px}
+  body.forceland #coTipFeed {margin-top:4px;font-size:11px;padding:2px 8px}
+  body.forceland #coFinish {height:34px;font-size:13.5px;margin-top:6px;border-radius:10px}
+  body.forceland #coArrow {width:32px;height:32px;font-size:24px}
+  body.forceland #itemDrawer {align-items:center;padding:6px}
+  body.forceland .dr-sheet {width:min(640px,100%);max-height:96vh;border-radius:14px;padding:8px 12px}
+  body.forceland .dr-title {font-size:14px}
+  body.forceland .dr-tabs {gap:3px;margin-top:5px}
+  body.forceland .dr-tab {min-height:28px;padding:3px 7px;font-size:10.5px;border-radius:8px}
+  body.forceland .dr-body {gap:4px;margin-top:6px}
+  body.forceland .dr-item-title {font-size:15px}
+  body.forceland .dr-desc {font-size:11.5px}
+  body.forceland .dr-list li {font-size:11.5px;padding:4px 7px}
+  body.forceland .dr-sec {font-size:9.5px}
+  body.forceland .dr-go {min-height:34px;font-size:12.5px}
+  body.forceland .dr-all {min-height:30px;font-size:11px}
+  body.forceland #topHud {padding:3px 8px;min-height:26px;gap:4px}
+  body.forceland .hud-stats {gap:4px}
+  body.forceland .hud-stats .chip {font-size:9px;padding:1.5px 5px}
+  body.forceland .hud-stats .chip b {font-size:10px}
+  body.forceland .hud-stats .chip.gear b {font-size:11px}
+  body.forceland .hud-stats .chip .unit {font-size:8px}
+  body.forceland .hud-btn {min-height:20px;font-size:9.5px;padding:2px 6px}
+  body.forceland .back-unn {min-height:20px;min-width:22px;font-size:10.5px;padding:2px 6px}
+  body.forceland #iconStrip {top:26px;gap:3px;padding:0 6px 1px}
+  body.forceland .ib {width:20px;height:20px;border-radius:5px}
+  body.forceland .ib.state-done::after {font-size:10px}
+  body.forceland #banner {top:auto;bottom:6px;left:50%;right:auto;transform:translateX(-50%);font-size:11.5px;padding:5px 14px;
+      max-width:min(56%,430px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:999px}
+  body.forceland #bannerText {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  body.forceland #penToast {top:auto;bottom:38px;font-size:11px;padding:4px 12px}
+  body.forceland #panel {top:48px;right:4px;width:44px;padding:2px;gap:2px;border-radius:11px}
+  body.forceland #panel:not(.full) .pb {height:30px;border-radius:9px}
+  body.forceland #panel:not(.full) .panel-toggle {height:13px}
+  body.forceland #panel:not(.full) .pb .ic, body.forceland #panel:not(.full) .pb .ic svg {width:17px;height:17px}
+  body.forceland #panel.full {width:200px;padding:4px;border-radius:12px;gap:3px}
+  body.forceland #panel.full .panel-toggle {height:15px;font-size:9.5px}
+  body.forceland #panel.full .panel-grid {gap:3px}
+  body.forceland #panel.full .panel-grid .pb {height:30px;padding:0 5px;border-radius:8px;gap:4px}
+  body.forceland #panel.full .pb .ic, body.forceland #panel.full .pb .ic svg {width:13px;height:13px}
+  body.forceland #panel.full .pb .tx b {font-size:10.5px}
+  body.forceland #panel.full .pb .st {display:none}
+  body.forceland #miniMap {width:104px;height:81px;left:6px;right:auto;top:50px;bottom:auto;border-radius:8px}
+  body.forceland #mkHud {top:50px}
+  body.forceland #depHud {top:50px}
+  body.forceland #boardPanel {top:50px;right:52px}
+  body.forceland #coBar {top:50px}
+  body.forceland #mirrorL {left:6px;bottom:6px;width:144px;height:90px}
+  body.forceland #mirrorR {right:6px;bottom:6px;width:144px;height:90px}
+  body.forceland .side-mirror .sm-lab {font-size:8.5px;padding:1px 6px}
+
+</style>
+<style>
   @media (max-height:430px) and (orientation:landscape){
     #topHud{padding:3px 8px;min-height:26px;gap:4px}
     .hud-stats{gap:4px}
@@ -956,6 +1124,7 @@
         <span class="chip speed"><b id="hudSpeed">0</b><span class="unit">km/h</span></span>
       </div>
       <button type="button" id="sbToggle" class="hud-btn sb-toggle" aria-expanded="false" aria-controls="scoreBoard" aria-label="채점판 펼치기 또는 접기">▼ 채점판</button>
+      <button type="button" id="rotateExit" class="hud-btn" aria-label="가로 고정 해제 · 세로로 보기">↺ 가로 고정 해제</button>
     </div>
     <div id="iconStrip" aria-label="시험 항목 진행 상태"></div>
     <div id="penToast" role="status" aria-live="polite" hidden></div>
@@ -979,8 +1148,9 @@
       <div class="mk-hint" id="mkHint">4개 항목 중 2개 무작위 · 초과·오조작 −5점</div>
       <div class="mk-log" id="mkLog">감점 없음</div>
       <div class="mk-foot">
-        <button type="button" id="mkRestart" class="mk-btn" aria-label="다시 하기, 새 항목 2개 뽑기">↻ 다시 하기 (새 2개)</button>
+        <button type="button" id="mkRestart" class="mk-btn" aria-label="다시 하기, 새 항목 2개 뽑기">↻ 다시 하기</button>
         <button type="button" id="mkTts" class="mk-btn" aria-pressed="false" aria-label="음성 안내 켜기 또는 끄기">🔇 음성 OFF</button>
+        <button type="button" id="mkSfx" class="mk-btn" aria-pressed="true" aria-label="효과음(시동·깜빡이·경보) 켜기 또는 끄기">🔊 효과 ON</button>
       </div>
     </div>
 
@@ -1089,10 +1259,6 @@
           <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="5.2" r="2.6" fill="currentColor"/><path d="M7.5 21c0-5 1.3-8.4 3.8-10l6.7 8.2" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.5 21h9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span>
           <span class="tx"><b>안전띠</b><i class="st">미착용</i></span>
         </button>
-        <button type="button" class="pb" data-act="hazard" aria-pressed="false">
-          <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3.2l10 17H2z" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/><path d="M12 9.4v5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17.1" r="1.3" fill="currentColor"/></svg></span>
-          <span class="tx"><b>비상점멸등</b><i class="st">OFF</i></span>
-        </button>
         <button type="button" class="pb on" data-act="pbrake" aria-pressed="true">
           <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="2.3"/><path d="M9.8 16.2V7.8h3.1a2.7 2.7 0 0 1 0 5.4H9.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           <span class="tx"><b>주차브레이크</b><i class="st">ON</i></span>
@@ -1107,6 +1273,12 @@
     <canvas id="miniMap" width="300" height="232" aria-hidden="true"></canvas>
     <div id="mirrorL" class="side-mirror" aria-label="왼쪽 사이드미러 · 뒷바퀴"><span class="sm-lab">L 미러 · 뒷바퀴</span></div>
     <div id="mirrorR" class="side-mirror" aria-label="오른쪽 사이드미러 · 뒷바퀴"><span class="sm-lab">R 미러 · 뒷바퀴</span></div>
+
+    <!-- v9.3: 비상등 — 상단/우측 아이콘 독에서 빼고 핸들 바로 오른쪽 대시보드 센터에 실차 위치처럼 -->
+    <button type="button" id="hazardBtn" class="hz-btn" data-act="hazard" aria-pressed="false" aria-label="비상등 (비상점멸등) 켜기 또는 끄기">
+      <span class="hz-tri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l10.6 18H1.4z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><span class="hz-tx">비상등</span></span>
+      <i class="st">OFF</i>
+    </button>
 
     <div id="alertOverlay" aria-hidden="true">
       <div class="alert-box">
@@ -1179,7 +1351,11 @@
     <div class="rot-phone" aria-hidden="true"><i></i></div>
     <h2 id="rotTitle" class="rot-title">폰을 가로로 돌려 주세요</h2>
     <p class="rot-sub">가로모드로 돌려야 <b>양쪽 사이드미러(뒷바퀴)</b>와 <b>전방 시야·신호등</b>이 한눈에 보여요</p>
-    <button type="button" id="rotateStay">세로로 계속 보기</button>
+    <div class="rot-btns">
+      <button type="button" id="rotateNow">📱 가로모드로 전환</button>
+      <button type="button" id="rotateStay">세로로 계속 보기</button>
+    </div>
+    <p class="rot-note">버튼을 누르면 화면이 바로 가로로 바뀌어요. 마음에 안 들면 위쪽 ‘↺ 가로 고정 해제’로 언제든 되돌릴 수 있어요.</p>
   </div>
 </div>
 
@@ -1359,10 +1535,11 @@
     const corners = [];
     for (let i = 0; i < islands.length; i++) {
       const s = islands[i];
-      corners.push({ x: s.x0, z: s.z0, sx: 1, sz: 1, r: FILLET });
-      corners.push({ x: s.x1, z: s.z0, sx: -1, sz: 1, r: FILLET });
-      corners.push({ x: s.x0, z: s.z1, sx: 1, sz: -1, r: FILLET });
-      corners.push({ x: s.x1, z: s.z1, sx: -1, sz: -1, r: FILLET });
+      // v9.3: edge:true = 섬 모서리 — 필렛 호를 따라 가장자리선(흰 실선)을 이어 그린다
+      corners.push({ x: s.x0, z: s.z0, sx: 1, sz: 1, r: FILLET, edge: true });
+      corners.push({ x: s.x1, z: s.z0, sx: -1, sz: 1, r: FILLET, edge: true });
+      corners.push({ x: s.x0, z: s.z1, sx: 1, sz: -1, r: FILLET, edge: true });
+      corners.push({ x: s.x1, z: s.z1, sx: -1, sz: -1, r: FILLET, edge: true });
     }
     //   ㅓ자 포켓 바깥 볼록 모서리 4곳(아스팔트 볼록 → 잔디로 깎음)
     corners.push({ x: PK.stemX0, z: PK.stemZ0, sx: -1, sz: -1, r: PR.top, b: true });   // 통로 북서(위쪽 여유 공간)
@@ -1437,12 +1614,23 @@
       ['z', xE, -32.5, -3.5], ['z', xE, 3.5, 25.5],
     ];
 
-    // ── 정지선 0.3m [x0, z0, x1, z1] — 정가운데 4거리 신호교차로 4방향 ──
+    // ── 정지선 0.45m [x0, z0, x1, z1] (v9.3: 실제 도로 비율로 굵게 + 누락 지점 보강) ──
+    //   · 정가운데 4거리 신호교차로 4방향(정지선 x=±9.5 · z=±9.5)
+    //   · T자 교차로 진입(우측 세로→중앙 가로 · 중앙 가로→좌/우측 세로 · 중앙 세로→상/하단 가로)
+    //   · ㅓ자 직각주차 포켓 입구 정지선 · 위쪽 여유 공간 후진 전 정지선 (경사로 정지선은 ramp ribbon으로 따로 그림)
+    const SL_H = 0.225;   // 0.45m 정지선의 반두께
     const stopLines = [
-      [9.35, -3.0, 9.65, -0.1],      // 서행(동→서) 접근 x = +9.5
-      [-9.65, 0.1, -9.35, 3.0],      // 동행(서→동) 접근 x = −9.5
-      [-3.0, -9.65, -0.1, -9.35],    // 남행(북→남) 접근 z = −9.5
-      [0.1, 9.35, 3.0, 9.65],        // 북행(남→북) 접근 z = +9.5
+      [9.5 - SL_H, -3.0, 9.5 + SL_H, -0.14],       // 서행(동→서) 접근 x = +9.5
+      [-9.5 - SL_H, 0.14, -9.5 + SL_H, 3.0],       // 동행(서→동) 접근 x = −9.5
+      [-3.0, -9.5 - SL_H, -0.14, -9.5 + SL_H],     // 남행(북→남) 접근 z = −9.5
+      [0.14, 9.5 - SL_H, 3.0, 9.5 + SL_H],         // 북행(남→북) 접근 z = +9.5
+      [50.14, 3.9 - SL_H, 53.0, 3.9 + SL_H],       // 우측 세로 북상 → 중앙 가로 T (z=+3.9)
+      [46.1 - SL_H, 0.14, 46.1 + SL_H, 3.0],       // 중앙 가로 동행 → 우측 세로 T (x=+46.1)
+      [-46.1 - SL_H, -3.0, -46.1 + SL_H, -0.14],   // 중앙 가로 서행 → 좌측 세로 T (x=−46.1)
+      [-3.0, 25.0 - SL_H, -0.14, 25.0 + SL_H],     // 중앙 세로 남행 → 하단 가로 T (z=+25.0)
+      [0.14, -32.0 - SL_H, 3.0, -32.0 + SL_H],     // 중앙 세로 북행 → 상단 가로 T (z=−32.0)
+      [PK.stemX0 + 0.15, -6.1 - SL_H, PK.stemX1 - 0.15, -6.1 + SL_H],   // ㅓ자 포켓 입구(출구) 정지선 z=−6.1
+      [PK.stemX0 + 0.15, -26.55 - SL_H, PK.stemX1 - 0.15, -26.55 + SL_H], // ㅓ자 포켓 후진 전 정지선 z=−26.55
     ];
     // ── 횡단보도 2.0m 폭 [x0,z0,x1,z1, stripesAxis] — 4방향 ──
     const crosswalks = [
@@ -1462,6 +1650,7 @@
       easeUp: 1.64, easeDown: 1.20, wallH: 0.55, wallT: 0.16, wallX0: -19.5, wallX1: 11.25,
       line1: -17.0, line2: -9.0, lineW: 0.3,
       stopNear: -17.0, stopFar: -9.0, stopHold: 3.0, rollbackPen: 0.5, rollbackDisq: 1.0,
+      stopLineX: -10.2, stopLineW: 0.45, stopLineZ0: 29.15, stopLineZ1: 32.4,   // v9.3: 경사로 정지선(흰 0.45m)
       signX: -21.0, signZ: 32.9,
     };
     // ── 신호교차로(마목): 정가운데 4거리 1곳 — 4색(적·황·좌회전화살표·녹) · 높이 3.5m · 렌즈 0.30m · 기둥 0.15m · 주기 15초 ──
@@ -1506,6 +1695,7 @@
       ['20', 20.0, -37.5, 1.6, 0.8, Math.PI / 2, '#f5f6f1'],
       ['종료', -51.5, 11.0, 2.5, 1.25, Math.PI, '#f5f6f1'],
       ['서행', -51.5, 6.5, 2.4, 1.2, Math.PI, '#FFE400'],
+      ['R 후진', PK.stemCx + 0.4, -21.9, 2.2, 1.05, 0, '#FFE400'],
     ];
     // ── 막다른 길 차단막 없음(모든 도로가 연결) ──
     const barriers = [];
@@ -1565,6 +1755,85 @@
   const ACC = COURSE.accel;
   const FIN = COURSE.finish;
   const SIGC = COURSE.sig;
+
+  // ═════════════════ v9.3: 노면 유도 화살표 (직진 ↑ · 좌회전 ↰ · 우회전 ↱ · 직진+좌/우회전 · T자 진입/탈출 · 가속/종료) ═════════════════
+  //   좌표: [kind, x, z, ry, w, d, tone] — ry: 북 0 · 남 π · 서 π/2 · 동 −π/2, tone: white | yellow
+  const ROAD_ARROWS = (function () {
+    const H = Math.PI / 2, PI = Math.PI;
+    const A = [];
+    function add(kind, x, z, ry, w, d, tone) { A.push({ kind: kind, x: x, z: z, ry: ry, w: w || 1.5, d: d || 3.0, tone: tone || 'white' }); }
+    // ① 하단 가로 동행(z 30.5 · 동행) — 출발 → 경사로 → 하단 우측 모서리 좌회전(북)
+    add('straight', -32.5, 30.5, -H);
+    add('straight', -26.0, 30.5, -H);
+    add('straight', 16.0, 30.5, -H);
+    add('straight', 26.0, 30.5, -H);
+    add('straight', 36.0, 30.5, -H);
+    add('left', 43.2, 30.5, -H, 1.7, 3.2);
+    // ③ 우측 세로 북상(x 51.5) → 중앙 가로 T 좌회전(서)
+    add('straight', 51.5, 18.5, 0);
+    add('straight', 51.5, 11.5, 0);
+    add('straightLeft', 51.5, 6.7, 0, 1.7, 3.4);
+    // ③ 중앙 가로 서행(z −1.5 · 동→서) → 정가운데 신호교차로 직진 → ㅓ자 통로 우회전(북)
+    add('straight', 40.5, -1.5, H);
+    add('straight', 31.5, -1.5, H);
+    add('straight', 21.5, -1.5, H);
+    add('straight', 13.4, -1.5, H);
+    add('straight', 0.5, -1.5, H);
+    add('straight', -13.2, -1.5, H);
+    add('right', -23.3, -1.5, H, 1.6, 2.6);
+    // ④ ㅓ자 직각주차 포켓: 통로 북상 진입 · 후진 전 정지 · 차고 안(서쪽) · 출차(동→남) · 통로 남하 · 입구 우회전(서)
+    add('straight', -27.6, -10.4, 0, 1.3, 2.8);
+    add('straight', -27.6, -15.2, 0, 1.3, 2.8);
+    add('straight', -34.7, -20.0, H, 1.2, 2.4);
+    add('right', -31.0, -20.4, -H, 1.4, 2.3);
+    add('straight', -30.4, -13.0, PI, 1.3, 2.6);
+    add('right', -29.8, -9.4, PI, 1.5, 2.6);
+    // ⑤⑥ 중앙 가로 서행 → ⑥ 좌측 모서리 우회전(북)
+    add('straight', -38.0, -1.5, H);
+    add('right', -41.9, -1.5, H, 1.6, 2.6);
+    // ⑥ 좌측 세로 북상(x −48.5) → 상단 좌측 모서리 우회전(동)
+    add('straight', -48.5, -12.5, 0);
+    add('straight', -48.5, -22.5, 0);
+    add('right', -48.5, -28.3, 0, 1.6, 2.8);
+    // ⑦ 상단 가로 동행(z −34.5) → ⑧ 중앙 세로 T 우회전(남)
+    add('straight', -37.5, -34.5, -H);
+    add('straight', -28.5, -34.5, -H);
+    add('straight', -19.5, -34.5, -H);
+    add('straightRight', -11.2, -34.5, -H, 1.7, 3.4);
+    // ⑧ 중앙 세로 남행(x −1.5) → 신호교차로 좌회전(동) = 직진+좌회전
+    add('straight', -1.5, -26.0, PI);
+    add('straight', -1.5, -19.5, PI);
+    add('straightLeft', -1.5, -13.6, PI, 1.7, 3.4);
+    // ⑨ 신호교차로 좌회전 후 중앙 가로 동행(z +1.5) → ⑩ 우측 세로 좌회전(북)
+    add('straight', 11.5, 1.5, -H);
+    add('straight', 21.5, 1.5, -H);
+    add('straight', 31.5, 1.5, -H);
+    add('straight', 39.2, 1.5, -H);
+    add('left', 44.2, 1.5, -H, 1.7, 3.2);
+    // ⑩ 우측 세로 북상(x 51.5 · 돌발 구간) → ⑪ 상단 우측 모서리 좌회전(서)
+    add('straight', 51.5, -8.5, 0);
+    add('straight', 51.5, -15.5, 0);
+    add('straight', 51.5, -22.5, 0);
+    add('left', 51.5, -29.3, 0, 1.7, 3.2);
+    // ⑪ 상단 가로 서행 가속 40m(z −37.5 · 동→서) → ⑫ 좌측 모서리 좌회전(남)
+    add('straight', 42.5, -37.5, H);
+    add('straight', 34.5, -37.5, H);
+    add('straight', 25.3, -37.5, H, 1.5, 2.8, 'yellow');
+    add('straight', 14.5, -37.5, H, 1.5, 2.8, 'yellow');
+    add('straight', 2.5, -37.5, H, 1.5, 2.8, 'yellow');
+    add('straight', -5.5, -37.5, H, 1.5, 2.8, 'yellow');
+    add('straight', -17.5, -37.5, H);
+    add('straight', -27.5, -37.5, H);
+    add('straight', -35.5, -37.5, H);
+    add('left', -41.0, -37.5, H, 1.7, 3.2);
+    // ⑫ 좌측 세로 남행(x −51.5) → 종료선(z +12)
+    add('straight', -51.5, -28.0, PI);
+    add('straight', -51.5, -19.5, PI);
+    add('straight', -51.5, -10.5, PI);
+    add('straight', -51.5, -1.5, PI);
+    add('straight', -51.5, 2.5, PI, 1.4, 2.4);
+    return A;
+  })();
 
   // URL 디버그 파라미터(테스트 전용): ?spot=1..5 돌발 후보 고정 · ?bay=1 ㅓ자 가로 차고 1칸 고정
   const V8_QUERY = (function () {
@@ -1933,7 +2202,7 @@
       gear: 'P', engineOn: false, belt: false, lights: 0, blinker: 'none', hazard: false,
       pbrake: true, wiper: false, wiperLevel: 0, view: 0,
       throttle: 0, brake: 0,
-      elapsed: 0, score: 100, moved: false, rpm: 0, wiperAngle: 0, wiperPhase: 0,
+      elapsed: 0, score: 100, moved: false, rpm: 0, wiperAngle: -0.15, wiperPhase: 0, wiperRest: -0.15,
       // 채점 상태
       started: false, startT: 0, blinkerOffJudged: false,
       checked: { light: false, blink: false, wiper: false },
@@ -1959,7 +2228,8 @@
     };
   }
   const S = freshState();
-  const CAR = { L: 2.6, maxF: 9.5, maxR: 3.6, accel: 3.0, revAccel: 2.6, brake: 9.0, creepF: 0.95, creepR: 0.65 };
+  // v9.3: 크리프(브레이크를 떼면 자동으로 나가는 기본 속도) — D 6.5km/h · R 5.4km/h (실차감)
+  const CAR = { L: 2.6, maxF: 9.5, maxR: 3.6, accel: 3.0, revAccel: 2.6, brake: 9.0, creepF: 1.80, creepR: 1.50 };
   const BOUNDS = { xMin: -60.0, xMax: 60.0, zMin: -46.0, zMax: 40.0 };
 
 
@@ -1972,7 +2242,7 @@
     hudScore: $('#hudScore'), hudTime: $('#hudTime'), hudPen: $('#hudPen'),
     iconStrip: $('#iconStrip'), penToast: $('#penToast'), sbToggle: $('#sbToggle'),
     mirrorL: $('#mirrorL'), mirrorR: $('#mirrorR'),
-    rotateModal: $('#rotateModal'), rotateStay: $('#rotateStay'),
+    rotateModal: $('#rotateModal'), rotateStay: $('#rotateStay'), rotateNow: $('#rotateNow'), rotateExit: $('#rotateExit'),
     scoreBoard: $('#scoreBoard'),
     sbScore: $('#sbScore'), sbTotal: $('#sbTotal'), sbTime: $('#sbTime'), sbViol: $('#sbViol'),
     sbMission: $('#sbMission'), sbGrid: $('#sbGrid'), sbCourse: $('#sbCourse'),
@@ -1985,7 +2255,7 @@
     resultList: $('#resultList'), btnRetry: $('#btnRetry'),
     mkHud: $('#mkHud'), mkProg: $('#mkProg'), mkPb: $('#mkPb'), mkInstr: $('#mkInstr'), mkState: $('#mkState'),
     mkCount: $('#mkCount'), mkUnit: $('#mkUnit'), mkBar: $('#mkBar'), mkHint: $('#mkHint'), mkLog: $('#mkLog'),
-    mkRestart: $('#mkRestart'), mkTts: $('#mkTts'),
+    mkRestart: $('#mkRestart'), mkTts: $('#mkTts'), mkSfx: $('#mkSfx'),
     btnItems: $('#btnItems'),
     boardPanel: $('#boardPanel'), bpProg: $('#bpProg'), bpGrid: $('#bpGrid'), bpNext: $('#bpNext'), bpSub: $('#bpSub'),
     depHud: $('#depHud'), depBadge: $('#depBadge'), depMsg: $('#depMsg'), depSteps: $('#depSteps'),
@@ -2000,6 +2270,8 @@
   };
   const panelBtns = {};
   document.querySelectorAll('#panel .pb').forEach((b) => { panelBtns[b.dataset.act] = b; });
+  // v9.3: 비상등은 우측 아이콘 독(#panel)에서 빼고 핸들 옆 대시보드 센터(#hazardBtn)로 이동 — 로직은 panelBtns.hazard 로 그대로 연동
+  if (document.getElementById('hazardBtn')) panelBtns.hazard = document.getElementById('hazardBtn');
   const gearBtns = {};
   document.querySelectorAll('.gbtn').forEach((b) => { gearBtns[b.dataset.gear] = b; });
   const bpCards = {};
@@ -2167,6 +2439,44 @@
     return c;
   }
   const arrowTex = texFromCanvas(arrowCanvas());
+
+  // v9.3: 노면 유도 화살표 캔버스 (256×512 · 위쪽 = 진행 방향 · 흰색 실루엣)
+  //   직진 ↑ · 좌회전 ↰ · 우회전 ↱ · 직진+좌회전 · 직진+우회전 — 실제 도로 표시처럼 길고 굵게
+  function roadArrowCanvas(kind) {
+    const W = 256, H = 512;
+    const c = makeCanvas(W, H), x = c.getContext('2d');
+    x.clearRect(0, 0, W, H);
+    x.fillStyle = '#ffffff'; x.strokeStyle = '#ffffff';
+    function head(tx, ty, bx, by, half) {   // tx,ty = 촉 끝 · bx,by = 촉 밑변 중심
+      const dx = bx - tx, dy = by - ty, L = Math.hypot(dx, dy) || 1;
+      const nx = -dy / L, ny = dx / L;
+      x.beginPath(); x.moveTo(tx, ty); x.lineTo(bx + nx * half, by + ny * half); x.lineTo(bx - nx * half, by - ny * half); x.closePath(); x.fill();
+    }
+    function draw(k) {
+      if (k === 'straight') {
+        x.fillRect(128 - 31, 196, 62, H - 196);
+        head(128, 12, 128, 218, 98);
+      } else if (k === 'left') {
+        x.lineWidth = 62; x.lineJoin = 'round'; x.lineCap = 'butt';
+        x.beginPath(); x.moveTo(176, H); x.lineTo(176, 252); x.quadraticCurveTo(176, 152, 96, 152); x.lineTo(118, 152); x.stroke();
+        head(6, 152, 140, 152, 86);
+      } else if (k === 'straightLeft') {
+        x.fillRect(162 - 25, 196, 50, H - 196);
+        head(162, 10, 162, 194, 74);
+        x.lineWidth = 46; x.lineJoin = 'round'; x.lineCap = 'butt';
+        x.beginPath(); x.moveTo(162, 360); x.lineTo(162, 320); x.quadraticCurveTo(162, 258, 104, 258); x.lineTo(112, 258); x.stroke();
+        head(6, 258, 114, 258, 58);
+      }
+    }
+    if (kind === 'right' || kind === 'straightRight') {
+      x.save(); x.translate(W, 0); x.scale(-1, 1);
+      draw(kind === 'right' ? 'left' : 'straightLeft');
+      x.restore();
+    } else {
+      draw(kind);
+    }
+    return c;
+  }
 
   function signCanvas(kind, text, sub) {
     const c = makeCanvas(256, 256), x = c.getContext('2d');
@@ -2444,6 +2754,32 @@
       }
     }
 
+    // ── v9.3: 모서리 라운드 가장자리선 — 필렛 호를 따라 흰 실선(12cm)을 끊김 없이 이어 그린다 (반지름 = 연석 호 + 0.5m) ──
+    //   직선 가장자리선 끝(접점)과 정확히 맞물리도록 같은 반지름·같은 폭을 쓰고, 두께만 미세하게 띄워 z-파이팅을 막는다.
+    const M_EDGE_W_DS = new THREE.MeshBasicMaterial({ color: 0xf5f6f1, side: THREE.DoubleSide });
+    for (let i = 0; i < Rc.corners.length; i++) {
+      const c = Rc.corners[i];
+      if (!c.edge) continue;
+      const a = c.arc, rad = a.r + 0.5, hw = Rc.EDGE_W / 2;
+      const seg = Math.max(14, Math.round(Math.abs(a.sw) * rad / 0.22));
+      const pos = [], idx = [];
+      for (let k = 0; k <= seg; k++) {
+        const th = a.a1 + a.sw * k / seg, cs = Math.cos(th), sn = Math.sin(th);
+        pos.push(a.cx + cs * (rad - hw), 0.0208, a.cz + sn * (rad - hw), a.cx + cs * (rad + hw), 0.0208, a.cz + sn * (rad + hw));
+      }
+      for (let k = 0; k < seg; k++) { const q = k * 2; idx.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
+      wadd(new THREE.Mesh(g, M_EDGE_W_DS));
+    }
+
+    // ── v9.3: 바깥 경계선(흰 12cm) — 코스 바깥쪽 아스팔트 가장자리에서 0.5m 안쪽. 경사로 구간은 경사로 자체 가장자리선이 잇는다 ──
+    slab(-53.06, -39.06, -52.94, 32.06, M_W.white, 0.020);      // 서쪽 바깥
+    slab(52.94, -39.06, 53.06, 32.06, M_W.white, 0.020);         // 동쪽 바깥
+    slab(-52.94, -39.06, 52.94, -38.94, M_W.white, 0.020);       // 북쪽 바깥
+    slab(-52.94, 31.94, -18.0, 32.06, M_W.white, 0.020);         // 남쪽 바깥(경사로 앞)
+    slab(9.75, 31.94, 52.94, 32.06, M_W.white, 0.020);           // 남쪽 바깥(경사로 뒤)
+
     // ── 연석(높이 12cm·폭 12cm) + 가장자리선(중앙선에서 3.0m, 12cm 흰색) ──
     for (let i = 0; i < Rc.curbs.length; i++) {
       const q = Rc.curbs[i], axis = q[0], c = q[1], a0 = q[2], a1 = q[3];
@@ -2462,8 +2798,28 @@
         else slab(lo, c + off - Rc.CENTER_W / 2, hi, c + off + Rc.CENTER_W / 2, M_W.yellow, 0.020);
       });
     }
-    // ── 정지선(30cm) ──
-    for (let i = 0; i < Rc.stopLines.length; i++) { const s = Rc.stopLines[i]; slab(s[0], s[1], s[2], s[3], M_W.white, 0.024); }
+    // ── 정지선(0.45m · v9.3에서 굵게·보강) ──
+    for (let i = 0; i < Rc.stopLines.length; i++) { const s = Rc.stopLines[i]; slab(s[0], s[1], s[2], s[3], M_W.white, 0.025); }
+
+    // ── v9.3: 노면 유도 화살표(평지) — 흰색/노란색 실루엣 데칼, 도로 페인트보다 살짝 위(y 0.032) ──
+    const ROAD_ARROW_TEX = {};
+    ['straight', 'left', 'right', 'straightLeft', 'straightRight'].forEach((k) => {
+      const t = texFromCanvas(roadArrowCanvas(k));
+      try { t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); } catch (e) { /* ignore */ }
+      ROAD_ARROW_TEX[k] = t;
+    });
+    const ROAD_ARROW_MATS = {};
+    Object.keys(ROAD_ARROW_TEX).forEach((k) => {
+      ROAD_ARROW_MATS[k + '|white'] = new THREE.MeshBasicMaterial({ map: ROAD_ARROW_TEX[k], color: 0xf5f6f1, transparent: true, depthWrite: false, opacity: 0.96, side: THREE.DoubleSide });
+      ROAD_ARROW_MATS[k + '|yellow'] = new THREE.MeshBasicMaterial({ map: ROAD_ARROW_TEX[k], color: 0xFFE400, transparent: true, depthWrite: false, opacity: 0.96, side: THREE.DoubleSide });
+    });
+    for (let i = 0; i < ROAD_ARROWS.length; i++) {
+      const a = ROAD_ARROWS[i];
+      if (a.ramp) continue;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(a.w, a.d), ROAD_ARROW_MATS[a.kind + '|' + a.tone]);
+      m.rotation.x = -Math.PI / 2; m.rotation.z = a.ry;
+      m.position.set(a.x, 0.032, a.z); m.renderOrder = 3; wadd(m);
+    }
     // ── 횡단보도(2.0m 폭, 0.45m 지브라) ──
     for (let i = 0; i < Rc.crosswalks.length; i++) {
       const cw = Rc.crosswalks[i], x0 = cw[0], z0 = cw[1], x1 = cw[2], z1 = cw[3], ax = cw[4];
@@ -2519,13 +2875,39 @@
     const ZC = Rc.ZS;
     rampRibbon(RP.z0, RP.z1, RP.xStart + 0.05, RP.xEnd - 0.05, M_ROAD2, 0.002, 0.5, 6.25);
     // 경사로 위 차선(중앙선 복선·가장자리선) — 같은 프로파일을 따라감
-    rampRibbon(ZC - 0.12, ZC - 0.06, RP.xStart, RP.xEnd, M_RIBY, 0.022, 0.5);
-    rampRibbon(ZC + 0.06, ZC + 0.12, RP.xStart, RP.xEnd, M_RIBY, 0.022, 0.5);
-    rampRibbon(ZC - 3.06, ZC - 2.94, RP.xStart, RP.xEnd, M_RIBW, 0.022, 0.5);
+    // v9.3: 경사로가 중앙 세로도로(CV) T자 입구를 가로지르는 구간(x −3.5…3.5)은 선을 끊는다(실제 도로와 동일)
+    rampRibbon(ZC - 0.12, ZC - 0.06, RP.xStart, -3.5, M_RIBY, 0.022, 0.5);
+    rampRibbon(ZC + 0.06, ZC + 0.12, RP.xStart, -3.5, M_RIBY, 0.022, 0.5);
+    rampRibbon(ZC - 0.12, ZC - 0.06, 3.5, RP.xEnd, M_RIBY, 0.022, 0.5);
+    rampRibbon(ZC + 0.06, ZC + 0.12, 3.5, RP.xEnd, M_RIBY, 0.022, 0.5);
+    rampRibbon(ZC - 3.06, ZC - 2.94, RP.xStart, -3.5, M_RIBW, 0.022, 0.5);
+    rampRibbon(ZC - 3.06, ZC - 2.94, 3.5, RP.xEnd, M_RIBW, 0.022, 0.5);
     rampRibbon(ZC + 2.94, ZC + 3.06, RP.xStart, RP.xEnd, M_RIBW, 0.022, 0.5);
     // 경사구획선(30cm 황색): ① 시작 1m 지점(x=−17.0) ② 상부 곡선 1m 전(x=−9.0)
     rampRibbon(RP.z0 + 0.1, RP.z1 - 0.1, RP.line1 - RP.lineW / 2, RP.line1 + RP.lineW / 2, M_RIBY, 0.026, 0.2);
     rampRibbon(RP.z0 + 0.1, RP.z1 - 0.1, RP.line2 - RP.lineW / 2, RP.line2 + RP.lineW / 2, M_RIBY, 0.026, 0.2);
+    // v9.3: 경사로 정지선(흰 0.45m) — 정지구간 안, 앞범퍼를 이 선에 맞춰 3초 정지
+    rampRibbon(RP.stopLineZ0, RP.stopLineZ1, RP.stopLineX - RP.stopLineW / 2, RP.stopLineX + RP.stopLineW / 2, M_RIBW, 0.030, 0.1);
+    // v9.3: 경사로 위 유도 화살표(평지와 같은 모양을 경사면 UV로 감아 붙인다 · 오르막 시작 · 내리막)
+    (function rampArrows() {
+      const tex = ROAD_ARROW_TEX.straight, mat = new THREE.MeshBasicMaterial({ map: tex, color: 0xf5f6f1, transparent: true, depthWrite: false, opacity: 0.96, side: THREE.DoubleSide });
+      function arrow(xC, zC, w, len, yOff) {
+        const n = 10, pos = [], uv = [], idx = [];
+        for (let i = 0; i <= n; i++) {
+          const x = xC - len / 2 + len * i / n, y = rampProfile(x) + yOff;
+          pos.push(x, y, zC - w / 2, x, y, zC + w / 2);
+          uv.push(0, i / n, 1, i / n);
+        }
+        for (let i = 0; i < n; i++) { const q = i * 2; idx.push(q, q + 2, q + 1, q + 1, q + 2, q + 3); }
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+        g.setIndex(idx); g.computeVertexNormals();
+        const m = new THREE.Mesh(g, mat); m.renderOrder = 3; wadd(m);
+      }
+      arrow(-16.0, 30.5, 1.5, 2.8, 0.036);   // 오르막 시작 — 동행
+      arrow(4.6, 30.5, 1.5, 2.8, 0.036);     // 내리막 — 동행
+    })();
     // 경사로 위 "3초 정지" 글자 — 오르막 기울기에 맞춰 기울인 그룹
     (function () {
       const x = -13.0;
@@ -2946,9 +3328,9 @@
     }
     sideMirror(-1); sideMirror(1);
 
-    // ── 와이퍼 2개 ──
+    // ── 와이퍼 2개 (v9.3: 피벗·대기 위치를 전면 유리창 맨 아래 카울/보닛 경계선 안쪽으로 내림 → 평소에 시야를 가리지 않는다) ──
     const wiperTilt = new THREE.Group();
-    wiperTilt.position.set(0, 1.165, -0.878);
+    wiperTilt.position.set(0, 0.956, -0.983);
     wiperTilt.rotation.x = 0.52;
     cockpit.add(wiperTilt);
     function makeWiper(px) {
@@ -3675,19 +4057,76 @@
   // v8: 촬영·검증용 상공 탑뷰 카메라(기본 꺼짐)
   const DBG_CAM = { on: false, pos: [0, 108, -3.5], look: [0, 0, -3.5], fov: 50 };   // v9 검증용 상공 탑뷰
   // v9.2 UI 상태: 기기조작 독/펼침 · 가로모드 안내 · 사이드미러 scissor 박스
-  const UI = { panelFull: false, panelAuto: '', rotateVisible: false, rotateDismissed: false, introPending: false };
+  // v9.3: 차량 진동(시동 킥 + 아이들링 잔진동)
+  const VIB = { amp: 0, kick: 0, ox: 0, oy: 0, roll: 0 };
+  const UI = { panelFull: false, panelAuto: '', rotateVisible: false, rotateDismissed: false, introPending: false, rotateTried: 0 };
   const MIR = { boxes: { L: null, R: null }, enabled: true };
-  function isPortraitView() { return window.innerHeight > window.innerWidth; }
+  // v9.3: 가로모드 강제 전환 상태 — Fullscreen + screen.orientation.lock 시도 후, 거절·미지원이면 CSS 90° 회전 폴백
+  const FORCE = { on: false, fs: false, lock: false, tries: 0, by: '' };
+  function isPortraitView() { return !FORCE.on && window.innerHeight > window.innerWidth; }
+  // #stage 안쪽 레이아웃 좌표(offset 기반) — CSS 회전(transform)이 걸려도 영향받지 않는다
+  function sbox(el) {
+    if (!el) return null;
+    const w = el.offsetWidth, h = el.offsetHeight;
+    if (w < 1 || h < 1) return null;
+    return { left: el.offsetLeft, top: el.offsetTop, width: w, height: h, right: el.offsetLeft + w, bottom: el.offsetTop + h };
+  }
+  function setForceLandscape(on, by) {
+    const next = !!on;
+    if (FORCE.on === next) return FORCE.on;
+    FORCE.on = next; FORCE.by = next ? (by || 'css') : '';
+    if (els.stage) document.body.classList.toggle('forceland', next);
+    if (next) { UI.rotateDismissed = false; }
+    setTimeout(() => { onResize(); layoutOverlays(); updateMirrorBoxes(); }, 40);
+    try { onResize(); layoutOverlays(); } catch (e) { /* ignore */ }
+    return FORCE.on;
+  }
+  function rotateToLandscape() {
+    UI.rotateTried++; FORCE.tries++;
+    let lockOk = false;
+    const finish = () => {
+      FORCE.lock = lockOk;
+      if (window.innerWidth > window.innerHeight) {
+        if (FORCE.on) setForceLandscape(false);
+      } else {
+        setForceLandscape(true, 'css');
+      }
+      if (UI.rotateVisible) hideRotatePrompt(true);
+    };
+    let p = null;
+    try {
+      const de = document.documentElement;
+      if (!document.fullscreenElement) {
+        if (de.requestFullscreen) p = de.requestFullscreen({ navigationUI: 'hide' });
+        else if (de.webkitRequestFullscreen) { de.webkitRequestFullscreen(); p = null; }
+      }
+    } catch (e) { p = null; }
+    Promise.resolve(p).catch(() => null).then(() => {
+      FORCE.fs = !!document.fullscreenElement;
+      try {
+        if (screen.orientation && typeof screen.orientation.lock === 'function') {
+          return Promise.resolve(screen.orientation.lock('landscape')).then(() => { lockOk = true; }).catch(() => null);
+        }
+      } catch (e) { /* ignore */ }
+      return null;
+    }).then(() => { setTimeout(finish, 380); });
+  }
+  function exitForceLandscape() {
+    setForceLandscape(false);
+    try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch (e) { /* ignore */ }
+    try { if (screen.orientation && typeof screen.orientation.unlock === 'function') screen.orientation.unlock(); } catch (e) { /* ignore */ }
+    UI.rotateDismissed = true;
+    handleOrientationChange();
+  }
   function updateMirrorBoxes() {
     if (!els.stage || !els.mirrorL || !els.mirrorR) return;
-    const sr = els.stage.getBoundingClientRect();
     ['L', 'R'].forEach((s) => {
       const el = s === 'L' ? els.mirrorL : els.mirrorR;
       const cs = getComputedStyle(el);
       if (!MIR.enabled || cs.display === 'none' || cs.visibility === 'hidden') { MIR.boxes[s] = null; return; }
-      const r = el.getBoundingClientRect();
-      if (r.width < 2 || r.height < 2) { MIR.boxes[s] = null; return; }
-      MIR.boxes[s] = { left: r.left - sr.left, top: r.top - sr.top, width: r.width, height: r.height };
+      const b = sbox(el);
+      if (!b || b.width < 2 || b.height < 2) { MIR.boxes[s] = null; return; }
+      MIR.boxes[s] = { left: b.left, top: b.top, width: b.width, height: b.height };
     });
   }
   function setPanelMode(mode, source) {
@@ -3732,28 +4171,28 @@
   // 채점판은 기본 접힘(상단 1줄 HUD + 아이콘 배지 줄만) · 펼치면 포트레이트=배너 아래 중앙 / 가로=우측 하단
   function layoutOverlays() {
     if (!els.stage) return;
-    const sr = els.stage.getBoundingClientRect();
-    const portrait = sr.width > 0 && (sr.width / sr.height) < 0.95;
+    const sw = els.stage.clientWidth, sh = Math.max(1, els.stage.clientHeight);
+    const portrait = sw > 0 && (sw / sh) < 0.95;
     if (els.scoreBoard) {
       const open = !els.scoreBoard.classList.contains('collapsed');
       els.scoreBoard.classList.toggle('top', portrait);
       if (open && portrait) {
         els.scoreBoard.style.width = '';
-        const br = els.banner.getBoundingClientRect();
-        els.scoreBoard.style.top = Math.max(60, Math.round(br.bottom - sr.top + 6)) + 'px';
+        const br = sbox(els.banner) || { bottom: 0 };
+        els.scoreBoard.style.top = Math.max(60, Math.round(br.bottom + 6)) + 'px';
       } else {
         els.scoreBoard.style.top = '';
         els.scoreBoard.style.width = '';
       }
     }
     if (portrait) {
-      const panelW = (els.panel && getComputedStyle(els.panel).display !== 'none') ? (els.panel.getBoundingClientRect().width || (UI.panelFull ? 180 : 46)) : 0;
+      const panelW = (els.panel && getComputedStyle(els.panel).display !== 'none') ? (els.panel.offsetWidth || (UI.panelFull ? 180 : 46)) : 0;
       if (els.banner) els.banner.style.right = UI.panelFull ? (Math.round(panelW) + 14) + 'px' : '';
-      const br = els.banner.getBoundingClientRect();
-      const below = Math.max(56, Math.round(br.bottom - sr.top + 6));
+      const br = sbox(els.banner) || { bottom: 0 };
+      const below = Math.max(56, Math.round(br.bottom + 6));
       if (els.boardPanel) els.boardPanel.style.top = below + 'px';
       const sideW = UI.panelFull ? (panelW + 4) : Math.max(8, panelW + 4);
-      const mw = Math.max(180, Math.round(sr.width - sideW - 16));
+      const mw = Math.max(180, Math.round(sw - sideW - 16));
       if (els.mkHud) {
         els.mkHud.style.top = below + 'px';
         els.mkHud.style.width = mw + 'px';
@@ -3842,8 +4281,8 @@
           if (S.speed > 0) S.speed = Math.max(0, S.speed - dec); else if (S.speed < 0) S.speed = Math.min(0, S.speed + dec);
           // 크리프(자동변속기 서행) — 경사 구간에서는 중력이 우선하므로 적용하지 않음
           if (!onSlope) {
-            if (dir > 0 && S.speed >= 0 && S.speed < CAR.creepF) S.speed = Math.min(CAR.creepF, S.speed + 0.9 * dt);
-            if (dir < 0 && S.speed <= 0 && S.speed > -CAR.creepR) S.speed = Math.max(-CAR.creepR, S.speed - 0.8 * dt);
+            if (dir > 0 && S.speed >= 0 && S.speed < CAR.creepF) S.speed = Math.min(CAR.creepF, S.speed + 1.6 * dt);
+            if (dir < 0 && S.speed <= 0 && S.speed > -CAR.creepR) S.speed = Math.max(-CAR.creepR, S.speed - 1.4 * dt);
           }
         }
       }
@@ -3894,6 +4333,7 @@
     try {
       beepLog.push({ f: freq, d: dur, t: Math.round(tSim * 100) / 100 });
       if (beepLog.length > 80) beepLog.shift();
+      if (SFX.muted) return;
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       if (!audioCtx) audioCtx = new AC();
@@ -3911,9 +4351,11 @@
   }
   // ───────────────────────── v9.2: 효과음 (방향지시등 릴레이 똑-딱 · 돌발 경보) ─────────────────────────
   // TTS 음성 설정과 독립 — 효과음은 기본 ON, 첫 터치/키 입력에서 AudioContext 언락 보장
-  const SFX = { relayOn: false, relayTimer: null, tickN: 0, tickLog: [], log: [], alarmN: 0, alarmLog: [], unlocked: false, unlockCalls: 0, noiseBuf: null, startedAt: 0, stoppedAt: 0 };
+  const SFX = { relayOn: false, relayTimer: null, tickN: 0, tickLog: [], log: [], alarmN: 0, alarmLog: [], unlocked: false, unlockCalls: 0, noiseBuf: null, startedAt: 0, stoppedAt: 0, muted: false };
+  SFX.muted = (function () { try { return localStorage.getItem('unni_sim_sfx') === '0'; } catch (e) { return false; } })();
   function ensureAudioCtx() {
     try {
+      if (SFX.muted) return null;
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       if (!audioCtx) audioCtx = new AC();
@@ -4026,6 +4468,97 @@
       o2.connect(g2); g2.connect(c.destination); o2.start(st2); o2.stop(st2 + 0.58);
     } catch (e) { /* ignore */ }
   }
+  // ───────────────────────── v9.3: 시동·아이들링 사운드 + 차량 진동 ─────────────────────────
+  //   · 시동 ON: 스타터 크랭킹 '끼릭-끼릭-끼릭'(0.66s) → 점화 '부릉~'(저주파 상승·거림) → 은은한 아이들링 험
+  //   · 시동 OFF / 시험 종료 / 효과음 OFF(#mkSfx) → 0.22s 페이드아웃 후 정지. TTS·돌발·릴레이음과 볼륨 밸런스 일치
+  const ENG = { running: false, master: null, oscs: [], log: [], starts: 0, stops: 0, crankAt: 0, idleAt: 0, idleGain: null, idleOsc: null, idleOsc2: null };
+  function recEng(type, detail) {
+    ENG.log.push({ type: type, t: Math.round(performance.now()), detail: detail || '' });
+    if (ENG.log.length > 90) ENG.log.shift();
+    recordSfx(type, 0, 0);
+  }
+  function engineCleanupNodes() {
+    if (!ENG.master || !audioCtx) return;
+    try {
+      const c = audioCtx, now = c.currentTime, g = ENG.master.gain, m = ENG.master;
+      g.cancelScheduledValues(now);
+      g.setValueAtTime(Math.max(0.0001, g.value), now);
+      g.linearRampToValueAtTime(0.0001, now + 0.22);
+      ENG.oscs.slice().forEach((o) => { try { o.stop(now + 0.3); } catch (e) { /* ignore */ } });
+      setTimeout(() => { try { m.disconnect(); } catch (e) { /* ignore */ } }, 430);
+    } catch (e) { /* ignore */ }
+    ENG.master = null; ENG.oscs = []; ENG.idleGain = null; ENG.idleOsc = null; ENG.idleOsc2 = null;
+  }
+  function engineScheduleStart(c, t0) {
+    // 1) 스타터 크랭킹 — 3번의 '끼릭' 펄스 (빠른 스타터 톱니 + 짧은 냐지 + 20ms 클릭)
+    for (let i = 0; i < 3; i++) {
+      const st = t0 + i * 0.2;
+      const o = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(112, st); o.frequency.linearRampToValueAtTime(138, st + 0.06); o.frequency.linearRampToValueAtTime(96, st + 0.17);
+      lp.type = 'lowpass'; lp.frequency.setValueAtTime(640, st);
+      g.gain.setValueAtTime(0.0008, st); g.gain.linearRampToValueAtTime(0.10, st + 0.025); g.gain.exponentialRampToValueAtTime(0.0009, st + 0.18);
+      o.connect(lp); lp.connect(g); g.connect(ENG.master); o.start(st); o.stop(st + 0.2); ENG.oscs.push(o);
+      try {
+        const nb = c.createBuffer(1, Math.floor(c.sampleRate * 0.03), c.sampleRate), d = nb.getChannelData(0);
+        for (let k = 0; k < d.length; k++) d[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / d.length, 2.4);
+        const src = c.createBufferSource(); src.buffer = nb; const ng = c.createGain(); ng.gain.value = 0.06;
+        src.connect(ng); ng.connect(ENG.master); src.start(st);
+      } catch (e) { /* ignore */ }
+    }
+    // 2) 점화 '부릉~' — 저주파가 44→142Hz로 솟구쳤다가 74Hz로 가라앉으며 냐지 하며 거린다
+    const ig = t0 + 0.66;
+    const o2 = c.createOscillator(), g2 = c.createGain(), lp2 = c.createBiquadFilter();
+    o2.type = 'sawtooth';
+    o2.frequency.setValueAtTime(44, ig); o2.frequency.exponentialRampToValueAtTime(142, ig + 0.14); o2.frequency.exponentialRampToValueAtTime(74, ig + 0.5);
+    lp2.type = 'lowpass'; lp2.frequency.setValueAtTime(300, ig); lp2.frequency.linearRampToValueAtTime(540, ig + 0.15); lp2.frequency.linearRampToValueAtTime(220, ig + 0.55);
+    g2.gain.setValueAtTime(0.0008, ig); g2.gain.linearRampToValueAtTime(0.16, ig + 0.03); g2.gain.exponentialRampToValueAtTime(0.05, ig + 0.55); g2.gain.exponentialRampToValueAtTime(0.0008, ig + 0.62);
+    o2.connect(lp2); lp2.connect(g2); g2.connect(ENG.master); o2.start(ig); o2.stop(ig + 0.64); ENG.oscs.push(o2);
+    // 3) 아이들링 — 은은한 저주파 험(54Hz 기저 + 108Hz 배음 + 11Hz LFO 미세 출로임)
+    const idleT = ig + 0.42;
+    const io = c.createOscillator(), io2 = c.createOscillator(), ioG = c.createGain(), ilp = c.createBiquadFilter(), lfo = c.createOscillator(), lg = c.createGain();
+    io.type = 'sawtooth'; io.frequency.setValueAtTime(54, idleT);
+    io2.type = 'triangle'; io2.frequency.setValueAtTime(108, idleT);
+    ilp.type = 'lowpass'; ilp.frequency.setValueAtTime(240, idleT);
+    ioG.gain.setValueAtTime(0.0001, idleT); ioG.gain.linearRampToValueAtTime(0.045, idleT + 0.35);
+    lfo.type = 'sine'; lfo.frequency.setValueAtTime(11, idleT); lg.gain.setValueAtTime(0.012, idleT);
+    lfo.connect(lg); lg.connect(ioG.gain);
+    io.connect(ilp); io2.connect(ilp); ilp.connect(ioG); ioG.connect(ENG.master);
+    io.start(idleT); io2.start(idleT); lfo.start(idleT);
+    ENG.oscs.push(io, io2, lfo);
+    ENG.idleGain = ioG; ENG.idleOsc = io; ENG.idleOsc2 = io2; ENG.idleAt = idleT;
+  }
+  function engineStartSound() {
+    ENG.starts++; ENG.crankAt = Math.round(performance.now());
+    recEng('crank', 'starts=' + ENG.starts); recEng('ignite', ''); recEng('idleStart', '');
+    const c = ensureAudioCtx();
+    if (!c) return;
+    try {
+      engineCleanupNodes();
+      const master = c.createGain(); master.gain.value = 0.9; master.connect(c.destination);
+      ENG.master = master; ENG.oscs = [];
+      engineScheduleStart(c, c.currentTime + 0.03);
+    } catch (e) { /* ignore */ }
+  }
+  function engineStopSound(reason) {
+    ENG.stops++; recEng('idleStop', reason || '');
+    engineCleanupNodes();
+  }
+  function syncEngineSound() {
+    const want = !!(S.engineOn && !S.testOver && !SFX.muted);
+    if (want && !ENG.running) { ENG.running = true; engineStartSound(); }
+    else if (!want && ENG.running) { ENG.running = false; engineStopSound(S.testOver ? 'testOver' : (SFX.muted ? 'muted' : 'off')); }
+    // 아이들링 음량·음높이를 회전수에 맞춰 살짝 변화(주행·가속 시 자연스럽게) — 점화·램프업이 끝난 뒤부터
+    if (ENG.running && ENG.master && audioCtx && ENG.idleGain && audioCtx.currentTime >= ENG.idleAt + 0.4) {
+      try {
+        const now = audioCtx.currentTime, rpmN = clamp((S.rpm - 800) / 1400, 0, 1.2);
+        ENG.idleGain.gain.setTargetAtTime(0.040 + 0.030 * rpmN, now, 0.12);
+        if (ENG.idleOsc) ENG.idleOsc.frequency.setTargetAtTime(54 + 34 * rpmN, now, 0.12);
+        if (ENG.idleOsc2) ENG.idleOsc2.frequency.setTargetAtTime(108 + 68 * rpmN, now, 0.12);
+      } catch (e) { /* ignore */ }
+    }
+  }
+
   // TTS: utterance.onend(재생 완료)가 올 때까지 다음 단계로 넘어가지 않는다.
   //  · utterance 전역 참조 배열 유지(모바일 브라우저 GC로 중간에 끊기는 현상 방지)
   //  · 재생 중 주기적으로 resume() (안드로이드 크롬 문장 중간 멈춤 방지)
@@ -4157,7 +4690,7 @@
     M.speechPending = false; M.speechMode = 'timer';
     if (M.cur.type === 'say') {
       M.phase = 'say'; M.phaseT0 = t; M.phaseDur = M.cur.dur;
-      mkShowBanner(M.cur.text, 'info');
+      mkShowBanner('기기조작 · 안내', 'info');   // v9.3: 상단 바는 키워드만 — 음성 대본(전문)은 아래 기기조작 패널 한 곳에만
       // v5: TTS가 실제로 재생을 시작하면 onend(완료) 전에는 절대 다음으로 넘어가지 않는다
       if (M.tts) {
         const ok = speak(M.cur.text, () => mkSpeechEnded(M, 'say'));
@@ -4166,7 +4699,7 @@
     } else {
       M.phase = 'instr'; M.phaseT0 = t; M.phaseDur = M.cur.dur;
       if (M.cur.kind === 'gear') M.gearD = false;
-      mkShowBanner('지시 · ' + M.cur.instr, 'info');
+      mkShowBanner('기기조작 · ' + M.cur.label, 'info');
       beep(640, 0.07);
       if (M.tts) {
         const ok = speak(M.cur.instr, () => mkSpeechEnded(M, 'instr'));
@@ -4274,6 +4807,11 @@
     off: '🔊 삑! 이제 방향지시등을 끄세요',
     done: '출발 완료! 경사로 구간으로 이동하세요',
   };
+  // v9.3: 상단 바에는 단계 키워드만 (전문은 출발 순서 패널 한 곳에만)
+  const DEP_SHORT = {
+    pbrake: '① 주차브레이크 해제', gear: '② 기어 D', light: '③ 좌측 방향지시등',
+    go: '④ 출발', off: '⑤ 방향지시등 끄기', done: '완료',
+  };
   function setFlow(flow) {
     if (document.body.dataset.flow !== flow) document.body.dataset.flow = flow;
   }
@@ -4282,7 +4820,7 @@
     if (D.active || D.done) return;
     D.active = true; D.beeped = false; D.done = false; D.step = 'pbrake'; D.beepAt = 0; D.warnAt = -9;
     setFlow('dep');
-    mkShowBanner(DEP_MSG.pbrake, 'info');
+    mkShowBanner('출발 · ' + DEP_SHORT.pbrake, 'info');
     beep(760, 0.08);
     if (S.mk.tts) speakNote('출발하세요. 브레이크를 밟은 채 주차브레이크를 풀고, 기어를 드라이브에 넣고, 왼쪽 방향지시등을 켠 뒤 출발하세요.');
     updateDepHud(t, true);
@@ -4328,15 +4866,15 @@
     }
     if (D.step === 'pbrake' && !S.pbrake) {
       D.step = 'gear'; beep(880, 0.06);
-      mkShowBanner(DEP_MSG.gear, 'info');
+      mkShowBanner('출발 · ' + DEP_SHORT.gear, 'info');
     }
     if (D.step === 'gear' && S.gear === 'D') {
       D.step = 'light'; beep(880, 0.06);
-      mkShowBanner(DEP_MSG.light, 'info');
+      mkShowBanner('출발 · ' + DEP_SHORT.light, 'info');
     }
     if (D.step === 'light' && S.blinker === 'left') {
       D.step = 'go'; beep(880, 0.06);
-      mkShowBanner(DEP_MSG.go, 'info');
+      mkShowBanner('출발 · ' + DEP_SHORT.go, 'info');
       if (S.mk.tts) speakNote('출발하세요.');
     }
     if (D.step === 'go') {
@@ -4344,7 +4882,7 @@
       if (S.started || moved >= 4.0) {
         D.step = 'off'; D.beeped = true; D.beepAt = t;
         beepDepart();
-        mkShowBanner(DEP_MSG.off, 'ok');
+        mkShowBanner('출발 · ' + DEP_SHORT.off, 'ok');
         if (S.mk.tts) speakNote('삑! 이제 방향지시등을 끄세요.');
       }
     }
@@ -4352,7 +4890,7 @@
       if (S.blinker !== 'left') {
         D.done = true; D.step = 'done'; D.doneAt = t;
         beep(990, 0.09); setTimeout(() => beep(1320, 0.12), 100);
-        mkShowBanner(DEP_MSG.done, 'ok');
+        mkShowBanner('출발 완료', 'ok');
         setFlow('course');
         const keep = D;
         setTimeout(() => {
@@ -4401,7 +4939,7 @@
     setFlow('finish');
     renderDepHudMode('finish');
     beep(760, 0.08);
-    mkShowBanner('종료! ② 브레이크로 정지한 뒤 P 기어 + 주차브레이크', 'info');
+    mkShowBanner('종료 · 정지 후 P + 주차브레이크', 'info');
     if (S.mk.tts) speakNote('종료 구간을 통과했습니다. 정지한 뒤 기어를 파킹에 넣고 주차브레이크를 걸어 주세요.');
     updateFinishHud(t, true);
     layoutOverlays();
@@ -4410,7 +4948,7 @@
     const F = S.fin;
     F.step = 'broadcast'; F.broadT0 = tSim; F.broadDur = 2.4;
     beep(660, 0.1); setTimeout(() => beep(880, 0.1), 120); setTimeout(() => beep(1040, 0.16), 250);
-    mkShowBanner('③ 합격 방송 중… 안전벨트를 풀지 마세요!', 'ok');
+    mkShowBanner('종료 · ③ 합격 방송', 'ok');
     if (S.mk.tts) speakNote('확인되었습니다. 안전벨트를 풀지 마세요.');
   }
   function updateFinish(dt, t) {
@@ -4427,7 +4965,7 @@
       if (F.stopHold >= 0.4) {
         F.step = 'park'; F.parkT0 = t;
         beep(880, 0.06);
-        mkShowBanner('② 기어를 P(파킹)에 넣고 주차브레이크를 올리세요', 'info');
+        mkShowBanner('종료 · ② 기어 P + 주차브레이크', 'info');
       }
     } else if (F.step === 'park') {
       const okG = S.gear === 'P', okP = S.pbrake;
@@ -4503,7 +5041,7 @@
       if (el >= M.phaseDur) mkFailStep(t, '시간 초과');
     }
   }
-  const mkRef = { sig: '', count: '', bar: '', logSig: '', tts: '' };
+  const mkRef = { sig: '', count: '', bar: '', logSig: '', tts: '', sfx: '' };
   function mkHintFor(M) {
     const c = M.cur;
     if (M.done) return '주차브레이크 해제 → 기어 D → 좌측 방향지시등 → 출발';
@@ -4532,7 +5070,7 @@
       ratio = M.phaseDur > 0 ? rem / M.phaseDur : 0;
       urgent = rem <= 2.0;
     } else if (phase === 'gap') {
-      instr = M.lastMsg || (c ? c.instr : ''); state = '확인'; unit = ''; ratio = 0;
+      instr = c ? c.label : (M.lastMsg || ''); state = '확인'; unit = ''; ratio = 0;   // v9.3: 결과 문구는 상단 바에만, 패널은 항목명만
     } else if (phase === 'done') {
       instr = '기기조작 평가 완료 · 주차브레이크 해제 → 기어 D → 좌측 방향지시등 → 출발';
       state = '완료'; unit = ''; ratio = 1;
@@ -4577,6 +5115,12 @@
       mkRef.tts = ttsKey;
       els.mkTts.setAttribute('aria-pressed', M.tts ? 'true' : 'false');
       els.mkTts.textContent = M.tts ? '🔊 음성 ON' : '🔇 음성 OFF';
+    }
+    const sfxKey = SFX.muted ? '0' : '1';
+    if (els.mkSfx && (force || mkRef.sfx !== sfxKey)) {
+      mkRef.sfx = sfxKey;
+      els.mkSfx.setAttribute('aria-pressed', SFX.muted ? 'false' : 'true');
+      els.mkSfx.textContent = SFX.muted ? '🔇 효과 OFF' : '🔊 효과 ON';
     }
   }
 
@@ -4826,7 +5370,7 @@
           playAlarm();
           beep(920, 0.18); setTimeout(() => beep(920, 0.18), 230);
           speak('돌발 상황. 2초 이내에 정지하고 비상점멸등을 켜세요.');
-          setMsg('돌발 상황! 2초 이내 정지 → 정지 후 3초 내 비상점멸등', 'warn', 2600);
+          setMsg('돌발 · 2초 내 정지', 'warn', 2600);   // v9.3: 전문은 돌발 경고 오버레이·음성 한 곳에만
           if (S.prog.surprise === 'pending') S.prog.surprise = 'active';
         }
       }
@@ -4999,7 +5543,7 @@
     setFlow('boarding');
     updateBoardHud();
     layoutOverlays();
-    mkShowBanner('탑승시 6단계 — 카드를 눌러 하나씩 맞춰 보세요', 'info');
+    mkShowBanner('탑승시 6단계 (' + boardCount() + ' / 6)', 'info');
   }
   function boardStep(key) {
     const B = S.board;
@@ -5015,13 +5559,13 @@
     if (n >= 6) {
       B.allDone = true;
       if (els.bpSub) els.bpSub.textContent = '6가지 모두 완료! 아래 버튼을 누르거나 잠시 후 기기조작 및 출발이 시작됩니다.';
-      mkShowBanner('탑승 준비 완료! 기기조작 및 출발을 시작합니다', 'ok');
+      mkShowBanner('탑승 완료 → 기기조작 시작', 'ok');
       beep(1040, 0.1); setTimeout(() => beep(1320, 0.12), 110);
       if (S.mk.tts) speakNote('탑승 준비가 끝났습니다. 기기조작을 시작합니다.');
       clearTimeout(boardStep.autoT);
       boardStep.autoT = setTimeout(() => { if (S.board.active && S.board.allDone) finishBoarding(); }, 1500);
     } else {
-      mkShowBanner('✓ ' + (s ? s.name : '') + ' 완료 (' + n + ' / 6)', 'ok');
+      mkShowBanner('탑승 ' + n + '/6 · ' + (s ? s.name : '') + ' ✓', 'ok');
     }
   }
   function startMkClock() {
@@ -5277,6 +5821,8 @@
     showIntroPopup();
   }
   function handleOrientationChange() {
+    // v9.3: 창이 실제로 가로가 되면 CSS 강제 회전은 자동 해제
+    if (FORCE.on && window.innerWidth > window.innerHeight) setForceLandscape(false);
     // 가로로 회전하면 가로모드 안내 즉시 자동 닫힘 → 이어서 튜토리얼 팝업
     if (!isPortraitView() && UI.rotateVisible) hideRotatePrompt(true);
     else if (isPortraitView() && !UI.rotateVisible && !UI.rotateDismissed && !S.intro.done && !S.intro.popupShown && !coach.active && els.tutModal.hidden) {
@@ -5381,6 +5927,10 @@
     sbRef.scoreStr = ''; sbRef.totStr = ''; sbRef.curStr = ''; sbRef.violStr = ''; sbRef.dedStr = ''; sbRef.penSig = ''; sbRef.gridSig = ''; sbRef.tileSig = ''; sbRef.pole = ''; sbRef.missionKey = ''; sbRef.missionIdx = null; sbRef.missionStart = 0; sbRef.stripSig = '';
     ttsStop();
     syncRelaySound();
+    // v9.3: 시동·진동 상태 초기화
+    VIB.kick = 0; VIB.amp = 0; VIB.ox = 0; VIB.oy = 0; VIB.roll = 0;
+    if (cockpit) { cockpit.position.x = 0; cockpit.position.y = 0; }
+    if (ENG.running) { ENG.running = false; engineStopSound('reset'); }
     if (UI.rotateVisible) hideRotatePrompt(false);
     if (els.penToast) { els.penToast.hidden = true; els.penToast.classList.remove('show'); }
     updatePanel(); drawCluster(0, true); updateScoreBoard(0, true); updateStripStates(true); drawMiniMap();
@@ -5437,11 +5987,21 @@
     // 스티어링 휠
     if (wheelGrp) wheelGrp.rotation.z = -S.steer * 7.6;
 
-    // 와이퍼
-    if (S.wiper) S.wiperPhase = (S.wiperPhase + dt * 1.15) % 1;
-    const rest = 0.02, sweepMax = 1.72;
-    const target = S.wiper ? rest + sweepMax * (0.5 - 0.5 * Math.cos(S.wiperPhase * Math.PI * 2)) : rest;
-    S.wiperAngle += (target - S.wiperAngle) * Math.min(1, dt * (S.wiper ? 22 : 12));
+    // 와이퍼 (v9.3: 대기 위치 = 유리창 맨 아래 카울 안쪽 / INT·LO·HI 작동할 때만 올라와 닦고 다시 내려온다)
+    if (S.wiper) {
+      const lvl = clamp(S.wiperLevel | 0, 1, 3);
+      const rate = lvl === 1 ? 1 / 2.0 : (lvl === 2 ? 1.0 : 1.45);      // INT 간헐 2초 주기 · LO · HI
+      S.wiperPhase = (S.wiperPhase + dt * rate) % 1;
+    }
+    const rest = -0.15, sweepMax = 1.86;
+    let cyc = 0;
+    if (S.wiper && S.wiperLevel > 0) {
+      if (S.wiperLevel === 1) cyc = S.wiperPhase < 0.3 ? 0.5 - 0.5 * Math.cos(S.wiperPhase / 0.3 * Math.PI * 2) : 0;
+      else cyc = 0.5 - 0.5 * Math.cos(S.wiperPhase * Math.PI * 2);
+    }
+    const target = rest + sweepMax * cyc;
+    S.wiperAngle += (target - S.wiperAngle) * Math.min(1, dt * (S.wiper ? 24 : 14));
+    S.wiperRest = rest;
     if (wiperSweepL) {
       wiperSweepL.rotation.z = S.wiperAngle; wiperSweepR.rotation.z = S.wiperAngle + 0.025;
       const prog = clamp((S.wiperAngle - rest) / sweepMax, 0, 1);
@@ -5481,7 +6041,25 @@
       camera.fov = DBG_CAM.fov; camera.updateProjectionMatrix();
       cockpit.visible = false;
       [poolLowL, poolLowR, poolHighL, poolHighR, poolHighC, poolParkL, poolParkR].forEach((p) => { if (p) p.visible = false; });
-    } else { camera.up.set(0, 1, 0); cockpit.visible = true; }
+    } else {
+      camera.up.set(0, 1, 0); cockpit.visible = true;
+      // v9.3: 시동 순간 0.6초 '덜덜' 킥 → 아이들링 중 아주 미세한 잔진동 (카메라·운전석·대시보드가 함께 떨림)
+      const vibOn = S.engineOn && !S.testOver;
+      const tAmp = vibOn ? (0.0006 + 0.0007 * clamp(S.rpm / 1500, 0, 1.4)) : 0;
+      VIB.amp += (tAmp - VIB.amp) * Math.min(1, dt * (vibOn ? 8 : 5));
+      if (VIB.kick > 0) VIB.kick = Math.max(0, VIB.kick - dt / 0.62);
+      const kickAmp = VIB.kick * VIB.kick * 0.011;
+      const tot = VIB.amp + kickAmp;
+      const w2 = t * Math.PI * 2;
+      VIB.oy = Math.sin(w2 * 27) * tot + Math.sin(w2 * 43 + 1.1) * tot * 0.35;
+      VIB.ox = Math.sin(w2 * 24 + 0.6) * tot * 0.62;
+      VIB.roll = Math.sin(w2 * 21 + 0.4) * tot * 0.24;
+      if (tot > 0.000001) {
+        camera.position.x += VIB.ox; camera.position.y += VIB.oy;
+        camera.rotation.z += VIB.roll;
+        if (cockpit) { cockpit.position.x = VIB.ox * 0.5; cockpit.position.y = VIB.oy * 0.55; }
+      } else if (cockpit && (cockpit.position.x !== 0 || cockpit.position.y !== 0)) { cockpit.position.x = 0; cockpit.position.y = 0; }
+    }
   }
 
   // ───────────────────────── v9.2: 양쪽 사이드미러 실시간 3D 뷰 (뒷바퀴·연석·구획선) ─────────────────────────
@@ -5675,6 +6253,8 @@
     if (S.engineOn) {
       if (!S.started) S.elapsed = 0;
       S.rpm = 900;
+      VIB.kick = 1;                                  // v9.3: 시동 순간 '덜덜' 킥 + 크랭킹·부릉~ 사운드
+      ENG.running = false;                           // 다음 프레임 syncEngineSound가 시작음을 스케줄
       updatePanel();
       if (!M.done && M.phase === 'timer' && M.cur && M.cur.kind === 'engine') { mkPassStep(tSim, '시동 ON'); return; }
       setMsg('시동 ON · 주차브레이크 해제 → 기어 D → 좌측 방향지시등 → 출발', 'ok', 3200);
@@ -5840,6 +6420,12 @@
   if (els.rotateStay) {
     bindTap(els.rotateStay, () => { UI.rotateDismissed = true; hideRotatePrompt(true); });
   }
+  if (els.rotateNow) {
+    bindTap(els.rotateNow, () => { rotateToLandscape(); });
+  }
+  if (els.rotateExit) {
+    bindTap(els.rotateExit, () => { exitForceLandscape(); });
+  }
 
   function trySetGear(g) {
     if (S.gear === g) return;
@@ -5895,8 +6481,14 @@
   bindHold(els.btnBrake, 'brake');
 
   // 조향(좌우 버튼 + 드래그)
+  // v9.3: CSS 강제 가로(90° 회전)에서도 히트가 정확하도록 실제 히트 요소(elementFromPoint)로 좌/우 판정
   function steerFromEvent(e) {
+    const pick = (t) => (t && t.closest) ? t.closest('#steerL,#steerR') : null;
+    let b = pick(e.target);
+    if (!b && typeof e.clientX === 'number') { try { b = pick(document.elementFromPoint(e.clientX, e.clientY)); } catch (err) { /* ignore */ } }
+    if (b) return b.id === 'steerL' ? -1 : 1;
     const r = els.steerWrap.getBoundingClientRect();
+    if (FORCE.on) return e.clientY < r.top + r.height / 2 ? -1 : 1;   // 회전: 내부 좌/우 = 뷰포트 상/하
     return e.clientX < r.left + r.width / 2 ? -1 : 1;
   }
   function paintSteer() {
@@ -5920,6 +6512,11 @@
 
   // ───────────────────────── v6: 레버 스와이프 제스처 (Pointer Events) ─────────────────────────
   const SWIPE_TH = 24, TAP_MAX_DIST = 10, TAP_MAX_MS = 400;
+  // v9.3: CSS 강제 가로(90° 회전)일 때 뷰포트 좌표 증분 → 앱 내부 좌표 증분 (rotate(90deg): 내부 +x=뷰포트 +y, 내부 +y=뷰포트 −x)
+  function rotDelta(dx, dy) {
+    if (!FORCE.on) return [dx, dy];
+    return [dy, -dx];
+  }
   function lvAct(side, act) {
     if (!act) return;
     if (side === 'L') {
@@ -5970,14 +6567,15 @@
     });
     el.addEventListener('pointermove', (e) => {
       if (pad.pid !== e.pointerId) return;
-      preview(e.clientX - pad.x0, e.clientY - pad.y0);
+      const dd = rotDelta(e.clientX - pad.x0, e.clientY - pad.y0);
+      preview(dd[0], dd[1]);
       if (e.cancelable) e.preventDefault();
     });
     const finish = (e, cancelled) => {
       if (pad.pid !== e.pointerId) return;
       pad.pid = null;
-      const dx = (typeof e.clientX === 'number' ? e.clientX : pad.x0) - pad.x0;
-      const dy = (typeof e.clientY === 'number' ? e.clientY : pad.y0) - pad.y0;
+      const dd = rotDelta((typeof e.clientX === 'number' ? e.clientX : pad.x0) - pad.x0, (typeof e.clientY === 'number' ? e.clientY : pad.y0) - pad.y0);
+      const dx = dd[0], dy = dd[1];
       const ms = performance.now() - pad.t0;
       const zone = pad.zone;
       pad.zone = null; pad.zoneLabel = '';
@@ -6146,6 +6744,14 @@
     updateMkHud(tSim, true);
     els.mkTts.blur();
   });
+  // v9.3: 효과음(시동·깜빡이 릴레이·돌발 경보·삑) ON/OFF 토글 — 시동·아이들링 소리도 연동
+  if (els.mkSfx) els.mkSfx.addEventListener('click', () => {
+    SFX.muted = !SFX.muted;
+    try { localStorage.setItem('unni_sim_sfx', SFX.muted ? '0' : '1'); } catch (e) { /* ignore */ }
+    if (!SFX.muted) { audioUnlock(); beep(880, 0.08); }
+    updateMkHud(tSim, true);
+    els.mkSfx.blur();
+  });
 
   // v5: 탑승시 카드 · 튜토리얼 · 7개 항목 드로어 (v9.2: pointerdown 즉시 반응)
   Object.keys(bpCards).forEach((k) => {
@@ -6214,6 +6820,7 @@
     }
     updateVisuals(dt, tSim);
     syncRelaySound();
+    syncEngineSound();
 
     if (tSim - lastClusterDraw > 0.06) { lastClusterDraw = tSim; drawCluster(tSim); }
     if (tSim - lastScoreDraw > 0.1) { lastScoreDraw = tSim; updateScoreBoard(tSim); }
@@ -6250,7 +6857,17 @@
         engineOn: S.engineOn, gear: S.gear, belt: S.belt, lights: S.lights, blinker: S.blinker, hazard: S.hazard,
         pbrake: S.pbrake, wiper: S.wiper, wiperLevel: S.wiperLevel, view: S.view, speed: S.speed, kmh: Math.abs(S.speed) * 3.6, steer: S.steer,
         x: S.carX, z: S.carZ, yaw: S.yaw, carY: S.carY, elapsed: S.elapsed, score: S.score, rpm: S.rpm,
-        wiperAngle: S.wiperAngle, wheelRot: wheelGrp ? wheelGrp.rotation.z : 0,
+        wiperAngle: S.wiperAngle, wiperRest: S.wiperRest, wiperLevelNow: S.wiperLevel, wheelRot: wheelGrp ? wheelGrp.rotation.z : 0,
+        wiperPivot: (wiperSweepL && wiperSweepL.parent) ? [wiperSweepL.parent.position.x, wiperSweepL.parent.position.y, wiperSweepL.parent.position.z] : null,
+        glassBottomY: 1.245 - 0.32 * Math.cos(0.52), glassBottomZ: -0.843 - 0.32 * Math.sin(0.52),
+        // v9.3
+        vib: { amp: VIB.amp, kick: VIB.kick, ox: VIB.ox, oy: VIB.oy, roll: VIB.roll,
+          camOffset: [camera.position.x - CAM.pos.x, camera.position.y - CAM.pos.y, camera.position.z - CAM.pos.z],
+          camBase: CAM.pos.toArray() },
+        rotate: { forced: FORCE.on, by: FORCE.by, fs: FORCE.fs, lock: FORCE.lock, tries: FORCE.tries, tried: UI.rotateTried, dismissed: UI.rotateDismissed },
+        hazardBtn: (function () { const b = document.getElementById('hazardBtn'); if (!b) return null; const r = b.getBoundingClientRect(); return { inPanel: !!(b.closest && b.closest('#panel')), on: b.classList.contains('on'), lit: b.classList.contains('lit'), pressed: b.getAttribute('aria-pressed'), text: b.textContent.replace(/\s+/g, ' ').trim() }; })(),
+        panelBtns: Array.prototype.map.call(document.querySelectorAll('#panel .pb'), (b) => b.dataset.act),
+        creep: { F: CAR.creepF, R: CAR.creepR, kmhF: Math.round(CAR.creepF * 36) / 10, kmhR: Math.round(CAR.creepR * 36) / 10 },
         banner: els.bannerText.textContent, tone: els.banner.dataset.tone,
         renders: renderCount, drawCalls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
         fov: camera.fov, camPos: camera.position.toArray(), brake: S.brake, throttle: S.throttle,
@@ -6298,12 +6915,23 @@
         logCount: SFX.log.length, log: SFX.log.slice(-16), unlocked: SFX.unlocked, unlockCalls: SFX.unlockCalls,
         ctxState: audioCtx ? audioCtx.state : 'none', startedAt: SFX.startedAt, stoppedAt: SFX.stoppedAt };
     },
+    engine() {
+      return { running: ENG.running, starts: ENG.starts, stops: ENG.stops, muted: SFX.muted, crankAt: ENG.crankAt, idleAt: ENG.idleAt,
+        masterGain: ENG.master && audioCtx ? Math.round(ENG.master.gain.value * 1000) / 1000 : 0,
+        idleGain: ENG.idleGain ? Math.round(ENG.idleGain.gain.value * 1000) / 1000 : 0,
+        oscs: ENG.oscs.length, log: ENG.log.slice(-24), ctxState: audioCtx ? audioCtx.state : 'none' };
+    },
     glError() { try { return renderer.getContext().getError(); } catch (e) { return -1; } },
     mirrors() { return { enabled: MIR.enabled, boxes: JSON.parse(JSON.stringify(MIR.boxes)),
       L: mirrorCamL ? { pos: mirrorCamL.position.toArray(), fov: mirrorCamL.fov, layers: mirrorCamL.layers.mask } : null,
       R: mirrorCamR ? { pos: mirrorCamR.position.toArray(), fov: mirrorCamR.fov, layers: mirrorCamR.layers.mask } : null,
       renderCount: renderCount, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles } },
     toggleMirrors(on) { MIR.enabled = on === undefined ? !MIR.enabled : !!on; updateMirrorBoxes(); return MIR.enabled; },
+    // v9.3: 가로 전환/해제 · 효과음 토글 API (검증용이자 사용자 버튼과 동일 경로)
+    rotateNow() { rotateToLandscape(); return true; },
+    forceLandscape(on) { return setForceLandscape(on === undefined ? !FORCE.on : on, 'api'); },
+    rotateExit() { exitForceLandscape(); return FORCE.on; },
+    toggleSfx() { SFX.muted = !SFX.muted; try { localStorage.setItem('unni_sim_sfx', SFX.muted ? '0' : '1'); } catch (e) { /* ignore */ } updateMkHud(tSim, true); return SFX.muted; },
     toggleScoreboard(on) { els.scoreBoard.classList.toggle('collapsed', on === undefined ? !els.scoreBoard.classList.contains('collapsed') : !on); syncSbToggle(); layoutOverlays(); return !els.scoreBoard.classList.contains('collapsed'); },
     penaltyTest(pts, label) { const id = 'dbg_' + (S.events.length + 1) + '_' + Math.round(performance.now()); return penalize(id, pts || 5, label || '테스트 감점'); },
     forceStrip() { updateStripStates(true); return stripStates(); },
@@ -6389,7 +7017,9 @@
         downPct: (rampHeight(R.xTopEnd, 30.5) - rampHeight(R.xEnd + 0.01, 30.5)) / R.downLen * 100,
         topLen: R.xTopEnd - R.xTop, upLen: R.upLen, downLen: R.downLen,
         corners: COURSE.corners.length, cornerB: COURSE.corners.filter((c) => c.b).length, curbs: COURSE.curbs.length, signals: COURSE.signals.length,
-        stopLines: COURSE.stopLines.length, crosswalks: COURSE.crosswalks.length, junctions: COURSE.junctions.length,
+        stopLines: COURSE.stopLines.length, stopLineList: COURSE.stopLines.map((s) => s.slice()), crosswalks: COURSE.crosswalks.length, junctions: COURSE.junctions.length,
+        arrows: ROAD_ARROWS.length, arrowsList: ROAD_ARROWS.map((a) => ({ kind: a.kind, x: a.x, z: a.z, ry: a.ry, w: a.w, d: a.d, tone: a.tone })),
+        arcEdges: COURSE.corners.filter((c) => c.edge).length, rampStopLineX: COURSE.ramp.stopLineX, rampStopLineW: COURSE.ramp.stopLineW,
         surprise: COURSE.surprise, bayCenters: [bayCenter(0)], bayCz: P.bayCz, bayLines: COURSE.bayLines.length, rects: COURSE.rects.map((r) => r.id),
         signalPoles: COURSE.signals.map((j) => j.poles.length), headCount: SIG_HEADS.length,
       };
