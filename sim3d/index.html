@@ -1137,6 +1137,24 @@
   body.forceland #turnTut .tt-fig {margin-top:3px;height:72px}
   body.forceland #turnTut .tt-fig svg {height:72px}
   body.forceland #turnTut .tt-ok {min-height:30px;font-size:12.5px;margin-top:6px;border-radius:10px}
+  body.forceland #resultModal {padding:6px}
+  body.forceland .result-card {display:flex;flex-direction:column;width:min(560px,100%);max-height:100%;overflow:hidden;
+      padding:9px 14px 9px;border-radius:16px}
+  body.forceland .result-card>* {flex:none}
+  body.forceland .result-badge {font-size:10px;padding:2px 9px;letter-spacing:.1em}
+  body.forceland #resultTitle {margin:3px 0 0;font-size:18px;line-height:1.15}
+  body.forceland .result-score {margin:1px 0 0;gap:5px}
+  body.forceland .result-score span {font-size:11px}
+  body.forceland .result-score b {font-size:34px}
+  body.forceland .result-score small {font-size:12px}
+  body.forceland .result-meta {font-size:11px}
+  body.forceland .result-meta b {font-size:12px}
+  body.forceland .result-sub {margin-top:2px;font-size:11px;line-height:1.25}
+  body.forceland .result-list-title {margin:5px 0 3px;font-size:9.5px}
+  body.forceland #resultList {flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;gap:3px;padding-right:2px}
+  body.forceland #resultList li {padding:4px 8px;font-size:11px;border-radius:8px;line-height:1.25}
+  body.forceland #resultList li b {font-size:11.5px}
+  body.forceland #btnRetry {margin-top:7px;height:36px;border-radius:11px;font-size:13.5px}
 
 </style>
 <style>
@@ -1454,6 +1472,30 @@
     #turnTut .tt-ok{min-height:30px;font-size:12.5px;margin-top:6px;border-radius:10px}
   }
 </style>
+<style id="v943Style">
+  /* ═════════════════ v9.4.3: 합격/결과 팝업(#resultModal) 컴팩트 — 가로·강제가로에서 '다시 연습하기' 버튼까지 통째로 보이게 ═════════════════ */
+  /* 가로(짧은 높이)에서는 카드를 flex 열로 두고, 위(배지·제목·점수·요약)와 아래 버튼은 고정·감점 내역 리스트만 내부 스크롤 */
+  @media (max-height:430px) and (orientation:landscape){
+    #resultModal{padding:6px}
+    .result-card{display:flex;flex-direction:column;width:min(560px,100%);max-height:100%;overflow:hidden;
+      padding:9px 14px 9px;border-radius:16px}
+    .result-card>*{flex:none}
+    .result-badge{font-size:10px;padding:2px 9px;letter-spacing:.1em}
+    #resultTitle{margin:3px 0 0;font-size:18px;line-height:1.15}
+    .result-score{margin:1px 0 0;gap:5px}
+    .result-score span{font-size:11px}
+    .result-score b{font-size:34px}
+    .result-score small{font-size:12px}
+    .result-meta{font-size:11px}
+    .result-meta b{font-size:12px}
+    .result-sub{margin-top:2px;font-size:11px;line-height:1.25}
+    .result-list-title{margin:5px 0 3px;font-size:9.5px}
+    #resultList{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;gap:3px;padding-right:2px}
+    #resultList li{padding:4px 8px;font-size:11px;border-radius:8px;line-height:1.25}
+    #resultList li b{font-size:11.5px}
+    #btnRetry{margin-top:7px;height:36px;border-radius:11px;font-size:13.5px}
+  }
+</style>
 </head>
 <body data-flow="intro">
 <div id="app">
@@ -1632,11 +1674,7 @@
       <span class="eng-tx"><b>시동</b><i class="st">OFF</i></span>
     </button>
 
-    <!-- v9.4 ⑥: 직각주차 '어깨선 기준점' 가이드 — 직각주차 구간에서만 표시(탑승·일반 주행 숨김) -->
-    <div id="shoulderGuide" hidden aria-live="polite" aria-label="직각주차 어깨선 기준점 가이드">
-      <div class="sg-top"><span class="sg-dot" aria-hidden="true"></span><span class="sg-k" id="sgLabel">어깨선까지 0.0m</span><button type="button" id="sgToggle" class="sg-tog" aria-pressed="true" aria-label="어깨선 가이드 보기 또는 숨기기">숨기기</button></div>
-      <div class="sg-hint" id="sgHint">왼쪽 창 어깨선을 노란 선에 맞춰 정지</div>
-    </div>
+    <!-- v9.4.3 6-A: 직각주차 '어깨선 기준점' 가이드 패널(#shoulderGuide) 삭제 — 주PD 님 지시 -->
 
     <!-- v9.4.2 ⑤: 직각주차 전용 확대 탑뷰(2D) — 직각주차 구간 진입 시 자동 표시 · 접기/펼치기 -->
     <div id="parkZoom" hidden aria-label="직각주차 확대 탑뷰">
@@ -1900,7 +1938,7 @@
   // v9.1 · 실제 장내기능시험장 표준 도면 — 사각 외곽도로 + 십자 내부도로 = 4개 녹색 섬 + 정가운데 4거리 신호교차로 1곳
   //   도로 중심선: 상단 z=−36 · 중앙 z=0 · 하단 z=+29 (가로 3줄) / 좌 x=−50 · 중앙 x=0 · 우 x=+50 (세로 3줄)
   // [별표 23] 1의2(1·2종 보통): 도로 7.0m(3.0m×2차로) · 중앙선 12cm 복선 · 가장자리선 ±3.0m · 연석 ±3.5m · 모퉁이 필렛 R=4.0m
-  //   좌상단 섬 안 ㅓ자 직각주차 포켓(v9.4 — 도로교통법 시행규칙 [별표 23] 1의2 직각주차코스 규격): 세로 직선 통로(폭 3.5m) + 왼쪽(서쪽) 가로 차고 1칸(3.0×5.8m·모퉁이 1.0m·확인선 후미 1m·120초)
+  //   좌상단 섬 안 ㅓ자 직각주차 포켓(v9.4 — 도로교통법 시행규칙 [별표 23] 1의2 직각주차코스 규격 · v9.4.3 6-B 확대): 세로 직선 통로(폭 4.2m) + 왼쪽(서쪽) 가로 차고 1칸(3.8×5.8m·모퉁이 1.0m·확인선 후미 1m·120초)
   //   주행 순서(도면 2의 ①~⑫): ① 하단 가로 출발 → ② 경사로(3초 정지)·하단 우측 모서리 좌회전 →
   //     ③ 우측 세로 북상·중앙 가로 좌회전 → 정가운데 신호교차로 직진 → ④ 좌상단 ㅓ자 통로 우회전(북) →
   //     ⑤ 통로 왼쪽 가로 차고로 후진 → 확인선·주차브레이크 → 전진 출차해 통로 남하 → 중앙 가로 우회전(서) →
@@ -1926,32 +1964,32 @@
     // ── ㅓ자 직각주차 포켓(좌상단 섬 안) — v9.4: 도로교통법 시행규칙 [별표 23] 1의2 직각주차코스 규격(2026-12-03 시행) 반영 ──
     //   법정 규격: ㄱ 폭(통로) 3.5m · ㄴ 차고의 폭 3.0m · ㄷ 차고의 길이 4.8m 이상(5.8m) · ㄹ 출입구 쪽 길이 4.8m 이상
     //              ㅁ 모퉁이의 반경 1.0m · ㅂ 확인선 간격 1.0m(차고 후미 겉테두리에서 1.0m 안쪽)
-    //   · 세로 직선 통로(줄기): 중앙 가로도로(z=0)에서 북쪽(−z)으로 곧장 뻗는 폭 3.5m 통로 (x −30.75…−27.25 · z −28.2…−3.5)
-    //   · 왼쪽(서쪽) 가로 차고 1칸: 통로 중간에서 왼쪽으로 수직으로 꺾여 튀어나온 차고 (폭 3.0m × 길이 5.8m · x −36.55…−30.75 · z −21.5…−18.5)
+    //   v9.4.3 6-B (주PD 님 지시): 모바일 터치 플레이성 우선으로 넓이 여유 확대 — 통로 폭 3.5 → 4.2m · 차고 폭 3.0 → 3.8m
+    //   · 세로 직선 통로(줄기): 중앙 가로도로(z=0)에서 북쪽(−z)으로 곧장 뻗는 폭 4.2m 통로 (x −31.1…−26.9 · z −28.2…−3.5)
+    //   · 왼쪽(서쪽) 가로 차고 1칸: 폭 3.8m × 길이 5.8m (x −36.9…−31.1 · z −21.9…−18.1)
     //   · 서쪽 후미에서 1.0m 안쪽 흰 확인선(15cm) — 뒷바퀴가 밟거나 지나가야 "확인되었습니다" + 주차브레이크 1초
-    //   · 통로의 차고 위쪽 여유 공간(6.7m)까지 올라가 정지 → 왼쪽 차고로 후진(차 중심 반경 4.3m 호 + 직선 2.85m)
+    //   · 통로의 차고 위쪽 여유 공간(6.3m)까지 올라가 정지 → 왼쪽 차고로 후진(차 중심 반경 4.3m 호 + 직선 3.2m)
     const PK = {
-      stemX0: -30.75, stemX1: -27.25, stemCx: -29.0, stemW: 3.5, stemZ0: -28.2, stemZ1: -HALF, stemL: 24.7,
-      bayX0: -36.55, bayX1: -30.75, bayL: 5.8,
-      bayZ0: -21.5, bayZ1: -18.5, bayW: 3.0, bayCz: -20.0,
-      confirmX: -35.55, confirmW: 0.15, confirmInset: 0.24, bayLineW: 0.12, bayLineInset: 0.12,
-      backX: -36.55, n: 1, limitSec: 120,
+      stemX0: -31.1, stemX1: -26.9, stemCx: -29.0, stemW: 4.2, stemZ0: -28.2, stemZ1: -HALF, stemL: 24.7,
+      bayX0: -36.9, bayX1: -31.1, bayL: 5.8,
+      bayZ0: -21.9, bayZ1: -18.1, bayW: 3.8, bayCz: -20.0,
+      confirmX: -35.9, confirmW: 0.15, confirmInset: 0.24, bayLineW: 0.12, bayLineInset: 0.12,
+      backX: -36.9, n: 1, limitSec: 120,
       // 후진 진입·출차 기준 기하(자동주행·힌트·검증 공용) — 이 시뮬 차량 모델은 차 중심 주변으로 회전(yawRate = v/L·tanδ)
       // → turnR 은 '차 중심 궤적 호 반경' (최소 회전반경 약 4.15m 보다 조금 큰 여유 반경)
-      turnR: 4.3, revStraight: 2.85,
+      turnR: 4.3, revStraight: 3.2,
       stopX: -28.4, stopZ: -24.3,            // 통로 위쪽 여유 공간 정지 자세(북향 · 통로 중심에서 동쪽 0.6m(오른쪽 붙임) · 앞범프가 흰 정지선 −25.2에 섬)
       revCx: -32.7, revCz: -24.3,            // 후진 호 중심(차 중심 기준 반경 4.3m · 정지 자세에서 호 시작)
-      parkCx: -34.25, parkCz: -20.0,         // 확인선 접촉 주차 자세(동향 · 뒷바퀴 축 x = 확인선 −35.55)
-      exitTurnX: -32.7, outX: -30.15,        // 출차 우회전 시작 x · 차고 완전 이탈 판정 x
-      enterX0: -37.05, enterX1: -26.95, enterZ0: -28.5, enterZ1: -3.6,
+      parkCx: -34.6, parkCz: -20.0,          // 확인선 접촉 주차 자세(동향 · 뒷바퀴 축 x = 확인선 −35.9)
+      exitTurnX: -32.7, outX: -30.5,         // 출차 우회전 시작 x · 차고 완전 이탈 판정 x
+      enterX0: -37.4, enterX1: -26.6, enterZ0: -28.5, enterZ1: -3.6,
       fillet: { top: 1.2, bay: 1.0, inner: 1.0, mouth: 1.5 },   // ㅓ자 포켓 모서리 필렛 반경(통로 끝·차고 후미·안쪽·통로 입구 — 안쪽 = 법정 모퉁이 반경 1.0m)
-      shoulderBack: 0.10,               // v9.4 ⑥: 어깨선 기준점 — 운전석 눈(차량 중심)에서 뒤쪽 0.10m · 왼쪽 창문 라인
-      shoulderZ: -24.2,                 // 어깨선 정렬 목표 z (= stopZ + shoulderBack)
-      shoulderTol: 0.35,                // 어깨선 정렬 허용 오차(± m · v9.4 값 유지 — 안내 호환)
-      // v9.4.2 ⑤(실주행 실측): 후진 풀조향 성공 정지구간 = dz [−0.16, +0.34] (약 50cm · 중심 dz +0.09)
-      //   → '정렬' 안내는 그 안쪽 dz [−0.12, +0.30]에서만(안내 뜨면 성공 보장 · 양옆 4cm 여유). 그보다 더 지나면 '지남'.
-      shoulderTolPast: 0.12,            // 어깨선을 지난 쪽(−) 허용 dz
-      shoulderTolAhead: 0.30,           // 어깨선에 닿기 전(+) 허용 dz
+      // v9.4.3 6-A: '어깨선' 기준점 마커·안내 패널 삭제(주PD 님 지시) — 아래 값은 호환용으로만 남김
+      shoulderBack: 0.10,
+      shoulderZ: -24.2,
+      shoulderTol: 0.35,
+      shoulderTolPast: 0.12,
+      shoulderTolAhead: 0.30,
       lineTol: 0.15,                    // 구획선 판정: 바퀴 중심이 구획선에서 0.15m 넘게 벗어나면 '구획선 벗어남' −10
     };
     const PR = PK.fillet;
@@ -2063,18 +2101,24 @@
       ['x', PK.bayZ1 - PK.bayLineInset, PK.bayX0 + PK.bayLineInset, PK.bayX1 - 0.05],
     ];
 
-    // ── 중앙선(황색 복선) 러닝 [axis, c, a0, a1] — 교차로 정지선·T자 합류·통로 입구에서 끊는다 ──
+    // ── 중앙선(황색 복선) 러닝 [axis, c, a0, a1] — v9.4.3: 직진 구간 끊김 연결 ──
     //   v9.4: 4개 외곽 L-코너는 직선 중앙선을 필렛 호 접점(반지름 FILLET+HALF=7.5m)까지 그대로 잇고,
     //         centerArcs 의 90° 원호(노란 복선 2줄)가 가로·세로 직선 중앙선 끝을 매끄럽게 연결한다(짤림·겹침·각짐 0).
+    //   v9.4.3 (주PD 님 제보 "직진 실선중앙선이 끊긴 곳"):
+    //     · T자 합류 — 통과 도로(직진하는 길)의 중앙선은 직선 그대로 연속으로 잇는다. 곁길(합류하는 길) 중앙선만 통과 도로 가장자리에서 멈춘다.
+    //       (좌·우 세로도로의 중앙 가로 T, 상·하단 가로도로의 중앙 세로 T — 경사로 위 중앙선도 x −18…9.75 연속)
+    //     · 신호교차로(정가운데 4거리) — 정지선(±9.5)에서 횡단보도 바깥 경계(±7.5)까지 잇고, 횡단보도~교차로 내부(±7.5 안쪽)만 끊는다.
+    //     · ㅓ자 직각주차 통로 입구도 v9.4.3 7-B(주PD 님 제보): 통과 도로(중앙 가로) 중앙선을 직선 그대로 잇는다
     const CR = FILLET + HALF;      // 외곽 코너 중앙선 라운드 호 반지름 = 연석 필렛 4.0 + 통로 반폭 3.5 = 7.5m
     const xT = xW + CR, xT2 = xE - CR, zT = zN + CR, zT2 = zS - CR;   // 직선 중앙선 ↔ 호 접점 (−42.5 · 42.5 · −28.5 · 21.5)
+    const CW_OUT = 7.5;            // 정가운데 신호교차로 횡단보도 바깥 경계(±7.5) — 이 안쪽(횡단보도·교차로 내부)은 중앙선 없음
     const centerLines = [
-      ['x', zN, xT, -3.5], ['x', zN, 3.5, xT2],
-      ['x', 0, -46.5, PK.stemX0], ['x', 0, PK.stemX1, -9.5], ['x', 0, 9.5, 46.5],   // 중앙 가로도로 중앙선(ㅓ자 통로 입구 · 교차로 구간 끊김)
-      ['x', zS, xT, -3.5], ['x', zS, 3.5, xT2],
-      ['z', xW, zT, -3.5], ['z', xW, 3.5, zT2],
-      ['z', 0, -32.5, -9.5], ['z', 0, 9.5, 25.5],
-      ['z', xE, zT, -3.5], ['z', xE, 3.5, zT2],
+      ['x', zN, xT, xT2],                                                              // 상단 가로(통과) — 중앙 세로 T 합류도 직선 연속
+      ['x', 0, -46.5, -CW_OUT], ['x', 0, CW_OUT, 46.5],                                // 중앙 가로도로(ㅓ자 통로 입구 포함 직선 연속 · 교차로 내부만 끊김)
+      ['x', zS, xT, xT2],                                                              // 하단 가로(경사로 포함 통과) — 중앙 세로 T 합류도 직선 연속
+      ['z', xW, zT, zT2],                                                              // 좌측 세로(통과) — 중앙 가로 T 합류도 직선 연속
+      ['z', 0, -32.5, -CW_OUT], ['z', 0, CW_OUT, 25.5],                                // 중앙 세로도로(교차로 내부만 끊김)
+      ['z', xE, zT, zT2],                                                              // 우측 세로(통과) — 중앙 가로 T 합류도 직선 연속
     ];
     // ── v9.4: 4개 외곽 직각 L-코너(좌상·우상·좌하·우하) 노란 복선 중앙선 라운드 호 ──
     //   원호 중심 = 섬 모퉁이 필렛 중심(반지름 FILLET) + 통로 반폭 HALF → 반지름 CR = 7.5m
@@ -2169,7 +2213,7 @@
     const texts = [
       ['출발', -37.0, 30.5, 2.5, 1.25, -Math.PI / 2, '#f5f6f1'],
       ['경사로', -21.0, 30.5, 2.9, 1.45, -Math.PI / 2, '#f5f6f1'],
-      ['직각주차', -19.5, -1.7, 3.4, 1.6, Math.PI / 2, '#f5f6f1'],
+      ['직각주차', -19.5, -1.75, 2.6, 1.3, Math.PI / 2, '#f5f6f1'],   // v9.4.3 7-A: 차선 안쪽으로 줄이고 비율 보정(자동 축소로 잘림 0)
       ['가속', 8.0, -37.5, 2.6, 1.3, Math.PI / 2, '#FFE400'],
       ['20', 20.0, -37.5, 1.6, 0.8, Math.PI / 2, '#f5f6f1'],
       ['종료', -51.5, 11.0, 2.5, 1.25, Math.PI, '#f5f6f1'],
@@ -2281,10 +2325,10 @@
     add('straight', -28.5, -34.5, -H);
     add('straight', -19.5, -34.5, -H);
     add('straightRight', -11.2, -34.5, -H, 1.7, 3.4);
-    // ⑧ 중앙 세로 남행(x −1.5) → 신호교차로 좌회전(동) = 직진+좌회전
+    // ⑧ 중앙 세로 남행(x −1.5) → 신호교차로 좌회전(동) — v9.4.3 ⑧(공식 코스도): 좌회전 전용 화살표만
     add('straight', -1.5, -26.0, PI);
     add('straight', -1.5, -19.5, PI);
-    add('straightLeft', -1.5, -13.6, PI, 1.7, 3.4);
+    add('left', -1.5, -13.6, PI, 1.7, 3.4);
     // ⑨ 신호교차로 좌회전 후 중앙 가로 동행(z +1.5) → ⑩ 우측 세로 좌회전(북)
     add('straight', 11.5, 1.5, -H);
     add('straight', 21.5, 1.5, -H);
@@ -2562,7 +2606,7 @@
     },
     {
       key: 'mk', no: 2, name: '기기조작 및 출발', icon: '🔑',
-      desc: '시동을 걸고, 지시에 따라 4개 장치 중 무작위 2개를 조작한 뒤 출발합니다. 하단 가로도로 출발선(x −38, 동향)을 지나면 코스가 시작됩니다.',
+      desc: '시동을 걸고, 지시에 따라 4개 장치 중 무작위 2개를 조작한 뒤 출발합니다. 하단 가로도로의 출발선을 지나면 코스가 시작됩니다.',
       mission: [
         '지시 멘트가 끝나고 5초 안에 조작 (기어변속은 10초)',
         '기어변속 · 전조등 · 방향지시등 · 와이퍼 4개 중 2개 무작위',
@@ -2583,8 +2627,8 @@
     },
     {
       key: 'accel', no: 4, name: '가속구간', icon: '⚡',
-      desc: '상단 가로도로 서행 차로(⑪)의 40m 직선 가속구간입니다. 뒤바퀴가 검정 시작선(x +28)을 지나면 가속을 시작하고, 종료 10m 전 최고 20 표지부터 감속합니다.',
-      mission: ['가속구간(x +28 → −12, 40m)에서 20km/h 이상 달성·유지', '종료 표지부터 20km/h 이하로 감속', '가속구간을 벗어나면 다시 20km/h 이하'],
+      desc: '상단 가로도로 서행 차로(⑪)의 40m 직선 가속구간입니다. 뒤바퀴가 검정 시작선을 지나면 가속을 시작하고, 종료 10m 전 최고 20 표지부터 감속합니다.',
+      mission: ['가속구간(40m 직선)에서 20km/h 이상 달성·유지', '종료 표지부터 20km/h 이하로 감속', '가속구간을 벗어나면 다시 20km/h 이하'],
       points: ['20km/h 미달이면 −10점', '구간에 들어가기 전에 속도를 올려 두면 쉬워요', '구간 밖에서 20km/h를 넘으면 −3점'],
       action: '가속구간 연습하기',
     },
@@ -2597,22 +2641,22 @@
     },
     {
       key: 'park', no: 6, name: '직각주차', icon: '🅿️',
-      desc: '좌상단 섬 안 ㅓ자 직각주차 포켓(④⑤⑥)입니다. 중앙 가로도로에서 우회전해 세로 직선 통로(폭 3.5m)로 올라간 뒤, 왼쪽(서쪽) 가로 차고 1칸(폭 3.0m × 길이 5.8m)으로 후진해 들어갑니다. 차고 서쪽 끝에서 1m 안쪽 흰 확인선에 뒷바퀴를 맞춥니다.',
+      desc: '좌상단 섬 안 ㅓ자 직각주차 포켓(④⑤⑥)입니다. 중앙 가로도로에서 우회전해 세로 직선 통로(폭 4.2m)로 올라간 뒤, 왼쪽(서쪽) 가로 차고 1칸(폭 3.8m × 길이 5.8m)으로 후진해 들어갑니다. 차고 서쪽 끝에서 1m 안쪽 흰 확인선에 뒷바퀴를 맞춥니다.',
       mission: [
-        '중앙 가로도로 우회전 → 세로 통로 북상 → 왼쪽 차고를 지나 위쪽 여유 공간(6.7m)에 정지',
+        '중앙 가로도로 우회전 → 세로 통로 북상 → 왼쪽 차고를 지나 위쪽 여유 공간(6.3m)에 정지',
         '기어 R — 왼쪽(서쪽) 가로 차고로 후진 (차체는 동향 ±12° 이내, 차고 중앙 ±0.55m)',
         '뒷바퀴가 확인선(서쪽 끝 1m)을 밟거나 지나가면 “확인되었습니다”',
         '주차브레이크를 1초 이상 올렸다가 해제 → 기어 D로 전진 출차 → 통로 남하 → 중앙 가로 ⑤로 — 전 과정 120초 이내',
       ],
-      points: ['확인선에 닿지 않고 나오면 실격 · 주차브레이크 미작동 −10점', '구획선 벗어남 −10점 · 120초 초과 120초마다 −10점', '차고 폭 3.0m — 좌우 여유 약 0.6m, 천천히 뒤로'],
+      points: ['확인선에 닿지 않고 나오면 실격 · 주차브레이크 미작동 −10점', '구획선 벗어남 −10점 · 120초 초과 120초마다 −10점', '차고 폭 3.8m — 좌우 여유 약 1.0m, 천천히 뒤로'],
       action: '직각주차 연습하기',
     },
     {
       key: 'cross', no: 7, name: '교차로', icon: '🚦',
       desc: '정가운데 4거리 신호교차로 딱 1곳(4색 신호등 · 4방향 횡단보도 · 정지선, 주기 15초)입니다. 1차는 중앙 가로도로 서행(동→서)으로 직진 통과하고, 2차는 중앙 세로도로 남행에서 좌회전으로 통과합니다. 좌회전 신호는 실제 시험장처럼 「정지(적색)」 ↔ 「적색 + 좌회전 초록 화살표」만 반복합니다(초록 직진불 없음).',
       mission: [
-        '1차 직진: 정지선 x +9.5에서 적색 정지 → 동·서 초록불에 직진 (좌측 지시등 불필요)',
-        '2차 좌회전: 정지선 z −9.5에서 적색 정지 → 적색 + 좌회전 초록 화살표(←)에 좌측 방향지시등 켜고 좌회전',
+        '1차 직진: 정지선에서 적색 정지 → 동·서 초록불에 직진 (좌측 지시등 불필요)',
+        '2차 좌회전: 정지선에서 적색 정지 → 적색 + 좌회전 초록 화살표(←)에 좌측 방향지시등 켜고 좌회전',
         '모퉁이 좌·우회전: 사이드미러 확인 → 윗선이 사이드미러에 닿으면 핸들 회전 → 핸들 복귀 시 방향지시등 자동 OFF',
         '교차로 모퉁이 연석 반경 4m · 횡단보도 2m(4방향) · 정지선 30cm',
         '차로 준수: 중앙선·가장자리선 접촉 −15점, 연석 접촉 실격',
@@ -2930,7 +2974,11 @@
     x.clearRect(0, 0, 512, 256);
     x.fillStyle = color || '#f5f6f1';
     x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.font = '900 ' + (big || 190) + 'px ' + KFONT;
+    let px = big || 190;
+    x.font = '900 ' + px + 'px ' + KFONT;
+    // v9.4.3 7-A: 글자가 캔버스 폭을 넘어 잘리지 않도록 자동 축소(예: '직각주차' 4글자)
+    const tw = x.measureText(text).width, maxW = 512 - 24;
+    if (tw > maxW) { px = Math.max(60, Math.floor(px * maxW / tw)); x.font = '900 ' + px + 'px ' + KFONT; }
     x.fillText(text, 256, 134);
     return c;
   }
@@ -3357,6 +3405,86 @@
       }
     }
 
+    // ═════════════════ v9.4.3 ⑧: 공식 「기능장 코스도」 반영 (주PD 님 확정) ═════════════════
+    //   ① 상단 중앙(가속·변속구간 ↔ 중앙 세로도로): 중앙 세로 중앙선이 좌·우로 갈라져 상단 가로 중앙선에 합류하는 Y 분기선 + 그 사이 노란 빗금 안전지대
+    //   ② 중앙 교차로(남행 z −9.5 → 좌회전 동): 좌회전 전용 화살표 + 동쪽으로 휘어지는 흰 점선 유도선 + 교차로 남측 안전지대 빗금
+    //   ③ 우측 외곽(우측 세로 북상 → 중앙 가로 좌회전): 흰 점선 유도선 + 동측 끝 노란 빗금 안전지대
+    (function mapGuideDecals() {
+      const M_DASH_W = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95, depthWrite: false, side: THREE.DoubleSide });
+      const M_YEL_LN = new THREE.MeshBasicMaterial({ color: 0xffcc16, transparent: true, opacity: 0.95, depthWrite: false, side: THREE.DoubleSide });
+      function arcPts(cx, cz, r, a0, a1, n) {
+        const out = [];
+        for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; out.push([cx + r * Math.cos(a), cz + r * Math.sin(a)]); }
+        return out;
+      }
+      function densify(pts, step) {
+        const out = [];
+        for (let i = 0; i < pts.length - 1; i++) {
+          const a = pts[i], b = pts[i + 1], d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+          const n = Math.max(1, Math.ceil(d / step));
+          for (let k = 0; k < n; k++) out.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]);
+        }
+        out.push(pts[pts.length - 1].slice());
+        return out;
+      }
+      function ribbon(pts, width, mat, y) {
+        const pos = [], idx = [];
+        for (let i = 0; i < pts.length; i++) {
+          const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], p = pts[i];
+          let tx = b[0] - a[0], tz = b[1] - a[1]; const tl = Math.hypot(tx, tz) || 1; tx /= tl; tz /= tl;
+          const nx = -tz, nz = tx;
+          pos.push(p[0] - nx * width / 2, y, p[1] - nz * width / 2, p[0] + nx * width / 2, y, p[1] + nz * width / 2);
+        }
+        for (let i = 0; i < pts.length - 1; i++) { const q = i * 2; idx.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); }
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
+        const m = new THREE.Mesh(g, mat); m.renderOrder = 3; wadd(m); return m;
+      }
+      function dashes(pts, dash, gap, width, mat, y) {
+        const d = densify(pts, 0.12); const pos = [], idx = [];
+        let acc = 0, vi = 0; const cyc = dash + gap;
+        for (let i = 0; i < d.length - 1; i++) {
+          const a = d[i], b = d[i + 1], seg = Math.hypot(b[0] - a[0], b[1] - a[1]);
+          const mid = acc + seg / 2; acc += seg;
+          if ((mid % cyc) > dash) continue;
+          const tx = (b[0] - a[0]) / (seg || 1), tz = (b[1] - a[1]) / (seg || 1), nx = -tz * width / 2, nz = tx * width / 2;
+          pos.push(a[0] - nx, y, a[1] - nz, a[0] + nx, y, a[1] + nz, b[0] - nx, y, b[1] - nz, b[0] + nx, y, b[1] + nz);
+          idx.push(vi, vi + 1, vi + 2, vi + 1, vi + 3, vi + 2); vi += 4;
+        }
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
+        const m = new THREE.Mesh(g, mat); m.renderOrder = 3; wadd(m); return m;
+      }
+      function hatch(worldPts, y) {
+        let minX = 1e9, maxX = -1e9, minZ = 1e9, maxZ = -1e9;
+        worldPts.forEach((p) => { minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]); minZ = Math.min(minZ, p[1]); maxZ = Math.max(maxZ, p[1]); });
+        const PPM = 96;
+        const Wc = Math.max(32, Math.round((maxX - minX) * PPM)), Hc = Math.max(32, Math.round((maxZ - minZ) * PPM));
+        const c = makeCanvas(Wc, Hc), x = c.getContext('2d');
+        x.clearRect(0, 0, Wc, Hc);
+        x.save(); x.beginPath();
+        worldPts.forEach((p, i) => { const px = (p[0] - minX) * PPM, py = (p[1] - minZ) * PPM; if (i === 0) x.moveTo(px, py); else x.lineTo(px, py); });
+        x.closePath(); x.clip();
+        x.strokeStyle = '#ffcc16'; x.lineWidth = 0.16 * PPM; x.lineCap = 'butt';
+        const st = 0.5 * PPM;
+        for (let k = -Hc; k < Wc + Hc; k += st) { x.beginPath(); x.moveTo(k, Hc + 4); x.lineTo(k + Hc, -4); x.stroke(); }
+        x.restore();
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(maxX - minX, maxZ - minZ), new THREE.MeshBasicMaterial({ map: texFromCanvas(c), transparent: true, depthWrite: false, opacity: 0.95, side: THREE.DoubleSide }));
+        m.rotation.x = -Math.PI / 2; m.position.set((minX + maxX) / 2, y, (minZ + maxZ) / 2); m.renderOrder = 3;
+        wadd(m); return m;
+      }
+      // ① 상단 중앙 Y 분기선 + 빗금 안전지대
+      ribbon(arcPts(-2.9, -33.1, 2.9, -Math.PI / 2, 0, 14), 0.18, M_YEL_LN, 0.028);
+      ribbon(arcPts(2.9, -33.1, 2.9, -Math.PI / 2, -Math.PI, 14), 0.18, M_YEL_LN, 0.028);
+      hatch([[-2.75, -35.86], [2.75, -35.86], [0, -33.35]], 0.030);
+      // ② 중앙 교차로 남행 → 좌회전(동) 흰 점선 유도선 + 교차로 남측 안전지대 빗금
+      const cGuide = [[-1.5, -6.6], [-1.5, -2.65]].concat(arcPts(2.65, -2.65, 4.15, Math.PI, Math.PI / 2, 18), [[5.8, 1.5]]);
+      dashes(cGuide, 0.85, 0.70, 0.15, M_DASH_W, 0.0345);
+      hatch([[-3.05, 3.62], [3.05, 3.62], [3.05, 5.42], [-3.05, 5.42]], 0.030);
+      // ③ 우측 외곽: 우측 세로 북상 → 중앙 가로 좌회전(서) 흰 점선 유도선 + 동측 끝 빗금 안전지대
+      const rGuide = [[51.5, 10.2], [51.5, 2.65]].concat(arcPts(47.35, 2.65, 4.15, 0, -Math.PI / 2, 18), [[42.9, -1.5]]);
+      dashes(rGuide, 0.85, 0.70, 0.15, M_DASH_W, 0.0345);
+      hatch([[53.3, -3.2], [53.3, 3.2], [50.3, 0.0]], 0.030);
+    })();
+
     // ── 출발선(50cm)·"출발"(1m 앞) — 하단 가로도로 동행 차로 ──
     slab(Rc.start.x - Rc.start.w / 2, Rc.start.z0, Rc.start.x + Rc.start.w / 2, Rc.start.z1, M_W.white, 0.026);
     // ── 종료선(50cm)·"종료"(1m 전) — 좌측 세로도로 남행 차로 ──
@@ -3379,16 +3507,8 @@
       const tt = Rc.texts[i];
       wgroundText(tt[0], tt[1], tt[2], tt[3], tt[4], { ry: tt[5], color: tt[6], opacity: 0.9 });
     }
-    // ── v9.4 ⑥: 직각주차 '어깨선 기준점' 3D 마커 — 통로 너비를 가로지르는 노란 반투명 선 + '어깨선' 글자(왼쪽 창가 어깨선과 맞춤) ──
-    //   평소 숨김(직각주차 구간에서만 표시) · 어깨선이 목표선에 정렬되면(±0.25m) 초록색으로 바뀜
-    shoulderGrp = new THREE.Group(); shoulderGrp.visible = false; wadd(shoulderGrp);
-    shoulderBandMat = new THREE.MeshBasicMaterial({ color: 0xffe400, transparent: true, opacity: 0.92, depthWrite: false, side: THREE.DoubleSide });
-    const sbLine = new THREE.Mesh(new THREE.PlaneGeometry(PK.stemW - 0.06, 0.16), shoulderBandMat);
-    sbLine.rotation.x = -Math.PI / 2; sbLine.position.set(PK.stemCx, 0.046, PK.shoulderZ); sbLine.renderOrder = 4; shoulderGrp.add(sbLine);
-    const sbTex = texFromCanvas(groundTextCanvas('어깨선', '#FFE400', 170));
-    shoulderTextMat = new THREE.MeshBasicMaterial({ map: sbTex, transparent: true, depthWrite: false, opacity: 0.95 });
-    const sbTxt = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.85), shoulderTextMat);
-    sbTxt.rotation.x = -Math.PI / 2; sbTxt.position.set(PK.stemCx, 0.044, PK.shoulderZ + 0.95); sbTxt.renderOrder = 4; shoulderGrp.add(sbTxt);
+    // ── v9.4.3 6-A: '어깨선' 3D 노면 마커(노란 선 + 글자) 삭제 — 주PD 님 지시로 어깨선 기준점 자체가 없어짐 ──
+    shoulderGrp = null; shoulderBandMat = null; shoulderTextMat = null;
 
     // ── 경사로(나목): 하단 가로도로 폭 그대로, x축 오르막 11%(10m)→정상부 4m→내리막 8%(13.75m), 종단 R15 완화 ──
     function rampRibbon(z0, z1, xA, xB, mat, yOff, step, uvScale) {
@@ -3410,11 +3530,9 @@
     const ZC = Rc.ZS;
     rampRibbon(RP.z0, RP.z1, RP.xStart + 0.05, RP.xEnd - 0.05, M_ROAD2, 0.002, 0.5, 6.25);
     // 경사로 위 차선(중앙선 복선·가장자리선) — 같은 프로파일을 따라감
-    // v9.3: 경사로가 중앙 세로도로(CV) T자 입구를 가로지르는 구간(x −3.5…3.5)은 선을 끊는다(실제 도로와 동일)
-    rampRibbon(ZC - 0.12, ZC - 0.06, RP.xStart, -3.5, M_RIBY, 0.022, 0.5);
-    rampRibbon(ZC + 0.06, ZC + 0.12, RP.xStart, -3.5, M_RIBY, 0.022, 0.5);
-    rampRibbon(ZC - 0.12, ZC - 0.06, 3.5, RP.xEnd, M_RIBY, 0.022, 0.5);
-    rampRibbon(ZC + 0.06, ZC + 0.12, 3.5, RP.xEnd, M_RIBY, 0.022, 0.5);
+    // v9.4.3: 중앙 세로도로(CV) T자 합류에서도 통과 도로(경사로)의 중앙선은 직선 연속(곁길 CV 중앙선만 z 25.5에서 멈춤)
+    rampRibbon(ZC - 0.12, ZC - 0.06, RP.xStart, RP.xEnd, M_RIBY, 0.022, 0.5);
+    rampRibbon(ZC + 0.06, ZC + 0.12, RP.xStart, RP.xEnd, M_RIBY, 0.022, 0.5);
     rampRibbon(ZC - 3.06, ZC - 2.94, RP.xStart, -3.5, M_RIBW, 0.022, 0.5);
     rampRibbon(ZC - 3.06, ZC - 2.94, 3.5, RP.xEnd, M_RIBW, 0.022, 0.5);
     rampRibbon(ZC + 2.94, ZC + 3.06, RP.xStart, RP.xEnd, M_RIBW, 0.022, 0.5);
@@ -3499,12 +3617,18 @@
     }
 
     // ── 신호등(마목): 정가운데 4거리 1곳 — 4색(적·황·좌회전 화살표·녹) · 높이 3.5m · 렌즈 0.30m · 기둥 0.15m ──
+    // v9.4.3 ④: 좌회전 초록 화살표 램프 확대·발광 강화 — 화살표 램프 지름 0.30m → 0.42m(적색 원형 램프보다 크게),
+    //            화살표 그래픽이 렌즈를 꽉 채우게 다시 그리고(기존 대비 약 2배), 켰을 때 고휘도 녹색(#00ff6a) + 할로 발광
     const lensGeo = new THREE.CircleGeometry(Rc.sigLens / 2, 18);
+    const arrowLensGeo = new THREE.CircleGeometry(0.21, 24);        // 지름 0.42m — 적색 원형 램프(0.30m)의 1.4배
+    const arrowHaloGeo = new THREE.CircleGeometry(0.31, 24);        // 발광 할로
     function arrowLensTexture() {
-      const c = makeCanvas(64, 64), x = c.getContext('2d');
-      x.clearRect(0, 0, 64, 64); x.fillStyle = '#ffffff'; x.strokeStyle = '#ffffff'; x.lineWidth = 8; x.lineCap = 'round'; x.lineJoin = 'round';
-      x.beginPath(); x.moveTo(46, 32); x.lineTo(22, 32); x.stroke();
-      x.beginPath(); x.moveTo(30, 18); x.lineTo(14, 32); x.lineTo(30, 46); x.closePath(); x.fill();
+      const S = 128;
+      const c = makeCanvas(S, S), x = c.getContext('2d');
+      x.clearRect(0, 0, S, S); x.fillStyle = '#ffffff'; x.strokeStyle = '#ffffff';
+      // 굵은 왼쪽 화살표(←) — 렌즈를 꽉 채우도록 크게
+      x.fillRect(56, 52, 62, 24);                                                   // 몸통 (x 56…118)
+      x.beginPath(); x.moveTo(6, 64); x.lineTo(72, 14); x.lineTo(72, 114); x.closePath(); x.fill();   // 화살촉
       return texFromCanvas(c);
     }
     const ARROW_TEX = arrowLensTexture();
@@ -3518,18 +3642,21 @@
         pole.position.y = Rc.sigHeight / 2; g.add(pole);
         const base = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.14, 10), M_W.dark); base.position.y = 0.07; g.add(base);
         const arm = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 0.34), M_W.dark); arm.position.set(0, 3.24, 0.12); g.add(arm);
-        const head = new THREE.Mesh(new THREE.BoxGeometry(1.30, 0.40, 0.16), M_W.dark); head.position.set(0, 3.24, 0.28); g.add(head);
-        const hood = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.05, 0.30), M_W.dark); hood.position.set(0, 3.24 + 0.21, 0.38); g.add(hood);
+        const head = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.50, 0.16), M_W.dark); head.position.set(0, 3.24, 0.28); g.add(head);
+        const hood = new THREE.Mesh(new THREE.BoxGeometry(1.58, 0.05, 0.30), M_W.dark); hood.position.set(0, 3.24 + 0.26, 0.38); g.add(hood);
         const mats = {
           red: new THREE.MeshBasicMaterial({ color: 0x3a0f0d }),
           yellow: new THREE.MeshBasicMaterial({ color: 0x3a300a }),
-          arrow: new THREE.MeshBasicMaterial({ map: ARROW_TEX, transparent: true, color: 0x123a22 }),
+          arrow: new THREE.MeshBasicMaterial({ map: ARROW_TEX, transparent: true, color: 0x0d2a18 }),
+          arrowGlow: new THREE.MeshBasicMaterial({ color: 0x00ff6a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }),
           green: new THREE.MeshBasicMaterial({ color: 0x123a22 }),
         };
-        const order = [['red', -0.45], ['yellow', -0.15], ['arrow', 0.15], ['green', 0.45]];
+        const order = [['red', -0.54], ['yellow', -0.20], ['green', 0.54]];
         order.forEach((o) => {
           const lm = new THREE.Mesh(lensGeo, mats[o[0]]); lm.position.set(o[1], 3.24, 0.367); g.add(lm);
         });
+        const glow = new THREE.Mesh(arrowHaloGeo, mats.arrowGlow); glow.position.set(0.16, 3.24, 0.3630); g.add(glow);
+        const arL = new THREE.Mesh(arrowLensGeo, mats.arrow); arL.position.set(0.16, 3.24, 0.369); g.add(arL);
         world.add(g);
         SIG_HEADS.push({ jid: js.id, group: p.group, mats: mats });
       }
@@ -3632,7 +3759,8 @@
       const h = SIG_HEADS[i], st = signalState(t, h.jid, h.group);
       h.mats.red.color.setHex(st.red ? 0xff3b30 : 0x3a0f0d);
       h.mats.yellow.color.setHex(st.yellow ? 0xffcc00 : 0x3a300a);
-      h.mats.arrow.color.setHex(st.arrow ? 0x35f07a : 0x123a22);
+      h.mats.arrow.color.setHex(st.arrow ? 0x00ff6a : 0x0d2a18);
+      if (h.mats.arrowGlow) h.mats.arrowGlow.opacity = st.arrow ? (0.55 + 0.18 * Math.sin(t * 9)) : 0;
       h.mats.green.color.setHex(st.green ? 0x35f07a : 0x123a22);
     }
   }
@@ -4119,7 +4247,7 @@
       case 2: {
         const s = signalState(tSim, 'C', 'EW');
         if (s.green) return { idx, name: '신호교차로 · 직진', hint: '초록불 — 정가운데 교차로를 직진 통과하세요' };
-        return { idx, name: '신호교차로 · 직진 정지', hint: s.yellow ? '황색 — 정지선(x +9.5) 앞에서 정지하세요' : '빨간불 — 정지선(x +9.5) 앞에서 정지 후 초록불에 직진' };
+        return { idx, name: '신호교차로 · 직진 정지', hint: s.yellow ? '황색 — 정지선 앞에서 정지하세요' : '빨간불 — 정지선 앞에서 정지 후 초록불에 직진' };
       }
       case 3:
         if (S.park.confirm) return { idx, name: '직각주차 (ㅓ자)', hint: S.park.pbrakeCycle ? '주차브레이크 확인 완료 — 기어 D로 전진해 차고를 빠져나오세요' : '확인되었습니다! 주차브레이크를 1초 이상 올렸다가 내리세요' };
@@ -4131,7 +4259,7 @@
         if (S.sigB.turned) return { idx, name: '좌회전 완료', hint: '중앙 가로도로 동행 차로를 유지하세요' };
         const s = signalState(tSim, 'C', 'NS');
         if (s.arrow) return { idx, name: '신호교차로 · 좌회전', hint: '적색 + 좌회전 초록 화살표 — 좌측 방향지시등 켜고 좌회전하세요' };
-        return { idx, name: '신호교차로 · 좌회전 정지', hint: '적색 정지 — 정지선(z −9.5) 앞에서 정지 후 좌회전 초록 화살표에 좌회전' };
+        return { idx, name: '신호교차로 · 좌회전 정지', hint: '적색 정지 — 정지선 앞에서 정지 후 좌회전 초록 화살표에 좌회전' };
       }
       case 5:
         if (S.surprise && S.surprise.active) return { idx, name: '돌발 상황 대응', hint: '2초 이내 정지 → 3초 내 비상점멸등 → 끄고 출발' };
@@ -4169,34 +4297,10 @@
     return !!(S.park.active && !S.park.confirm && !S.park.done && !S.testOver && flow === 'course');
   }
   function updateShoulderGuide() {
-    const on = !!UI.guideOn;
-    const vis = shoulderVisible();
-    const info = shoulderInfo();
-    const show = vis && on;
-    SG.dz = Math.round(info.dz * 100) / 100; SG.state = vis ? info.state : 'off'; SG.aligned = show && info.aligned; SG.visible = show;
-    if (shoulderGrp) {
-      shoulderGrp.visible = show;
-      if (shoulderBandMat) shoulderBandMat.color.setHex(info.aligned ? 0x22c55e : 0xffe400);
-      if (shoulderTextMat) shoulderTextMat.color.setHex(info.aligned ? 0x7ef0a1 : 0xffffff);
-    }
-    const g = els.shoulderGuide;
-    if (!g) return;
-    g.hidden = !vis;
-    g.classList.toggle('aligned', show && info.aligned);
-    g.classList.toggle('passed', show && info.state === 'passed');
-    g.classList.toggle('mini', !on);
-    let label, hint, tog;
-    if (!on) { label = '어깨선 가이드'; hint = ''; tog = '보기'; }
-    else if (info.aligned) { label = '✓ 어깨선 정렬!'; hint = '정지 후 기어 R · 좌로 끝까지'; tog = '숨기기'; }
-    else if (info.state === 'passed') { label = '어깨선 지남'; hint = '기어 R · 좌로 끝까지 후진'; tog = '숨기기'; }
-    else { label = '어깨선까지 ' + Math.max(0, info.dz).toFixed(1) + 'm'; hint = '왼쪽 창 어깨선을 노란 선에 맞춰 정지'; tog = '숨기기'; }
-    SG.label = label; SG.hint = hint;
-    const sig = vis + '|' + on + '|' + info.state + '|' + label;
-    if (SG.sig === sig) return;
-    SG.sig = sig;
-    if (els.sgLabel) els.sgLabel.textContent = label;
-    if (els.sgHint) els.sgHint.textContent = hint;
-    if (els.sgToggle) { els.sgToggle.textContent = tog; els.sgToggle.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+    // v9.4.3 6-A: '어깨선' 기준점 라인·안내 패널 삭제(주PD 님 지시) — 3D 마커·확대 탑뷰 점선·우측 상단 패널 모두 없음
+    SG.dz = 0; SG.state = 'off'; SG.aligned = false; SG.visible = false; SG.label = ''; SG.hint = '';
+    if (shoulderGrp) shoulderGrp.visible = false;
+    if (els.shoulderGuide) els.shoulderGuide.hidden = true;
   }
 
   // ───────────────────────── v9.4.2 ⑤: 직각주차 전용 확대 탑뷰(2D 캔버스) ─────────────────────────
@@ -4214,13 +4318,13 @@
   function pzStatText() {
     const P = COURSE.park;
     if (S.park.confirm) return S.park.pbrakeCycle ? '✓ 확인선 · 주차브레이크 완료' : '✓ 확인선 — 주차브레이크 ON→OFF';
-    const fx = -Math.sin(S.yaw), fz = -Math.cos(S.yaw);
+    const fx = -Math.sin(S.yaw);
     const rearX = S.carX - 1.3 * fx;
-    if (S.carX < P.bayX1 - 0.5 && Math.abs(S.carZ - P.bayCz) < 1.3) return '확인선까지 ' + Math.max(0, rearX - P.confirmX).toFixed(1) + 'm';
-    const info = shoulderInfo();
-    if (info.aligned) return '✓ 어깨선 정렬 — 기어 R';
-    if (info.state === 'passed') return '어깨선 지남 — 기어 R';
-    return '어깨선까지 ' + Math.max(0, info.dz).toFixed(1) + 'm';
+    if (S.carX < P.bayX1 - 0.5 && Math.abs(S.carZ - P.bayCz) < 1.4) return '확인선까지 ' + Math.max(0, rearX - P.confirmX).toFixed(1) + 'm';
+    // v9.4.3 6-A: 어깨선 안내 삭제 — 어디서든 '확인선까지 X.Xm' (뒷바퀴 축 → 확인선 직선거리)
+    const dz = S.carZ < P.bayZ0 ? P.bayZ0 - S.carZ : (S.carZ > P.bayZ1 ? S.carZ - P.bayZ1 : 0);
+    const dx = Math.max(0, rearX - P.confirmX);
+    return '확인선까지 ' + Math.hypot(dx, dz).toFixed(1) + 'm';
   }
   function pzRoundRect(c, x, y, w, h, r) {
     const rr = Math.max(0, Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2));
@@ -4291,15 +4395,9 @@
     c.fillStyle = '#ffffff';
     c.fillRect(X(P.confirmX - P.confirmW / 2), Z(P.bayZ0 + P.confirmInset), Math.max(3, P.confirmW * sc), (P.bayZ1 - P.bayZ0 - 2 * P.confirmInset) * sc);
 
-    // ── 어깨선 목표선(통로를 가로지르는 점선 — 정렬되면 초록) ──
-    const sh = shoulderInfo();
-    const aligned = sh.aligned;
-    c.save();
-    c.strokeStyle = aligned ? '#22c55e' : '#FFE400'; c.lineWidth = lw(0.085); c.setLineDash([6 * dpr, 4 * dpr]);
-    c.beginPath(); c.moveTo(X(P.stemX0), Z(P.shoulderZ)); c.lineTo(X(P.stemX1), Z(P.shoulderZ)); c.stroke();
-    c.restore();
+    // ── v9.4.3 6-A: '어깨선' 목표 점선 삭제(주PD 님 지시) ──
 
-    // ── 차량(본체 윤곽 1.76×2.97m · 4개 바퀴 · 진행 방향 화살표 · 어깨선 기준점) ──
+    // ── 차량(본체 윤곽 1.76×2.97m · 4개 바퀴 · 진행 방향 화살표) ──
     c.save();
     c.translate(X(S.carX), Z(S.carZ)); c.rotate(ang);
     pzRoundRect(c, -REAR * sc, -HALF_W * sc, (REAR + FRONT) * sc, 2 * HALF_W * sc, 0.26 * sc);
@@ -4317,16 +4415,11 @@
     // 뒷바퀴 축(확인선 접촉 기준)
     c.strokeStyle = 'rgba(125,211,252,.95)'; c.lineWidth = Math.max(1, 0.045 * sc);
     c.beginPath(); c.moveTo(-WB * sc, -(TR + 0.2) * sc); c.lineTo(-WB * sc, (TR + 0.2) * sc); c.stroke();
-    // 어깨선 기준점(운전석 눈 = 차 중심에서 뒤 0.10m 지점을 지나는 차폭 방향 선)
-    c.translate(-0.10 * sc, 0);
-    c.strokeStyle = '#7dd3fc'; c.lineWidth = Math.max(1.2, 0.06 * sc);
-    c.beginPath(); c.moveTo(0, -(HALF_W + 0.14) * sc); c.lineTo(0, (HALF_W + 0.14) * sc); c.stroke();
-    c.restore();
+    c.restore();   // v9.4.3 6-A: 어깨선 기준점 선 삭제
 
     // ── 라벨 ──
     c.font = '800 ' + fpx + 'px -apple-system,BlinkMacSystemFont,"Noto Sans CJK KR",sans-serif';
     c.textBaseline = 'alphabetic';
-    c.fillStyle = '#FFE400'; c.textAlign = 'left'; c.fillText('어깨선', X(P.stemX0) + 2 * dpr, Z(P.shoulderZ) - 2.5 * dpr);
     c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.fillText('확인선', X(P.confirmX), Z(P.bayZ1) + fpx + 2 * dpr);
   }
   function updateParkZoom(t) {
@@ -4338,9 +4431,8 @@
     const portrait = !document.body.classList.contains('forceland') && window.innerHeight > window.innerWidth;
     if (portrait) {
       const bb = els.banner ? els.banner.getBoundingClientRect().bottom : 60;
-      const sgr = (els.shoulderGuide && !els.shoulderGuide.hidden) ? els.shoulderGuide.getBoundingClientRect() : null;
       const sr = els.stage.getBoundingClientRect();
-      const sgt = sgr ? sgr.top : sr.top + sr.height - 330;
+      const sgt = sr.top + sr.height - 330;    // v9.4.3 6-A: 어깨선 가이드 패널 삭제 — 미러 위까지 사용
       const top = Math.max(56, Math.round(bb - sr.top) + 4), h = Math.max(110, Math.round(sgt - sr.top) - top - 8);
       el.style.top = top + 'px'; el.style.height = h + 'px'; el.style.bottom = 'auto';
     } else if (el.style.top) { el.style.top = ''; el.style.height = ''; el.style.bottom = ''; }
@@ -6785,7 +6877,7 @@
       hint: '세로 통로로 올라가 왼쪽 차고를 지나 위쪽 여유 공간에 정지 → 기어 R로 왼쪽 가로 차고에 후진 — 뒷바퀴가 흰 확인선을 밟으면 주차브레이크 1초 이상 ON→OFF 후 전진 출차' },
     // 교차로: 중앙 가로도로 서행 차로, 1차 정지선(x +9.5) 10.5m 전
     cross: { x: 20.0, z: -1.5, yaw: Math.PI / 2, prog: { start: 'done', ramp: 'done' }, surpriseClear: false,
-      hint: '정지선(x +9.5) 적색 정지 → 초록 직진 통과 · 중앙 세로도로 정지선(z −9.5)에서 좌회전 신호에 좌회전' },
+      hint: '정지선 적색 정지 → 초록 직진 통과 · 중앙 세로도로 정지선에서 좌회전 신호에 좌회전' },
   };
 
   function jumpToSection(key) {
@@ -7913,7 +8005,7 @@
     // v9.4 ⑥: 직각주차 '어깨선 기준점' 가이드 상태·토글 (검증용 · 사용자 토글과 같은 경로)
     shoulder() {
       const i = shoulderInfo(); const vis = shoulderVisible();
-      return { dz: Math.round(i.dz * 100) / 100, state: vis ? i.state : 'off', aligned: i.aligned, on: !!UI.guideOn, visible: vis && !!UI.guideOn,
+      return { removed: true, dz: Math.round(i.dz * 100) / 100, state: 'off', aligned: false, on: false, visible: false,
         inStem: i.inStem, headingN: i.headingN, label: SG.label, hint: SG.hint, shoulderZ: COURSE.park.shoulderZ, shoulderBack: COURSE.park.shoulderBack,
         grpVisible: !!(shoulderGrp && shoulderGrp.visible), groupShown: !!(els.shoulderGuide && !els.shoulderGuide.hidden) };
     },
@@ -8043,6 +8135,7 @@
       return COURSE.corners.map((c) => ({ x: c.x, z: c.z, r: c.r, b: !!c.b, cx: c.arc.cx, cz: c.arc.cz, a1: c.arc.a1, sw: c.arc.sw }));
     },
     centerArcs() { return COURSE.centerArcs.map((a) => ({ id: a.id, cx: a.cx, cz: a.cz, r: a.r, a1: a.a1, sw: a.sw, ph: a.ph.slice(), pv: a.pv.slice() })); },
+    centerLines() { return COURSE.centerLines.map((q) => q.slice()); },
     pocket() { return Object.assign({}, COURSE.park); },
     inPocket(x, z) { return inPocket(x, z); },
     rampAt(x, z) { return rampHeight(x, z); },
