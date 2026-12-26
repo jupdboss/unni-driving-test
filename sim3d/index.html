@@ -1155,6 +1155,38 @@
   body.forceland #resultList li {padding:4px 8px;font-size:11px;border-radius:8px;line-height:1.25}
   body.forceland #resultList li b {font-size:11.5px}
   body.forceland #btnRetry {margin-top:7px;height:36px;border-radius:11px;font-size:13.5px}
+  body.forceland #controls {justify-content:center;align-items:center;gap:6px;padding:5px 10px calc(5px + env(safe-area-inset-bottom))}
+  body.forceland .drive-row {flex:none;gap:7px;min-height:0;align-items:center;justify-content:center}
+  body.forceland .steer-wrap {flex:none;width:190px;gap:6px}
+  body.forceland .sbtn {height:60px;border-radius:13px;gap:5px}
+  body.forceland .sbtn .arr {font-size:20px}
+  body.forceland .sbtn small {display:inline;font-size:10.5px}
+  body.forceland .pedals {gap:6px}
+  body.forceland .pedal {height:60px;border-radius:13px}
+  body.forceland .pedal.brake {width:104px}
+  body.forceland .pedal.accel {width:86px}
+  body.forceland .pedal b {font-size:14px}
+  body.forceland .pedal small {display:none}
+  body.forceland .lever {width:82px;height:60px;padding:3px;border-radius:12px}
+  body.forceland .lever .lv-head {height:20px;flex:0 0 20px;border-radius:8px}
+  body.forceland .lever .lv-head .lv-ic {font-size:11px}
+  body.forceland .lever .lv-head .lv-tx {font-size:10px}
+  body.forceland .lv-seg .lv-arr {font-size:13px}
+  body.forceland .lv-dots i {width:6px;height:6px}
+  body.forceland #leverL {width:64px;height:56px}
+  body.forceland .gear-row {width:auto;flex-direction:row;gap:4px;align-items:center;justify-content:center}
+  body.forceland .gear-lab {display:block;font-size:9.5px;margin-right:0}
+  body.forceland .gbtn {flex:0 0 auto;width:50px;height:46px;font-size:16px;border-radius:11px}
+  body.forceland .gbtn small {display:none}
+  body.forceland #btnPbrake {width:58px;height:48px;align-self:center;flex-direction:row;gap:4px;border-radius:11px}
+  body.forceland #btnPbrake .epb-ic, body.forceland #btnPbrake .epb-ic svg {width:16px;height:16px}
+  body.forceland #btnPbrake .epb-tx b {font-size:10px}
+  body.forceland #btnPbrake .st {font-size:8px}
+  body.forceland #parkZoom {width:144px;height:112px;padding:3px 4px 4px;gap:2px;border-radius:10px}
+  body.forceland #parkZoom .pz-title {font-size:8.5px}
+  body.forceland #parkZoom .pz-stat {font-size:8px}
+  body.forceland #parkZoom .pz-tog {min-height:18px;padding:0 6px;font-size:8px}
+  body.forceland #pzBack {min-height:20px;padding:1px 7px;font-size:8.5px}
 
 </style>
 <style>
@@ -1496,6 +1528,59 @@
     #btnRetry{margin-top:7px;height:36px;border-radius:11px;font-size:13.5px}
   }
 </style>
+<style id="v944Style">
+  /* ═════════════════ v9.4.4 ═════════════════ */
+  /* ④ 직각주차 확대 탑뷰 — 좌측 상단 COURSE 미니맵과 같은 자리·크기로 스왑(전면 유리 100% 확보) */
+  #parkZoom{left:auto;top:auto;right:auto;bottom:auto;min-height:0;padding:3px 4px 4px;gap:2px;border-radius:10px;overflow:hidden}
+  #parkZoom .pz-head{flex-wrap:nowrap;gap:3px;align-items:center}
+  #parkZoom .pz-title{font-size:9px;letter-spacing:-.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  #parkZoom .pz-stat{position:absolute;left:4px;right:4px;bottom:3px;z-index:2;font-size:8.5px;line-height:1.15;text-align:center;
+    background:rgba(8,10,14,.74);border-radius:6px;padding:1px 4px;pointer-events:none}
+  #parkZoom .pz-tog{flex:none;margin-left:auto;min-height:19px;padding:0 7px;border-radius:999px;background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.3);color:#F4F4F5;font-size:8.5px;font-weight:900;letter-spacing:-.02em;touch-action:manipulation;white-space:nowrap}
+  #parkZoom canvas{flex:1 1 auto;min-height:0;width:100%;height:100%;display:block;border-radius:6px;background:#0b0f16}
+  body.pzslot #miniMap{visibility:hidden}
+  #pzBack{position:absolute;z-index:7;min-height:21px;padding:1px 8px;border-radius:999px;background:rgba(15,16,20,.9);
+    border:1px solid var(--yellow);color:var(--yellow);font-size:9.5px;font-weight:900;letter-spacing:-.03em;white-space:nowrap;
+    transform:translateX(-100%);touch-action:manipulation}
+  #pzBack[hidden]{display:none!important}
+  /* ② 하단 조작 바(가로·강제 가로): 좌·우 조향 폭을 절반으로 줄이고 와이퍼·브레이크·가속·기어·EPB를 키워 화면 하단 중앙에 균형 배치 */
+  @media (max-height:430px) and (orientation:landscape){
+    #controls{justify-content:center;align-items:center;gap:6px;padding:5px 10px calc(5px + env(safe-area-inset-bottom))}
+    .drive-row{flex:none;gap:7px;min-height:0;align-items:center;justify-content:center}
+    .steer-wrap{flex:none;width:190px;gap:6px}
+    .sbtn{height:60px;border-radius:13px;gap:5px}
+    .sbtn .arr{font-size:20px}
+    .sbtn small{display:inline;font-size:10.5px}
+    .pedals{gap:6px}
+    .pedal{height:60px;border-radius:13px}
+    .pedal.brake{width:104px}
+    .pedal.accel{width:86px}
+    .pedal b{font-size:14px}
+    .pedal small{display:none}
+    .lever{width:82px;height:60px;padding:3px;border-radius:12px}
+    .lever .lv-head{height:20px;flex:0 0 20px;border-radius:8px}
+    .lever .lv-head .lv-ic{font-size:11px}
+    .lever .lv-head .lv-tx{font-size:10px}
+    .lv-seg .lv-arr{font-size:13px}
+    .lv-dots i{width:6px;height:6px}
+    #leverL{width:64px;height:56px}
+    .gear-row{width:auto;flex-direction:row;gap:4px;align-items:center;justify-content:center}
+    .gear-lab{display:block;font-size:9.5px;margin-right:0}
+    .gbtn{flex:0 0 auto;width:50px;height:46px;font-size:16px;border-radius:11px}
+    .gbtn small{display:none}
+    #btnPbrake{width:58px;height:48px;align-self:center;flex-direction:row;gap:4px;border-radius:11px}
+    #btnPbrake .epb-ic,#btnPbrake .epb-ic svg{width:16px;height:16px}
+    #btnPbrake .epb-tx b{font-size:10px}
+    #btnPbrake .st{font-size:8px}
+    /* ④ 직각주차 탑뷰 — COURSE 미니맵 자리(144×112)에 그대로 스왑 */
+    #parkZoom{width:144px;height:112px;padding:3px 4px 4px;gap:2px;border-radius:10px}
+    #parkZoom .pz-title{font-size:8.5px}
+    #parkZoom .pz-stat{font-size:8px}
+    #parkZoom .pz-tog{min-height:18px;padding:0 6px;font-size:8px}
+    #pzBack{min-height:20px;padding:1px 7px;font-size:8.5px}
+  }
+</style>
 </head>
 <body data-flow="intro">
 <div id="app">
@@ -1676,15 +1761,17 @@
 
     <!-- v9.4.3 6-A: 직각주차 '어깨선 기준점' 가이드 패널(#shoulderGuide) 삭제 — 주PD 님 지시 -->
 
-    <!-- v9.4.2 ⑤: 직각주차 전용 확대 탑뷰(2D) — 직각주차 구간 진입 시 자동 표시 · 접기/펼치기 -->
+    <!-- v9.4.2 ⑤: 직각주차 전용 확대 탑뷰(2D) — v9.4.4 ④: 좌측 상단 COURSE 미니맵 자리로 통합 스왑(전면 유리 100% 확보) -->
     <div id="parkZoom" hidden aria-label="직각주차 확대 탑뷰">
       <div class="pz-head">
-        <span class="pz-title">🅿 직각주차 탑뷰</span>
+        <span class="pz-title">🅿 직각주차</span>
         <span class="pz-stat" id="pzStat"></span>
-        <button type="button" id="pzToggle" class="pz-tog" aria-pressed="true" aria-label="직각주차 확대 탑뷰 접기 또는 펼치기">접기</button>
+        <button type="button" id="pzToggle" class="pz-tog" aria-pressed="false" aria-label="전체 코스 지도(COURSE)로 보기">전체맵</button>
       </div>
       <canvas id="pzCanvas" width="320" height="330" aria-hidden="true"></canvas>
     </div>
+    <!-- v9.4.4 ④: 수동으로 전체맵(COURSE)을 보는 중일 때 — 미니맵 모서리에 '🅿 탑뷰' 복귀 버튼 -->
+    <button type="button" id="pzBack" hidden aria-label="직각주차 확대 탑뷰로 돌아가기">🅿 탑뷰</button>
 
     <div id="alertOverlay" aria-hidden="true">
       <div class="alert-box">
@@ -2112,13 +2199,17 @@
     const CR = FILLET + HALF;      // 외곽 코너 중앙선 라운드 호 반지름 = 연석 필렛 4.0 + 통로 반폭 3.5 = 7.5m
     const xT = xW + CR, xT2 = xE - CR, zT = zN + CR, zT2 = zS - CR;   // 직선 중앙선 ↔ 호 접점 (−42.5 · 42.5 · −28.5 · 21.5)
     const CW_OUT = 7.5;            // 정가운데 신호교차로 횡단보도 바깥 경계(±7.5) — 이 안쪽(횡단보도·교차로 내부)은 중앙선 없음
+    //   v9.4.4 ① (주PD 님 제보 "여기 여전히 이상해 중앙선으로 막혀있어"): 우측 세로 × 중앙 가로 교차로(x=50, z=0)는
+    //     공식 코스도처럼 교차로 안쪽에 중앙선이 없게 끊는다 — 북측은 교차로 북측 경계(중앙 가로 북쪽 가장자리 z=−3.5),
+    //     남측(좌회전 접근)은 정지선(z=+3.9)에서 멈춘다. 좌측·상단·하단 T의 통과 도로 연속은 그대로 유지.
+    const RJ_STOP_Z = 3.9 + 0.225;   // 우측 세로 남측 접근 정지선(z 3.9 ± 0.225) 바깥 경계 — 중앙선이 정지선에서 정확히 멈춘다
     const centerLines = [
       ['x', zN, xT, xT2],                                                              // 상단 가로(통과) — 중앙 세로 T 합류도 직선 연속
       ['x', 0, -46.5, -CW_OUT], ['x', 0, CW_OUT, 46.5],                                // 중앙 가로도로(ㅓ자 통로 입구 포함 직선 연속 · 교차로 내부만 끊김)
       ['x', zS, xT, xT2],                                                              // 하단 가로(경사로 포함 통과) — 중앙 세로 T 합류도 직선 연속
       ['z', xW, zT, zT2],                                                              // 좌측 세로(통과) — 중앙 가로 T 합류도 직선 연속
       ['z', 0, -32.5, -CW_OUT], ['z', 0, CW_OUT, 25.5],                                // 중앙 세로도로(교차로 내부만 끊김)
-      ['z', xE, zT, zT2],                                                              // 우측 세로(통과) — 중앙 가로 T 합류도 직선 연속
+      ['z', xE, zT, -HALF], ['z', xE, RJ_STOP_Z, zT2],                                 // 우측 세로 — v9.4.4 ①: 우측 교차로 북측 경계(−3.5) · 남측 정지선(4.125)에서 끊김
     ];
     // ── v9.4: 4개 외곽 직각 L-코너(좌상·우상·좌하·우하) 노란 복선 중앙선 라운드 호 ──
     //   원호 중심 = 섬 모퉁이 필렛 중심(반지름 FILLET) + 통로 반폭 HALF → 반지름 CR = 7.5m
@@ -2628,8 +2719,8 @@
     {
       key: 'accel', no: 4, name: '가속구간', icon: '⚡',
       desc: '상단 가로도로 서행 차로(⑪)의 40m 직선 가속구간입니다. 뒤바퀴가 검정 시작선을 지나면 가속을 시작하고, 종료 10m 전 최고 20 표지부터 감속합니다.',
-      mission: ['가속구간(40m 직선)에서 20km/h 이상 달성·유지', '종료 표지부터 20km/h 이하로 감속', '가속구간을 벗어나면 다시 20km/h 이하'],
-      points: ['20km/h 미달이면 −10점', '구간에 들어가기 전에 속도를 올려 두면 쉬워요', '구간 밖에서 20km/h를 넘으면 −3점'],
+      mission: ['가속구간(40m 직선)에서 20km/h 이상 달성·유지', '종료 표지부터 20km/h 이하로 감속', '가속구간을 벗어나면 다시 20km/h 이하', '가속구간 안에서 정지하면 안 돼요 — 멈추면 −10점'],
+      points: ['20km/h 미달이면 −10점', '가속구간 안에서 정지하면 −10점', '구간에 들어가기 전에 속도를 올려 두면 쉬워요', '구간 밖에서 20km/h를 넘으면 −3점'],
       action: '가속구간 연습하기',
     },
     {
@@ -2761,7 +2852,7 @@
       sigA: { crossed: false, waitT: 0, waitPen: false },
       sigB: { crossed: false, waitT: 0, waitPen: false, turned: false, blinkOk: true },
       park: { bay: -1, active: false, t0: 0, inBay: false, confirm: false, pbrakeT: 0, pbrakeCycle: false, exited: false, done: false, pbrakePen: false, noConfirmPen: false, lineCool: -9, linePenN: 0, timePen: 0 },
-      accel: { seen: false, maxKmh: 0, done: false, judged: false, exitJudged: false, slowOk: null },
+      accel: { seen: false, maxKmh: 0, done: false, judged: false, exitJudged: false, slowOk: null, stopT: 0, stopJudged: false },
       surprise: null, surpriseSpot: 0,
       lane: { cool: -9, penCount: 0 },
       speedCool: -9, speedPenN: 0, timePen: 0,
@@ -2801,7 +2892,7 @@
     mkRestart: $('#mkRestart'), mkTts: $('#mkTts'), mkSfx: $('#mkSfx'),
     btnItems: $('#btnItems'),
     boardPanel: $('#boardPanel'), bpProg: $('#bpProg'), bpGrid: $('#bpGrid'), bpNext: $('#bpNext'), bpSub: $('#bpSub'), bpGuide: $('#bpGuide'),
-    parkZoom: $('#parkZoom'), pzCanvas: $('#pzCanvas'), pzStat: $('#pzStat'), pzToggle: $('#pzToggle'),
+    parkZoom: $('#parkZoom'), pzCanvas: $('#pzCanvas'), pzStat: $('#pzStat'), pzToggle: $('#pzToggle'), pzBack: $('#pzBack'),
     turnTut: $('#turnTut'), turnTutClose: $('#turnTutClose'), turnTutOk: $('#turnTutOk'), turnTutBack: $('#turnTutBack'), tutTurn: $('#tutTurn'),
     shoulderGuide: $('#shoulderGuide'), sgLabel: $('#sgLabel'), sgHint: $('#sgHint'), sgToggle: $('#sgToggle'),
     depHud: $('#depHud'), depBadge: $('#depBadge'), depMsg: $('#depMsg'), depSteps: $('#depSteps'),
@@ -4306,7 +4397,9 @@
   // ───────────────────────── v9.4.2 ⑤: 직각주차 전용 확대 탑뷰(2D 캔버스) ─────────────────────────
   // 직각주차 구간(포켓 접근 ~ 출차 완료 전)에서만 자동 표시 — 차체 윤곽·4개 바퀴·진행 방향·황색 구획선·확인선·어깨선 기준점을 실시간 표시.
   // 접기/펼치기(#pzToggle) 가능. 통로·차고·확인선은 COURSE.park(별표 23 규격)에서 그대로 읽는다.
-  const PZ = { collapsed: false, lastDraw: -9, stat: '', win: null, drawN: 0 };
+  // v9.4.4 ④: 별도 패널 대신 좌측 상단 COURSE 미니맵 자리(슬롯)에 그대로 스왑 표시 — 직각주차 구간을 벗어나면 자동으로 전체 미니맵 복귀
+  //   헤더의 '전체맵' 버튼(#pzToggle)으로 수동 전체맵 전환(그때 미니맵 모서리에 '🅿 탑뷰' #pzBack 버튼으로 복귀)
+  const PZ = { collapsed: false, showMap: false, lastDraw: -9, stat: '', win: null, drawN: 0, slot: null };
   function parkZoomActive() {
     if ((document.body.dataset.flow || '') !== 'course' || S.testOver || !S.started) return false;
     if (DBG_CAM.on) return false;                    // 검증용 상공 탑뷰(디버그 카메라) 중에는 숨김
@@ -4344,11 +4437,14 @@
     const HALF_W = 0.88, WB = 1.3, TR = 0.8, FRONT = 0.90, REAR = 2.07;
     // 창(window): x = 포켓 전체 폭(10.9m) · z = 차고+정지 자세(+ 현재 차가 남쪽이면 넓혀서 포함)
     const xMin = P.bayX0 - 0.8, xMax = P.stemX1 + 0.8;
-    let zTop = Math.min(P.bayZ0 - 0.9, S.carZ - 1.9), zBot = Math.max(P.bayZ1 + 0.9, S.carZ + 1.9);
+    // v9.4.4 ④: 미니맵 슬롯(가로 144×112)으로 옮기면서 아래쪽 문구 띠(pzStat 오버레이)에 차가 가리지 않도록
+    //   · 앞뒤 여유를 조금 더 주고(2.4 / 2.7m), 그리기 영역의 아래 15px 는 문구 띠 자리로 비워 둔다
+    let zTop = Math.min(P.bayZ0 - 0.9, S.carZ - 2.4), zBot = Math.max(P.bayZ1 + 0.9, S.carZ + 2.7);
     if (zBot - zTop < 11) { const mid = (zTop + zBot) / 2; zTop = mid - 5.5; zBot = mid + 5.5; }
     if (zBot - zTop > 23) zBot = zTop + 23;
-    const sc = Math.min(W / (xMax - xMin), H / (zBot - zTop));
-    const ox = (W - (xMax - xMin) * sc) / 2, oy = (H - (zBot - zTop) * sc) / 2;
+    const padB = 15 * dpr;
+    const sc = Math.min(W / (xMax - xMin), (H - padB) / (zBot - zTop));
+    const ox = (W - (xMax - xMin) * sc) / 2, oy = ((H - padB) - (zBot - zTop) * sc) / 2;
     const X = (wx) => ox + (wx - xMin) * sc, Z = (wz) => oy + (wz - zTop) * sc;
     PZ.win = { xMin: xMin, xMax: xMax, zTop: zTop, zBot: zBot, sc: sc, W: W, H: H, dpr: dpr };
     PZ.drawN++;
@@ -4425,20 +4521,34 @@
   function updateParkZoom(t) {
     const el = els.parkZoom; if (!el) return;
     const on = parkZoomActive();
-    if (el.hidden === on) el.hidden = !on;
-    if (!on) return;
-    // 세로 모드: 배너 아래 ~ 어깨선 가이드 위로 동적 배치(가로·강제 가로는 CSS 고정 위치)
-    const portrait = !document.body.classList.contains('forceland') && window.innerHeight > window.innerWidth;
-    if (portrait) {
-      const bb = els.banner ? els.banner.getBoundingClientRect().bottom : 60;
-      const sr = els.stage.getBoundingClientRect();
-      const sgt = sr.top + sr.height - 330;    // v9.4.3 6-A: 어깨선 가이드 패널 삭제 — 미러 위까지 사용
-      const top = Math.max(56, Math.round(bb - sr.top) + 4), h = Math.max(110, Math.round(sgt - sr.top) - top - 8);
-      el.style.top = top + 'px'; el.style.height = h + 'px'; el.style.bottom = 'auto';
-    } else if (el.style.top) { el.style.top = ''; el.style.height = ''; el.style.bottom = ''; }
+    if (!on) PZ.showMap = false;                       // 구간을 벗어나면 수동 전체맵 상태 해제 — 다음 진입 때 탑뷰부터
+    const showPark = on && !PZ.showMap;
+    if (el.hidden === showPark) el.hidden = !showPark;
+    document.body.classList.toggle('pzslot', showPark);   // 슬롯 사용 중엔 전체 미니맵(#miniMap)을 숨김
+    if (els.pzBack) els.pzBack.hidden = !(on && PZ.showMap);
+    if (!showPark) {
+      if (el.style.left || el.style.top || el.style.width || el.style.height) {
+        el.style.left = ''; el.style.top = ''; el.style.width = ''; el.style.height = ''; el.style.bottom = ''; el.style.right = '';
+      }
+    }
+    if (on && els.miniMap) {
+      // COURSE 미니맵과 똑같은 자리·크기(#stage 기준 offset 좌표 — 강제 가로 회전에도 안전)
+      const sl = { left: els.miniMap.offsetLeft, top: els.miniMap.offsetTop, w: els.miniMap.offsetWidth, h: els.miniMap.offsetHeight };
+      if (!PZ.slot || PZ.slot.left !== sl.left || PZ.slot.top !== sl.top || PZ.slot.w !== sl.w || PZ.slot.h !== sl.h || PZ.slot.map !== PZ.showMap) {
+        PZ.slot = Object.assign({ map: PZ.showMap }, sl); PZ.lastDraw = -9;
+      }
+      if (showPark) {
+        el.style.left = sl.left + 'px'; el.style.top = sl.top + 'px'; el.style.width = sl.w + 'px'; el.style.height = sl.h + 'px';
+        el.style.bottom = 'auto'; el.style.right = 'auto';
+      }
+      if (els.pzBack) {
+        els.pzBack.style.left = (sl.left + sl.w - 3) + 'px'; els.pzBack.style.top = (sl.top + 3) + 'px';
+      }
+    }
+    if (!showPark) return;
     const st = pzStatText();
     if (st !== PZ.stat) { PZ.stat = st; if (els.pzStat) els.pzStat.textContent = st; }
-    if (!PZ.collapsed && t - PZ.lastDraw >= 0.05) { PZ.lastDraw = t; drawParkZoom(); }
+    if (t - PZ.lastDraw >= 0.05) { PZ.lastDraw = t; drawParkZoom(); }
   }
 
   // ───────────────────────── 전자채점기 화면 ─────────────────────────
@@ -6384,6 +6494,18 @@
       if (inAccel) {
         AC.seen = true;
         if (kmh > AC.maxKmh) AC.maxKmh = kmh;
+        // v9.4.4 ③ (주PD 님 지시): 가속구간(변속구간) 안에서 정지하면 1회 −10점
+        //   · 구간 안쪽(x −12…+28 · 서행 차로 z −39.5…−36)에서 0.2km/h 이하가 0.4초 지속되면 '정지'로 판정한다.
+        //   · 진입 전 정지·서행(구간 밖)이나 주행 중 감속은 해당 없음 — 구간 밖에서 멈춰 있다 출발해 들어오는 것은 오탐 0
+        if (!AC.stopJudged) {
+          if (kmh <= 0.2) {
+            AC.stopT += dt;
+            if (AC.stopT >= 0.4) {
+              AC.stopJudged = true;
+              if (penalize('accel_stop', 10, '가속구간 정지')) setMsg('감점 -10 · 가속구간에서 정지', 'warn', 2600);
+            }
+          } else AC.stopT = 0;
+        }
         if (!AC.done && kmh >= ACC.needKmh) {
           AC.done = true;
           if (S.prog.accel !== 'bad') S.prog.accel = 'done';
@@ -7821,14 +7943,16 @@
   if (els.coSkip) els.coSkip.addEventListener('click', (e) => { e.currentTarget.blur(); coachEnd('skip'); });
   if (els.coNext) els.coNext.addEventListener('click', (e) => { e.currentTarget.blur(); if (coach.active) coachAdvance(); });
   if (els.coFinish) els.coFinish.addEventListener('click', (e) => { e.currentTarget.blur(); coachEnd('done'); });
-  // v9.4.2 ⑤: 직각주차 확대 탑뷰 접기/열기
+  // v9.4.4 ④: 직각주차 확대 탑뷰 ↔ 전체 미니맵 수동 전환(헤더의 '전체맵' / 미니맵 모서리의 '🅿 탑뷰')
   if (els.pzToggle) els.pzToggle.addEventListener('click', () => {
-    PZ.collapsed = !PZ.collapsed;
-    els.parkZoom.classList.toggle('mini', PZ.collapsed);
-    els.pzToggle.textContent = PZ.collapsed ? '열기' : '접기';
-    els.pzToggle.setAttribute('aria-pressed', PZ.collapsed ? 'false' : 'true');
-    if (!PZ.collapsed) { PZ.lastDraw = -9; drawParkZoom(); }
+    PZ.showMap = true; PZ.collapsed = false; PZ.lastDraw = -9;
+    updateParkZoom(tSim);
     els.pzToggle.blur();
+  });
+  if (els.pzBack) els.pzBack.addEventListener('click', () => {
+    PZ.showMap = false; PZ.lastDraw = -9;
+    updateParkZoom(tSim);
+    els.pzBack.blur();
   });
   // v9.4.2 ④: 회전 튜토리얼 열기/닫기
   if (els.tutTurn) els.tutTurn.addEventListener('click', () => { openTurnTut(); });
@@ -8064,10 +8188,12 @@
     setCar(x, z, yaw) { S.carX = x; S.carZ = z; if (yaw !== undefined) S.yaw = yaw; S.speed = 0; },
     // v9.4.2 ⑧: 시간초과 감점 테스트용 — 경과시간 설정(다음 프레임 updateExam이 시간초과 감점 판정)
     setElapsed(v) { S.elapsed = Math.max(0, +v || 0); return S.elapsed; },
-    // v9.4.2 ⑤: 직각주차 확대 탑뷰 상태(검증용)
+    // v9.4.2 ⑤ / v9.4.4 ④: 직각주차 확대 탑뷰 상태(검증용) — 미니맵 슬롯 스왑 여부 포함
     parkZoom() {
       const el = els.parkZoom; if (!el) return null; const r = el.getBoundingClientRect(); const cv = els.pzCanvas;
       return { visible: !el.hidden, active: parkZoomActive(), collapsed: PZ.collapsed, stat: els.pzStat ? els.pzStat.textContent : '', draws: PZ.drawN,
+        showMap: !!PZ.showMap, inSlot: true, slot: PZ.slot ? Object.assign({}, PZ.slot) : null, pzslotClass: document.body.classList.contains('pzslot'),
+        back: els.pzBack ? !els.pzBack.hidden : false, toggleText: els.pzToggle ? els.pzToggle.textContent : '',
         win: PZ.win ? Object.assign({}, PZ.win) : null,
         rect: { l: +r.left.toFixed(1), t: +r.top.toFixed(1), r: +r.right.toFixed(1), b: +r.bottom.toFixed(1), w: +r.width.toFixed(1), h: +r.height.toFixed(1) },
         canvas: cv ? { w: cv.width, h: cv.height, cw: cv.clientWidth, ch: cv.clientHeight } : null };
