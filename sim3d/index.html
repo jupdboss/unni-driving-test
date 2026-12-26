@@ -92,8 +92,8 @@
   #miniMap{position:absolute;right:6px;left:auto;bottom:173px;z-index:4;width:116px;height:90px;border-radius:10px;
     border:1px solid rgba(255,255,255,.2);background:rgba(8,15,26,.82);box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:none}
 
-  /* 돌발 상황 경고 오버레이 (화면 하단 — 운전 시야·보행자를 가리지 않음) */
-  #alertOverlay{position:absolute;inset:0;z-index:9;display:none;align-items:flex-end;justify-content:center;padding:0 10px 10px;pointer-events:none;
+  /* 돌발 상황 경고 오버레이 (v9.4.3: 화면 위쪽 가운데 — 핸들 오른쪽 비상등(#hazardBtn)·시동 버튼을 가리지 않도록. 구: 하단이라 버튼을 덮었다) */
+  #alertOverlay{position:absolute;inset:0;z-index:9;display:none;align-items:flex-start;justify-content:center;padding:160px 10px 0;pointer-events:none;
     background:radial-gradient(ellipse at center,rgba(255,40,40,0) 34%,rgba(255,30,30,.42));
     box-shadow:inset 0 0 90px rgba(255,59,48,.85)}
   #alertOverlay.show{display:flex;animation:alertPulse .38s ease-in-out infinite alternate}
@@ -502,9 +502,12 @@
   #boardPanel{position:absolute;left:6px;right:6px;top:96px;z-index:7;display:flex;flex-direction:column;gap:5px;
     background:rgba(15,16,20,.90);border:1.5px solid var(--yellow);border-radius:16px;padding:8px;
     box-shadow:0 10px 30px rgba(0,0,0,.42);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-  .bp-head{display:flex;align-items:center;gap:6px}
+  .bp-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   .bp-title{font-size:13px;font-weight:900;color:var(--yellow);letter-spacing:-.02em}
   .bp-title b{color:#fff}
+  /* v9.4.2 ①: 탑승 전 사전체크 안내 한 줄 — 헤더 아래(세로·데스크톱) / 헤더 가운데 한 줄(가로) */
+  .bp-guide{order:5;flex:1 0 100%;margin-top:2px;font-size:10.5px;font-weight:800;color:#FFE9A8;letter-spacing:-.02em;line-height:1.25}
+  .bp-guide.done{color:#86EFAC}
   .bp-prog{margin-left:auto;font-size:11px;font-weight:900;color:#fff;background:rgba(255,255,255,.14);border-radius:999px;padding:2px 8px;font-variant-numeric:tabular-nums}
   .bp-prog.full{background:#16A34A}
   .bp-sub{font-size:10.5px;font-weight:700;color:#D4D4D8;line-height:1.3;letter-spacing:-.02em;word-break:keep-all}
@@ -781,15 +784,15 @@
   .back-unn{display:inline-flex;align-items:center;justify-content:center;min-height:22px;min-width:26px;padding:2px 7px;border-radius:999px;
     background:rgba(15,16,20,.74);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:12px;font-weight:900;line-height:1.1;text-decoration:none;white-space:nowrap;flex:none;pointer-events:auto}
   .back-unn:active{background:rgba(255,228,0,.92);color:#18181B;border-color:#FFE400}
-  #iconStrip{position:absolute;top:30px;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:center;gap:3px;padding:1px 6px 2px;pointer-events:none}
-  .ib{position:relative;width:21px;height:21px;border-radius:6px;overflow:hidden;flex:none;background:#162131;border:1px solid rgba(140,160,190,.38);
+  #iconStrip{position:absolute;top:30px;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:center;gap:4px;padding:1px 6px 1px;pointer-events:none}
+  .ib{position:relative;width:27px;height:27px;border-radius:7px;overflow:hidden;flex:none;background:#162131;border:1px solid rgba(140,160,190,.38);
     box-shadow:inset 0 0 0 1px rgba(0,0,0,.28);transition:background .12s,border-color .12s,box-shadow .12s}
   .ib svg{width:100%;height:100%;display:block;filter:brightness(0) invert(1);opacity:.42}
   .ib.state-active{background:#D99B26;border-color:#FFE9A8;box-shadow:0 0 0 1.5px #FFE9A8,0 0 10px rgba(217,155,38,.95)}
   .ib.state-active svg{filter:brightness(0);opacity:.82}
   .ib.state-done{background:#0E2A1C;border-color:#22C55E;box-shadow:0 0 0 1px rgba(34,197,94,.55)}
   .ib.state-done svg{filter:brightness(0) invert(1);opacity:.5}
-  .ib.state-done::after{content:"✓";position:absolute;right:0;bottom:0;width:10px;height:10px;border-radius:50%;background:#22C55E;color:#04220F;font-size:8px;font-weight:900;line-height:10px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.6)}
+  .ib.state-done::after{content:"✓";position:absolute;right:0;bottom:0;width:12px;height:12px;border-radius:50%;background:#22C55E;color:#04220F;font-size:9px;font-weight:900;line-height:12px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.6)}
   .ib.state-bad{background:#3B1212;border-color:#EF4444}
   .ib.state-bad svg{opacity:.55}
   /* ── 기기조작: 기본 우측 슬림 아이콘 독(46px) · 펼침(full)은 사용자/튜토리얼/기기조작 평가 때만 ── */
@@ -809,7 +812,7 @@
   #panel.full .panel-grid .pb{height:34px}
   #panel.full .pb[data-act="view"]{grid-column:1/-1}
   /* ── 안내 배너: 포트레이트는 아이콘 줄 아래 · 가로는 하단 중앙(시야 중앙 비가림) ── */
-  #banner{top:56px;left:8px;right:56px;padding:5px 12px;font-size:12px;border-radius:16px;white-space:normal}
+  #banner{top:62px;left:8px;right:56px;padding:5px 12px;font-size:12px;border-radius:16px;white-space:normal}
   /* ── 채점판: 기본 접힘 + ▼ 채점판 버튼으로 펼치기 ── */
   #scoreBoard.collapsed{display:none!important}
   .c-tile{background:#141E2E;opacity:.95;box-shadow:inset 0 0 0 .12cqw rgba(130,150,180,.38)}
@@ -838,10 +841,10 @@
   #mirrorL .sm-lab,#mirrorR .sm-lab{font-size:7px;padding:1px 4px}
   body[data-flow="boarding"] .side-mirror,body[data-flow="intro"] .side-mirror{display:none}
   /* ── 기기조작·출발·탑승 패널 기본 위치 (아이콘 줄 아래) ── */
-  #mkHud{top:56px}
-  #depHud{top:56px}
-  #boardPanel{top:56px}
-  #coBar{top:56px}
+  #mkHud{top:62px}
+  #depHud{top:62px}
+  #boardPanel{top:62px}
+  #coBar{top:62px}
   /* ── 가로모드 전환 유도 ── */
   #rotateModal{position:fixed;inset:0;z-index:62;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(5,7,10,.84);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
   #rotateModal[hidden]{display:none}
@@ -870,10 +873,13 @@
     .hud-stats .chip .unit{font-size:9.5px}
     .hud-btn{font-size:11.5px;min-height:26px;padding:3px 10px}
     .back-unn{font-size:13px;min-height:26px;padding:3px 10px}
-    #iconStrip{top:34px;gap:4px}
-    .ib{width:24px;height:24px;border-radius:7px}
-    .ib.state-done::after{font-size:10px;width:12px;height:12px;line-height:12px}
-    #banner{top:64px;left:50%;right:auto;transform:translateX(-50%);max-width:min(62%,640px);font-size:13.5px;padding:8px 18px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #iconStrip{top:34px;gap:4px;padding:0 6px}
+    .ib{width:30px;height:30px;border-radius:8px}
+    .ib.state-done::after{font-size:12px;width:14px;height:14px;line-height:14px}
+    /* v9.4.2 ②: 데스크톱도 점수 줄을 화면 정중앙 절대 정렬(아이콘 줄과 같은 중심축) */
+    #topHud .hud-stats{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);overflow:visible}
+    #topHud #fullscreenBtn{margin-left:auto}
+    #banner{top:68px;left:50%;right:auto;transform:translateX(-50%);max-width:min(62%,640px);font-size:13.5px;padding:8px 18px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     #bannerText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
     #penToast{top:108px;font-size:13px}
     #panel{right:10px;top:64px;width:50px;padding:3px;gap:3px}
@@ -888,10 +894,10 @@
     #panel.full .pb .tx b{font-size:12px}
     #panel.full .pb .st{font-size:10px}
     #miniMap{width:156px;height:121px;left:10px;right:auto;bottom:10px}
-    #mkHud{top:64px}
-    #depHud{top:64px}
-    #boardPanel{top:64px}
-    #coBar{top:64px}
+    #mkHud{top:68px}
+    #depHud{top:68px}
+    #boardPanel{top:68px}
+    #coBar{top:68px}
     #mirrorL{left:10px;bottom:142px;width:170px;height:106px}
     #mirrorR{right:14px;bottom:12px;width:170px;height:106px}
     .side-mirror .sm-lab{font-size:10px;padding:2px 7px}
@@ -904,6 +910,7 @@
   body.forceland .result-card{max-height:88vw}
   body.forceland .tut-card{max-height:82vw}
   body.forceland .dr-sheet{max-height:88vw}
+  body.forceland #turnTut .tt-card{max-height:88vw}
   #rotateExit{display:none!important}
   body.forceland #rotateExit{display:inline-flex!important}
   .rot-btns{display:flex;flex-direction:column;gap:8px}
@@ -1032,6 +1039,8 @@
   body.forceland .dr-go {min-height:34px;font-size:12.5px}
   body.forceland .dr-all {min-height:30px;font-size:11px}
   body.forceland #topHud {padding:3px 8px;min-height:26px;gap:4px}
+  body.forceland #topHud .hud-stats {position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);overflow:visible}
+  body.forceland #topHud #fullscreenBtn {margin-left:auto}
   body.forceland .hud-stats {gap:4px}
   body.forceland .hud-stats .chip {font-size:9px;padding:1.5px 5px}
   body.forceland .hud-stats .chip b {font-size:10px}
@@ -1039,9 +1048,9 @@
   body.forceland .hud-stats .chip .unit {font-size:8px}
   body.forceland .hud-btn {min-height:20px;font-size:9.5px;padding:2px 6px}
   body.forceland .back-unn {min-height:20px;min-width:22px;font-size:10.5px;padding:2px 6px}
-  body.forceland #iconStrip {top:26px;gap:3px;padding:0 6px 1px}
-  body.forceland .ib {width:20px;height:20px;border-radius:5px}
-  body.forceland .ib.state-done::after {font-size:10px}
+  body.forceland #iconStrip {top:26px;gap:4px;padding:0 6px 0}
+  body.forceland .ib {width:29px;height:29px;border-radius:7px}
+  body.forceland .ib.state-done::after {font-size:12px;width:13px;height:13px;line-height:13px}
   body.forceland #banner {top:auto;bottom:6px;left:50%;right:auto;transform:translateX(-50%);font-size:11.5px;padding:5px 14px;
       max-width:min(56%,430px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:999px}
   body.forceland #bannerText {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
@@ -1057,11 +1066,11 @@
   body.forceland #panel.full .pb .ic, body.forceland #panel.full .pb .ic svg {width:13px;height:13px}
   body.forceland #panel.full .pb .tx b {font-size:10.5px}
   body.forceland #panel.full .pb .st {display:none}
-  body.forceland #miniMap {width:104px;height:81px;left:6px;right:auto;top:50px;bottom:auto;border-radius:8px}
-  body.forceland #mkHud {top:50px}
-  body.forceland #depHud {top:50px}
-  body.forceland #boardPanel {top:50px;right:52px}
-  body.forceland #coBar {top:50px}
+  body.forceland #miniMap {width:144px;height:112px;left:6px;right:auto;top:58px;bottom:auto;border-radius:10px}
+  body.forceland #mkHud {top:58px}
+  body.forceland #depHud {top:58px}
+  body.forceland #boardPanel {top:58px;right:52px}
+  body.forceland #coBar {top:58px}
   body.forceland #mirrorL {left:6px;bottom:6px;width:144px;height:90px}
   body.forceland #mirrorR {right:6px;bottom:6px;width:144px;height:90px}
   body.forceland .side-mirror .sm-lab {font-size:8.5px;padding:1px 6px}
@@ -1091,9 +1100,12 @@
   body.forceland #shoulderGuide .sg-hint {font-size:8.5px}
   body.forceland #btnEngine {left:calc(50% + 98px);bottom:33px}
   body.forceland #boardPanel {left:50%;right:auto;transform:translateX(-50%);top:50px;width:auto;max-width:min(560px,82vh);padding:4px 7px 5px;gap:2px;border-radius:12px}
-  body.forceland .bp-head {gap:5px}
+  body.forceland #alertOverlay {align-items:flex-start;justify-content:center;padding:62px 10px 0}
+  body.forceland #mkHud, body.forceland #depHud, body.forceland #boardPanel, body.forceland #coBar {top:58px}
+  body.forceland .bp-head {gap:5px;flex-wrap:nowrap}
+  body.forceland .bp-guide {order:2;flex:1 1 auto;margin:0 2px;font-size:9.5px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   body.forceland .bp-title {font-size:11px}
-  body.forceland .bp-prog {font-size:9.5px;padding:1px 6px}
+  body.forceland .bp-prog {font-size:9.5px;padding:1px 6px;order:3}
   body.forceland .bp-grid {display:grid;grid-template-columns:repeat(3,auto);justify-content:center;gap:3px}
   body.forceland .bp-card {min-height:36px;padding:2px 6px 2px 5px;gap:4px;border-radius:9px}
   body.forceland .bp-card .bp-ic {width:18px;height:18px;font-size:11px;border-radius:6px}
@@ -1101,11 +1113,33 @@
   body.forceland .bp-card .bp-tx span {display:none}
   body.forceland .bp-card .bp-ck {width:16px;height:16px;font-size:9px;margin-left:2px}
   body.forceland .bp-next {height:28px;min-height:28px;font-size:11px}
+  body.forceland #leverL {position:absolute;left:calc(50% - 24px);bottom:calc(100% + 36px);transform:translateX(-100%);width:64px;height:56px;z-index:20}
+  body.forceland #parkZoom {left:170px;top:56px;width:160px;height:calc(100% - 56px - 36px);padding:3px 4px 4px;border-radius:11px;gap:2px}
+  body.forceland #parkZoom .pz-head {flex-wrap:wrap;row-gap:0}
+  body.forceland #parkZoom .pz-stat {flex:1 1 100%;order:3;text-align:center}
+  body.forceland #parkZoom .pz-title {font-size:9px}
+  body.forceland #parkZoom .pz-stat {font-size:8.5px}
+  body.forceland #parkZoom .pz-tog {min-height:18px;padding:1px 6px;font-size:8px}
+  body.forceland .tut-turn .tt-steps {display:none}
+  body.forceland .tut-turn {margin-top:6px;padding:5px 8px}
+  body.forceland .tut-turn .tt-h {font-size:11px}
+  body.forceland .tut-turn .tt-btn {min-height:30px;font-size:11px;padding:0 10px}
+  body.forceland #turnTut {padding:6px}
+  body.forceland #turnTut .tt-card {width:min(600px,100%);max-height:94vw;padding:10px 14px 10px;border-radius:16px}
+  body.forceland #turnTut .tt-title {font-size:15px;margin:3px 0 2px}
+  body.forceland #turnTut .tt-grid {gap:5px}
+  body.forceland #turnTut .tt-step p {font-size:10.5px}
+  body.forceland #turnTut .tt-step b {font-size:11.5px}
+  body.forceland #turnTut .tt-fig {height:96px}
+  body.forceland #turnTut .tt-ok {min-height:34px;font-size:12.5px}
 
 </style>
 <style>
   @media (max-height:430px) and (orientation:landscape){
     #topHud{padding:3px 8px;min-height:26px;gap:4px}
+    /* v9.4.2 ②: 상단 점수 줄을 화면 정중앙에 절대 정렬 — 시험항목 아이콘 줄과 같은 수평 중심축 */
+    #topHud .hud-stats{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);overflow:visible}
+    #topHud #fullscreenBtn{margin-left:auto}
     .hud-stats{gap:4px}
     .hud-stats .chip{font-size:9px;padding:1.5px 5px}
     .hud-stats .chip b{font-size:10px}
@@ -1113,9 +1147,9 @@
     .hud-stats .chip .unit{font-size:8px}
     .hud-btn{min-height:20px;font-size:9.5px;padding:2px 6px}
     .back-unn{min-height:20px;min-width:22px;font-size:10.5px;padding:2px 6px}
-    #iconStrip{top:26px;gap:3px;padding:0 6px 1px}
-    .ib{width:20px;height:20px;border-radius:5px}
-    .ib.state-done::after{font-size:10px}
+    #iconStrip{top:26px;gap:4px;padding:0 6px 0}
+    .ib{width:29px;height:29px;border-radius:7px}
+    .ib.state-done::after{font-size:12px;width:13px;height:13px;line-height:13px}
     #banner{top:auto;bottom:6px;left:50%;right:auto;transform:translateX(-50%);font-size:11.5px;padding:5px 14px;
       max-width:min(56%,430px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:999px}
     #bannerText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
@@ -1131,14 +1165,81 @@
     #panel.full .pb .ic,#panel.full .pb .ic svg{width:13px;height:13px}
     #panel.full .pb .tx b{font-size:10.5px}
     #panel.full .pb .st{display:none}
-    #miniMap{width:104px;height:81px;left:6px;right:auto;top:50px;bottom:auto;border-radius:8px}
-    #mkHud{top:50px}
-    #depHud{top:50px}
-    #boardPanel{top:50px;right:52px}
-    #coBar{top:50px}
+    /* v9.4.2 ⑨: 전체 탑뷰(코스 미니맵)를 사이드미러와 같은 폭(144px)으로 확대 — 144×112(3:2.3 비율 유지) */
+    #miniMap{width:144px;height:112px;left:6px;right:auto;top:58px;bottom:auto;border-radius:10px}
+    #mkHud{top:58px}
+    #depHud{top:58px}
+    #boardPanel{top:58px;right:52px}
+    #coBar{top:58px}
     #mirrorL{left:6px;bottom:6px;width:144px;height:90px}
     #mirrorR{right:6px;bottom:6px;width:144px;height:90px}
     .side-mirror .sm-lab{font-size:8.5px;padding:1px 6px}
+  }
+</style>
+<style id="v942Style">
+  /* ═════════════════ v9.4.2: 직각주차 확대 탑뷰 · 좌·우회전 튜토리얼 · 탑승 안내 ═════════════════ */
+  /* ⑤ 직각주차 전용 확대 탑뷰(2D 캔버스) — 세로: 왼쪽 열, 배너 아래 · 어깨선/미러 위 */
+  #parkZoom{position:absolute;left:6px;top:110px;width:168px;height:calc(100% - 110px - 369px);min-height:130px;z-index:6;
+    display:flex;flex-direction:column;gap:3px;background:rgba(12,15,20,.93);border:1.5px solid var(--yellow);border-radius:12px;padding:4px 5px 5px;
+    box-shadow:0 8px 24px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  #parkZoom[hidden]{display:none!important}
+  #parkZoom .pz-head{display:flex;align-items:center;gap:4px;flex:none;flex-wrap:wrap;row-gap:1px}
+  #parkZoom .pz-title{font-size:9.5px;font-weight:900;color:var(--yellow);letter-spacing:-.03em;white-space:nowrap}
+  #parkZoom .pz-stat{flex:1 1 100%;order:3;min-width:0;font-size:9px;font-weight:900;color:#E4E4E7;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #parkZoom .pz-tog{flex:none;margin-left:auto;min-height:20px;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.26);
+    color:#E4E4E7;font-size:8.5px;font-weight:900;letter-spacing:-.02em;touch-action:manipulation}
+  #parkZoom canvas{flex:1 1 auto;min-height:0;width:100%;height:100%;display:block;border-radius:8px;background:#0b0f16}
+  #parkZoom.mini{height:auto;min-height:0}
+  #parkZoom.mini canvas{display:none}
+  /* v9.4.2: 강제 가로(forceland)는 하단 컨트롤이 높아(≈121px) 무대가 짧다 — 어깨선 가이드를 미니맵·미러와 겹치지 않게 우측 상단(독 옆)으로 */
+  body.forceland #shoulderGuide{left:auto;right:58px;bottom:auto;top:58px;width:158px}
+  body.forceland #shoulderGuide .sg-k{font-size:10px}
+  body.forceland #shoulderGuide .sg-hint{font-size:8.5px}
+  @media (min-width:760px){
+    #parkZoom{left:10px;top:70px;width:230px;height:calc(100% - 70px - 310px);padding:6px 7px 7px;border-radius:14px}
+    #parkZoom .pz-head{flex-wrap:nowrap}
+    #parkZoom .pz-stat{flex:1;order:0;text-align:right}
+    #alertOverlay{padding-top:112px}
+    #parkZoom .pz-title{font-size:11px}
+    #parkZoom .pz-stat{font-size:10.5px}
+    #parkZoom .pz-tog{min-height:22px;font-size:9.5px;padding:1px 8px}
+  }
+  /* ④ 교차로·모퉁이 좌·우회전 튜토리얼 */
+  .tut-turn{margin-top:10px;padding:8px 10px;border-radius:12px;background:rgba(255,228,0,.07);border:1px solid rgba(255,228,0,.35)}
+  .tut-turn .tt-h{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:900;color:#FFE400;letter-spacing:-.03em}
+  .tut-turn .tt-ic{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--yellow);color:var(--ink);font-size:13px;font-weight:900}
+  .tut-turn .tt-btn{margin-left:auto;min-height:28px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);
+    color:#fff;font-size:11px;font-weight:900;letter-spacing:-.02em;white-space:nowrap;touch-action:manipulation}
+  .tut-turn .tt-steps{margin:6px 0 0;padding:0 0 0 16px;font-size:11.5px;font-weight:700;color:#D4D4D8;line-height:1.45;letter-spacing:-.02em;word-break:keep-all}
+  .tut-turn .tt-steps li{margin:2px 0}
+  .tut-turn .tt-steps b{color:#FFE400}
+  #turnTut{position:fixed;inset:0;z-index:61;display:flex;align-items:center;justify-content:center;padding:12px}
+  #turnTut[hidden]{display:none!important}
+  #turnTut .tt-back{position:absolute;inset:0;background:rgba(5,7,10,.8);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+  #turnTut .tt-card{position:relative;width:min(540px,100%);max-height:88vh;overflow:auto;background:#12151c;border:1.5px solid var(--yellow);border-radius:20px;
+    padding:16px 16px 14px;box-shadow:0 24px 70px rgba(0,0,0,.6)}
+  #turnTut .tt-kicker{display:inline-block;font-size:10.5px;font-weight:900;letter-spacing:.1em;color:var(--ink);background:var(--yellow);border-radius:999px;padding:3px 9px}
+  #turnTut .tt-title{margin:8px 0 8px;font-size:20px;font-weight:900;letter-spacing:-.04em;line-height:1.25;color:#fff}
+  #turnTut .tt-title b{color:#FFE400}
+  #turnTut .tt-x{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.24);
+    color:#fff;font-size:16px;font-weight:900;line-height:1;touch-action:manipulation}
+  #turnTut .tt-grid{display:flex;flex-direction:column;gap:8px}
+  #turnTut .tt-step{display:flex;gap:9px;padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+  #turnTut .tt-step i{flex:none;width:24px;height:24px;border-radius:50%;background:var(--yellow);color:var(--ink);display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:900}
+  #turnTut .tt-step>div{flex:1;min-width:0}
+  #turnTut .tt-step b{display:block;font-size:13.5px;font-weight:900;color:#fff;letter-spacing:-.03em;line-height:1.3}
+  #turnTut .tt-step p{margin:3px 0 0;font-size:12px;font-weight:700;color:#C7C9D1;line-height:1.45;letter-spacing:-.02em;word-break:keep-all}
+  #turnTut .tt-step p b{display:inline;color:#FFE400;font-size:inherit}
+  #turnTut .tt-fig{margin-top:7px;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.14);background:#0e1622}
+  #turnTut .tt-fig svg{display:block;width:100%;height:112px}
+  #turnTut .tt-ok{display:block;width:100%;min-height:44px;margin-top:10px;border-radius:12px;background:var(--yellow);color:var(--ink);font-size:14.5px;font-weight:900;letter-spacing:-.02em;touch-action:manipulation}
+  #turnTut .tt-ok:active{transform:scale(.98)}
+  @media (min-width:760px){
+    #turnTut .tt-card{width:min(600px,100%);padding:20px 22px 18px}
+    #turnTut .tt-title{font-size:23px}
+    #turnTut .tt-step b{font-size:15px}
+    #turnTut .tt-step p{font-size:13px}
+    #turnTut .tt-fig svg{height:130px}
   }
 </style>
 <style id="fsStyle">
@@ -1304,9 +1405,14 @@
     #btnEngine{left:calc(50% + 98px);bottom:33px}
     /* 탑승시 6단계: 가로는 화면 중앙 컴팩트(약 350px) · 3열 자동폭 · 글자 바로 옆 ◯/✓ */
     #boardPanel{left:50%;right:auto;transform:translateX(-50%);top:50px;width:auto;max-width:min(560px,82vw);padding:4px 7px 5px;gap:2px;border-radius:12px}
-    .bp-head{gap:5px}
+    /* v9.4.3: 돌발 경고 카드를 전면 유리 위쪽 가운데로 — 비상등·시동 버튼(239~290)과 겹침 0 */
+    #alertOverlay{align-items:flex-start;justify-content:center;padding:62px 10px 0}
+    /* v9.4.2: 아이콘 줄이 29px로 커져(아래 26+29=55px) 패널·코치바를 58px로 내림 */
+    #mkHud,#depHud,#boardPanel,#coBar{top:58px}
+    .bp-head{gap:5px;flex-wrap:nowrap}
+    .bp-guide{order:2;flex:1 1 auto;margin:0 2px;font-size:9.5px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .bp-title{font-size:11px}
-    .bp-prog{font-size:9.5px;padding:1px 6px}
+    .bp-prog{font-size:9.5px;padding:1px 6px;order:3}
     .bp-grid{display:grid;grid-template-columns:repeat(3,auto);justify-content:center;gap:3px}
     .bp-card{min-height:36px;padding:2px 6px 2px 5px;gap:4px;border-radius:9px}
     .bp-card .bp-ic{width:18px;height:18px;font-size:11px;border-radius:6px}
@@ -1314,6 +1420,28 @@
     .bp-card .bp-tx span{display:none}
     .bp-card .bp-ck{width:16px;height:16px;font-size:9px;margin-left:2px}
     .bp-next{height:28px;min-height:28px;font-size:11px}
+    /* v9.4.2 ③: 좌측 방향지시등 레버(#leverL)를 핸들(조향) 왼쪽 빈 공간으로 — 실차 위치처럼 비상등·시동 맞은편 */
+    #leverL{position:absolute;left:calc(50% - 24px);bottom:calc(100% + 36px);transform:translateX(-100%);width:64px;height:56px;z-index:20}
+    /* v9.4.2 ⑤: 직각주차 전용 확대 탑뷰 — 좌측 탑뷰·어깨선 가이드 옆, 배너·레버 위 */
+    #parkZoom{left:170px;top:56px;width:160px;height:calc(100% - 56px - 36px);padding:3px 4px 4px;border-radius:11px;gap:2px}
+    #parkZoom .pz-head{flex-wrap:wrap;row-gap:0}
+    #parkZoom .pz-stat{flex:1 1 100%;order:3;text-align:center}
+    #parkZoom .pz-title{font-size:9px}
+    #parkZoom .pz-stat{font-size:8.5px}
+    #parkZoom .pz-tog{min-height:18px;padding:1px 6px;font-size:8px}
+    /* v9.4.2 ④: 회전 튜토리얼 안내(인트로 팝업)는 가로에서 한 줄로 컴팩트하게 */
+    .tut-turn .tt-steps{display:none}
+    .tut-turn{margin-top:6px;padding:5px 8px}
+    .tut-turn .tt-h{font-size:11px}
+    .tut-turn .tt-btn{min-height:30px;font-size:11px;padding:0 10px}
+    #turnTut{padding:6px}
+    #turnTut .tt-card{width:min(600px,100%);max-height:94vh;padding:10px 14px 10px;border-radius:16px}
+    #turnTut .tt-title{font-size:15px;margin:3px 0 2px}
+    #turnTut .tt-grid{gap:5px}
+    #turnTut .tt-step p{font-size:10.5px}
+    #turnTut .tt-step b{font-size:11.5px}
+    #turnTut .tt-fig{height:96px}
+    #turnTut .tt-ok{min-height:34px;font-size:12.5px}
   }
 </style>
 </head>
@@ -1373,6 +1501,7 @@
     <div id="boardPanel" aria-label="탑승시 6단계">
       <div class="bp-head">
         <span class="bp-title">탑승시 <b>6단계</b></span>
+        <span class="bp-guide" id="bpGuide">6가지를 체크한 후 출발할 수 있어요</span>
         <span class="bp-prog" id="bpProg">0 / 6</span>
       </div>
       <div class="bp-sub" id="bpSub">카드를 하나씩 눌러 맞춰 보세요. 6개를 모두 마치면 기기조작 및 출발로 넘어갑니다.</div>
@@ -1499,6 +1628,16 @@
       <div class="sg-hint" id="sgHint">왼쪽 창 어깨선을 노란 선에 맞춰 정지</div>
     </div>
 
+    <!-- v9.4.2 ⑤: 직각주차 전용 확대 탑뷰(2D) — 직각주차 구간 진입 시 자동 표시 · 접기/펼치기 -->
+    <div id="parkZoom" hidden aria-label="직각주차 확대 탑뷰">
+      <div class="pz-head">
+        <span class="pz-title">🅿 직각주차 탑뷰</span>
+        <span class="pz-stat" id="pzStat"></span>
+        <button type="button" id="pzToggle" class="pz-tog" aria-pressed="true" aria-label="직각주차 확대 탑뷰 접기 또는 펼치기">접기</button>
+      </div>
+      <canvas id="pzCanvas" width="320" height="330" aria-hidden="true"></canvas>
+    </div>
+
     <div id="alertOverlay" aria-hidden="true">
       <div class="alert-box">
         <div class="alert-k">돌발 상황!</div>
@@ -1617,6 +1756,14 @@
         <button type="button" id="tutSkip" class="tut-btn ghost">바로 진행할게요</button>
       </div>
       <p class="tut-note">튜토리얼은 점수·시간에 영향이 없어요. 상단 ‘? 튜토리얼’ 버튼으로 언제든 다시 볼 수 있어요.</p>
+      <div class="tut-turn">
+        <div class="tt-h"><span class="tt-ic" aria-hidden="true">↰</span><span>모퉁이 좌·우회전 방법</span><button type="button" id="tutTurn" class="tt-btn">회전 튜토리얼 보기</button></div>
+        <ol class="tt-steps">
+          <li>방향지시등을 켜고 <b>사이드미러</b>로 뒤·옆 차로 확인</li>
+          <li><b>윗선이 사이드미러에 닿으면</b> 핸들을 회전 방향으로 돌리기</li>
+          <li>회전이 끝나 핸들이 중립으로 돌아오면 <b>방향지시등 자동 OFF</b></li>
+        </ol>
+      </div>
     </div>
   </div>
 </div>
@@ -1655,6 +1802,49 @@
     <div class="dr-body" id="itemBody"></div>
   </div>
 </div>
+
+<!-- v9.4.2 ④: 교차로·모퉁이 좌·우회전 튜토리얼 (사이드미러 윗선 → 핸들 회전 → 방향지시등 자동 OFF) -->
+<div id="turnTut" hidden>
+  <div class="tt-back" id="turnTutBack"></div>
+  <div class="tt-card" role="dialog" aria-modal="true" aria-labelledby="turnTutTitle">
+    <button type="button" id="turnTutClose" class="tt-x" aria-label="닫기">✕</button>
+    <span class="tt-kicker">운니 3D 장내기능 · 회전 튜토리얼</span>
+    <h2 id="turnTutTitle" class="tt-title">모퉁이에서 <b>좌회전 · 우회전</b>하는 방법</h2>
+    <div class="tt-grid">
+      <div class="tt-step">
+        <i>1</i>
+        <div><b>방향지시등 켜고 사이드미러 확인</b><p>회전할 방향의 방향지시등을 켜고, <b>왼쪽 사이드미러</b>(우회전은 오른쪽)로 뒷바퀴와 옆 차로를 확인해요.</p></div>
+      </div>
+      <div class="tt-step">
+        <i>2</i>
+        <div><b>윗선이 사이드미러에 닿으면 핸들 회전</b><p>사이드미러를 보다가 <b>윗선이 사이드미러에 닿으면</b> 핸들을 회전 방향으로 돌려주세요. 좌회전은 왼쪽(◀)·우회전은 오른쪽(▶) 조향 버튼이에요.</p>
+          <div class="tt-fig" aria-hidden="true">
+            <svg viewBox="0 0 320 112" role="img" aria-label="왼쪽 사이드미러에 윗선이 닿는 순간 핸들을 돌리는 그림">
+              <rect x="0" y="0" width="320" height="112" fill="#1b2634"/>
+              <rect x="8" y="8" width="150" height="96" rx="12" fill="#253749" stroke="#7f8ea3" stroke-width="2"/>
+              <path d="M18 96 L104 40" stroke="#FFE400" stroke-width="6" stroke-linecap="round"/>
+              <path d="M30 102 L118 43" stroke="#ffffff" stroke-width="2" stroke-dasharray="7 6" opacity=".75"/>
+              <rect x="104" y="34" width="46" height="64" rx="9" fill="#e7edf5"/>
+              <rect x="112" y="46" width="30" height="20" rx="4" fill="#9fb3c8"/>
+              <circle cx="127" cy="92" r="11" fill="#111" stroke="#fff" stroke-width="3"/>
+              <text x="16" y="26" fill="#FFE400" font-size="12" font-weight="900">왼쪽 사이드미러</text>
+              <text x="174" y="30" fill="#ffffff" font-size="13" font-weight="900">윗선이 미러에 닿는 순간</text>
+              <text x="174" y="56" fill="#FFE400" font-size="13" font-weight="900">→ 핸들을 왼쪽으로 회전</text>
+              <path d="M176 72 h104" stroke="#FFE400" stroke-width="3" stroke-linecap="round"/>
+              <path d="M196 64 l-14 8 14 8" fill="none" stroke="#FFE400" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <text x="174" y="96" fill="#c7c9d1" font-size="10.5" font-weight="800">뒷바퀴·차선이 미러 안에 들어옴</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div class="tt-step">
+        <i>3</i>
+        <div><b>회전 후 핸들 복귀 → 방향지시등 자동 OFF</b><p>90° 회전이 끝나 핸들을 직진(중립)으로 돌려놓으면, 실제 차처럼 방향지시등이 <b>저절로 꺼져요</b>. 출발·종료 구간처럼 회전 없이 직진할 때는 켠 그대로 유지돼요.</p></div>
+      </div>
+    </div>
+    <button type="button" id="turnTutOk" class="tt-ok">확인</button>
+  </div>
+</div>
 </div><!-- /#app (v9.4.1: 모달·코치마크 포함) -->
 
 <script>
@@ -1691,6 +1881,8 @@
   // ───────────────────────── 상태 (v8 · 도로교통법 시행규칙 [별표 23] 1의2 코스) ─────────────────────────
   const START_POS = { x: -42.0, z: 30.5, yaw: -Math.PI / 2 };   // v9: 하단 가로도로 출발 지점(동향)
   const DEFAULT_HINT = '지시가 나오면 제한시간 안에 조작하세요';
+  // v9.4.2 ④: 경사로 통과 후 첫 번째 좌회전(하단 우측 모서리 → 우측 세로도로 북상) 안내 문구 — 주PD 님 지시 원문 그대로
+  const CORNER_GUIDE = '왼쪽 사이드미러를 확인 후 윗선이 사이드미러에 닿으면 핸들을 돌려주세요.';
   const LIGHT_NAMES = ['OFF', '차폭등', '하향등', '상향등'];
   const WIPER_NAMES = ['OFF', 'INT', 'LO', 'HI'];
 
@@ -1745,7 +1937,11 @@
       fillet: { top: 1.2, bay: 1.0, inner: 1.0, mouth: 1.5 },   // ㅓ자 포켓 모서리 필렛 반경(통로 끝·차고 후미·안쪽·통로 입구 — 안쪽 = 법정 모퉁이 반경 1.0m)
       shoulderBack: 0.10,               // v9.4 ⑥: 어깨선 기준점 — 운전석 눈(차량 중심)에서 뒤쪽 0.10m · 왼쪽 창문 라인
       shoulderZ: -24.2,                 // 어깨선 정렬 목표 z (= stopZ + shoulderBack)
-      shoulderTol: 0.35,                // 어깨선 정렬 허용 오차(± m)
+      shoulderTol: 0.35,                // 어깨선 정렬 허용 오차(± m · v9.4 값 유지 — 안내 호환)
+      // v9.4.2 ⑤(실주행 실측): 후진 풀조향 성공 정지구간 = dz [−0.16, +0.34] (약 50cm · 중심 dz +0.09)
+      //   → '정렬' 안내는 그 안쪽 dz [−0.12, +0.30]에서만(안내 뜨면 성공 보장 · 양옆 4cm 여유). 그보다 더 지나면 '지남'.
+      shoulderTolPast: 0.12,            // 어깨선을 지난 쪽(−) 허용 dz
+      shoulderTolAhead: 0.30,           // 어깨선에 닿기 전(+) 허용 dz
       lineTol: 0.15,                    // 구획선 판정: 바퀴 중심이 구획선에서 0.15m 넘게 벗어나면 '구획선 벗어남' −10
     };
     const PR = PK.fillet;
@@ -2008,13 +2204,15 @@
       L.push(Math.abs(finish.z - (zN - LANE_C + RT)));                 // ⑫ 좌측 세로 남하 → 종료선
       return Math.round(L.reduce((a, b) => a + b, 0) * 10) / 10;
     })();
-    const timeLimit = Math.round(totalLen / (15000 / 3600) + 40 + 120 + 300);   // 초
+    const lawTimeLimit = Math.round(totalLen / (15000 / 3600) + 40 + 120 + 300);   // 산식값(참고) — 이 가상 코스 633.8m에서는 612초(10:12)
+    // v9.4.2 ⑧: 실제 1·2종 보통 장내기능 시험 지정시간 = 9분 40초(580초) — [별표 24] 차) 전체 지정시간: 초과 5초마다 3점
+    const timeLimit = 580;   // 초 — 580초(9:40) 이상부터 시간초과 감점(−3점 / 5초마다)
 
     return {
       W: W, HALF: HALF, EDGE: EDGE, LANE_C: LANE_C, CENTER_W: CENTER_W, CENTER_GAP: CENTER_GAP, EDGE_W: EDGE_W, CENTER_X: CENTER_X,
       CURB_OFF: CURB_OFF, CURB_H: CURB_H, CURB_T: CURB_T, FILLET: FILLET,
       XL: XL, XR: XR, ZN: ZN, ZS: ZS,
-      totalLen: totalLen, timeLimit: timeLimit, speedLimit: 20, turnR: RT,
+      totalLen: totalLen, timeLimit: timeLimit, lawTimeLimit: lawTimeLimit, speedLimit: 20, turnR: RT,
       islands: islands, rects: rects, rampRect: rampRect, roads: roads, junctions: junctions, corners: corners,
       curbs: curbs, bayCurbs: [], bayLines: bayLines, centerLines: centerLines, centerArcs: centerArcs, stopLines: stopLines, crosswalks: crosswalks,
       start: start, ramp: ramp, signals: signals, sigHeight: 3.5, sigLens: 0.30, sigPole: 0.15, sig: sig,
@@ -2147,14 +2345,18 @@
   }
 
   // ── 정가운데 신호교차로 주기(15초) ──
-  //   [0,7) 동·서(EW) 녹 · [7,9) EW 황 · [9,10) 전방향 적 · [10,11.5) 남·북(NS) 좌회전 화살표 · [11.5,13) NS 녹 · [13,14) NS 황 · [14,15) 전방향 적
+  //   v9.4.2 ⑥(실제 시험 규칙): 좌회전으로 진입하는 남·북(NS) 신호는 「정지(적색)」 ↔ 「적색 + 좌회전 초록 화살표(←)」만 반복 — 초록 직진불·황색 없음
+  //   [0,10) NS 적색 · [10,13) NS 적색 + 좌회전 초록 화살표 · [13,15) 전방향 적색
+  //   동·서(EW, 직진 통과)는 그대로: [0,7) 녹 · [7,9) 황 · [9,15) 적
   function signalState(t, jid, group) {
     const ph = ((t % 15) + 15) % 15;
     const st = { red: false, yellow: false, arrow: false, green: false };
     if (group === 'EW') {
       if (ph < 7) st.green = true; else if (ph < 9) st.yellow = true; else st.red = true;
     } else {
-      if (ph >= 10 && ph < 11.5) st.arrow = true; else if (ph >= 11.5 && ph < 13) st.green = true; else if (ph >= 13 && ph < 14) st.yellow = true; else st.red = true;
+      // 좌회전 전용: 적색등은 항상 켜져 있고(정지), 좌회전 초록 화살표만 3.0초간 함께 점등
+      st.red = true;
+      if (ph >= 10 && ph < 13) st.arrow = true;
     }
     return st;
   }
@@ -2365,7 +2567,7 @@
     {
       key: 'ramp', no: 3, name: '경사로', icon: '⛰️',
       desc: '하단 가로도로 동행 차로의 경사로(②)입니다. 오르막 11%(10m) → 정상부 4m → 내리막 8%(13.75m)이고, 두 개의 노란 경사구획선(30cm) 사이 정지구간에서 3초간 멈췄다가 출발합니다.',
-      mission: ['오르막 정지구간(앞범퍼가 노란 경사구획선 사이)에서 정지', '브레이크를 계속 밟아 3초 정지 유지', '출발할 때 뒤로 밀리지 않게 — 50cm 밀리면 −10점, 1m 밀리면 실격', '내려간 뒤 하단 우측 모서리에서 좌회전해 우측 세로도로를 북상'],
+      mission: ['오르막 정지구간(앞범퍼가 노란 경사구획선 사이)에서 정지', '브레이크를 계속 밟아 3초 정지 유지', '출발할 때 뒤로 밀리지 않게 — 50cm 밀리면 −10점, 1m 밀리면 실격', '내려간 뒤 하단 우측 모서리에서 좌회전해 우측 세로도로를 북상 — 왼쪽 사이드미러를 확인 후 윗선이 사이드미러에 닿으면 핸들을 돌려주세요.'],
       points: ['정지 없이 통과하면 실격', '뒤로 50cm 이상 밀리면 −10점', '오르막 시작 3m 전 오르막·내리막 경사표지, 옆은 높이 55cm 방호벽', '출발할 때 엑셀은 부드럽게'],
       action: '경사로 연습하기',
     },
@@ -2397,14 +2599,15 @@
     },
     {
       key: 'cross', no: 7, name: '교차로', icon: '🚦',
-      desc: '정가운데 4거리 신호교차로 딱 1곳(4색 신호등 · 4방향 횡단보도 · 정지선, 주기 15초)입니다. 1차는 중앙 가로도로 서행(동→서)으로 직진 통과하고, 2차는 중앙 세로도로 남행에서 좌회전으로 통과합니다.',
+      desc: '정가운데 4거리 신호교차로 딱 1곳(4색 신호등 · 4방향 횡단보도 · 정지선, 주기 15초)입니다. 1차는 중앙 가로도로 서행(동→서)으로 직진 통과하고, 2차는 중앙 세로도로 남행에서 좌회전으로 통과합니다. 좌회전 신호는 실제 시험장처럼 「정지(적색)」 ↔ 「적색 + 좌회전 초록 화살표」만 반복합니다(초록 직진불 없음).',
       mission: [
         '1차 직진: 정지선 x +9.5에서 적색 정지 → 동·서 초록불에 직진 (좌측 지시등 불필요)',
-        '2차 좌회전: 정지선 z −9.5에서 남·북 좌회전 신호에 좌측 방향지시등 켜고 좌회전',
+        '2차 좌회전: 정지선 z −9.5에서 적색 정지 → 적색 + 좌회전 초록 화살표(←)에 좌측 방향지시등 켜고 좌회전',
+        '모퉁이 좌·우회전: 사이드미러 확인 → 윗선이 사이드미러에 닿으면 핸들 회전 → 핸들 복귀 시 방향지시등 자동 OFF',
         '교차로 모퉁이 연석 반경 4m · 횡단보도 2m(4방향) · 정지선 30cm',
         '차로 준수: 중앙선·가장자리선 접촉 −15점, 연석 접촉 실격',
       ],
-      points: ['적색 신호 진입·신호에 맞지 않는 좌회전은 실격', '좌회전 방향지시등 미점등 −5점', '이유 없이 20초 이상 정지하면 −5점'],
+      points: ['적색 신호 진입·좌회전 화살표가 아닐 때 좌회전하면 실격', '좌회전 방향지시등 미점등 −5점', '이유 없이 20초 이상 정지하면 −5점'],
       action: '교차로 연습하기',
     },
   ];
@@ -2486,6 +2689,9 @@
       elapsed: 0, score: 100, moved: false, rpm: 0, wiperAngle: -0.15, wiperPhase: 0, wiperRest: -0.15,
       // 채점 상태
       started: false, startT: 0, blinkerOffJudged: false,
+      // v9.4.2 ⑦: 방향지시등 오토 캔슬(회전 완료 후 핸들 복귀 시 자동 OFF) · ④: 첫 번째 좌회전 안내 상태
+      blinkAC: { dir: 'none', yaw0: 0, armed: false, at: 0 },
+      turnL: { guide: false, done: false },
       checked: { light: false, blink: false, wiper: false },
       pbrakeAttempt: 0,
       penIds: {}, events: [], lastEvent: null,
@@ -2540,7 +2746,9 @@
     mkCount: $('#mkCount'), mkUnit: $('#mkUnit'), mkBar: $('#mkBar'), mkHint: $('#mkHint'), mkLog: $('#mkLog'),
     mkRestart: $('#mkRestart'), mkTts: $('#mkTts'), mkSfx: $('#mkSfx'),
     btnItems: $('#btnItems'),
-    boardPanel: $('#boardPanel'), bpProg: $('#bpProg'), bpGrid: $('#bpGrid'), bpNext: $('#bpNext'), bpSub: $('#bpSub'),
+    boardPanel: $('#boardPanel'), bpProg: $('#bpProg'), bpGrid: $('#bpGrid'), bpNext: $('#bpNext'), bpSub: $('#bpSub'), bpGuide: $('#bpGuide'),
+    parkZoom: $('#parkZoom'), pzCanvas: $('#pzCanvas'), pzStat: $('#pzStat'), pzToggle: $('#pzToggle'),
+    turnTut: $('#turnTut'), turnTutClose: $('#turnTutClose'), turnTutOk: $('#turnTutOk'), turnTutBack: $('#turnTutBack'), tutTurn: $('#tutTurn'),
     shoulderGuide: $('#shoulderGuide'), sgLabel: $('#sgLabel'), sgHint: $('#sgHint'), sgToggle: $('#sgToggle'),
     depHud: $('#depHud'), depBadge: $('#depBadge'), depMsg: $('#depMsg'), depSteps: $('#depSteps'),
     tutModal: $('#tutModal'), tutPopup: $('#tutPopup'),
@@ -3889,10 +4097,14 @@
     const idx = currentMissionIndex();
     if (S.testOver) return { idx: -1, name: '시험 종료', hint: '시험이 종료되었습니다' };
     if (!S.engineOn) return { idx: 0, name: '시동 걸기', hint: '지시가 나오면 5초 안에 시동을 켜세요' };
+    // v9.4.2 ④: 경사로를 통과한 뒤 첫 번째 좌회전 구간(안내 시작 ~ 북상 완료 전)에는 미션 힌트도 회전 안내 문구로 유지
+    if (idx > 0 && S.ramp.done && S.turnL.guide && !S.turnL.done) return { idx, name: '첫 번째 좌회전', hint: CORNER_GUIDE };
     switch (idx) {
       case 0: return { idx, name: '출발 · 기기조작 확인', hint: (S.mk && !S.mk.done) ? '지시가 끝나면 제한시간 안에 조작하세요' : '기기조작 확인 → 안전띠 → 출발' };
       case 1: return S.ramp.done
-        ? { idx, name: '경사로 통과', hint: '그대로 경사로를 내려가 하단 우측 모서리에서 좌회전(북상)' }
+        ? (S.turnL.done
+          ? { idx, name: '경사로 통과', hint: '우측 세로도로 북상 — 모서리 차로를 유지하세요' }
+          : { idx, name: '첫 번째 좌회전', hint: CORNER_GUIDE })
         : { idx, name: '경사로 3초 정지', hint: S.ramp.stopT > 0 ? '브레이크 유지 · 3초 정지 중' : '노란 경사구획선 사이 정지구간에서 정지 · 3초 유지' };
       case 2: {
         const s = signalState(tSim, 'C', 'EW');
@@ -3908,8 +4120,8 @@
       case 4: {
         if (S.sigB.turned) return { idx, name: '좌회전 완료', hint: '중앙 가로도로 동행 차로를 유지하세요' };
         const s = signalState(tSim, 'C', 'NS');
-        if (s.arrow || s.green) return { idx, name: '신호교차로 · 좌회전', hint: '좌회전 신호 — 좌측 방향지시등 켜고 좌회전하세요' };
-        return { idx, name: '신호교차로 · 좌회전 정지', hint: '정지선(z −9.5) 앞에서 정지 — 좌회전 신호에 좌회전' };
+        if (s.arrow) return { idx, name: '신호교차로 · 좌회전', hint: '적색 + 좌회전 초록 화살표 — 좌측 방향지시등 켜고 좌회전하세요' };
+        return { idx, name: '신호교차로 · 좌회전 정지', hint: '적색 정지 — 정지선(z −9.5) 앞에서 정지 후 좌회전 초록 화살표에 좌회전' };
       }
       case 5:
         if (S.surprise && S.surprise.active) return { idx, name: '돌발 상황 대응', hint: '2초 이내 정지 → 3초 내 비상점멸등 → 끄고 출발' };
@@ -3938,8 +4150,8 @@
     const inStem = S.carX > P.stemX0 + 0.5 && S.carX < P.stemX1 - 0.5;
     const headingN = Math.abs(Math.sin(S.yaw)) < 0.2;       // 북향 ±11° 이내
     let state = 'approach';
-    if (dz < -P.shoulderTol) state = 'passed';
-    else if (Math.abs(dz) <= P.shoulderTol && inStem && headingN) state = 'aligned';
+    if (dz < -P.shoulderTolPast) state = 'passed';                      // v9.4.2: 성공 구간을 지날 만큼 지나감
+    else if (dz <= P.shoulderTolAhead && inStem && headingN) state = 'aligned';
     return { dz: dz, state: state, aligned: state === 'aligned', sx: sx, sz: sz, inStem: inStem, headingN: headingN };
   }
   function shoulderVisible() {
@@ -3975,6 +4187,156 @@
     if (els.sgLabel) els.sgLabel.textContent = label;
     if (els.sgHint) els.sgHint.textContent = hint;
     if (els.sgToggle) { els.sgToggle.textContent = tog; els.sgToggle.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+  }
+
+  // ───────────────────────── v9.4.2 ⑤: 직각주차 전용 확대 탑뷰(2D 캔버스) ─────────────────────────
+  // 직각주차 구간(포켓 접근 ~ 출차 완료 전)에서만 자동 표시 — 차체 윤곽·4개 바퀴·진행 방향·황색 구획선·확인선·어깨선 기준점을 실시간 표시.
+  // 접기/펼치기(#pzToggle) 가능. 통로·차고·확인선은 COURSE.park(별표 23 규격)에서 그대로 읽는다.
+  const PZ = { collapsed: false, lastDraw: -9, stat: '', win: null, drawN: 0 };
+  function parkZoomActive() {
+    if ((document.body.dataset.flow || '') !== 'course' || S.testOver || !S.started) return false;
+    if (DBG_CAM.on) return false;                    // 검증용 상공 탑뷰(디버그 카메라) 중에는 숨김
+    if (S.park.done) return false;
+    const P = COURSE.park;
+    if (S.park.active) return true;
+    return S.carX > P.enterX0 - 1.2 && S.carX < P.enterX1 + 1.2 && S.carZ > P.enterZ0 - 1.5 && S.carZ < 1.0;
+  }
+  function pzStatText() {
+    const P = COURSE.park;
+    if (S.park.confirm) return S.park.pbrakeCycle ? '✓ 확인선 · 주차브레이크 완료' : '✓ 확인선 — 주차브레이크 ON→OFF';
+    const fx = -Math.sin(S.yaw), fz = -Math.cos(S.yaw);
+    const rearX = S.carX - 1.3 * fx;
+    if (S.carX < P.bayX1 - 0.5 && Math.abs(S.carZ - P.bayCz) < 1.3) return '확인선까지 ' + Math.max(0, rearX - P.confirmX).toFixed(1) + 'm';
+    const info = shoulderInfo();
+    if (info.aligned) return '✓ 어깨선 정렬 — 기어 R';
+    if (info.state === 'passed') return '어깨선 지남 — 기어 R';
+    return '어깨선까지 ' + Math.max(0, info.dz).toFixed(1) + 'm';
+  }
+  function pzRoundRect(c, x, y, w, h, r) {
+    const rr = Math.max(0, Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2));
+    c.beginPath(); c.moveTo(x + rr, y); c.lineTo(x + w - rr, y); c.quadraticCurveTo(x + w, y, x + w, y + rr);
+    c.lineTo(x + w, y + h - rr); c.quadraticCurveTo(x + w, y + h, x + w - rr, y + h); c.lineTo(x + rr, y + h);
+    c.quadraticCurveTo(x, y + h, x, y + h - rr); c.lineTo(x, y + rr); c.quadraticCurveTo(x, y, x + rr, y); c.closePath();
+  }
+  function drawParkZoom() {
+    const cv = els.pzCanvas; if (!cv) return;
+    const cw = cv.clientWidth, ch = cv.clientHeight;
+    if (cw < 4 || ch < 4) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = Math.round(cw * dpr), H = Math.round(ch * dpr);
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const c = cv.getContext('2d'); if (!c) return;
+    const P = COURSE.park, PR = P.fillet;
+    const HALF_W = 0.88, WB = 1.3, TR = 0.8, FRONT = 0.90, REAR = 2.07;
+    // 창(window): x = 포켓 전체 폭(10.9m) · z = 차고+정지 자세(+ 현재 차가 남쪽이면 넓혀서 포함)
+    const xMin = P.bayX0 - 0.8, xMax = P.stemX1 + 0.8;
+    let zTop = Math.min(P.bayZ0 - 0.9, S.carZ - 1.9), zBot = Math.max(P.bayZ1 + 0.9, S.carZ + 1.9);
+    if (zBot - zTop < 11) { const mid = (zTop + zBot) / 2; zTop = mid - 5.5; zBot = mid + 5.5; }
+    if (zBot - zTop > 23) zBot = zTop + 23;
+    const sc = Math.min(W / (xMax - xMin), H / (zBot - zTop));
+    const ox = (W - (xMax - xMin) * sc) / 2, oy = (H - (zBot - zTop) * sc) / 2;
+    const X = (wx) => ox + (wx - xMin) * sc, Z = (wz) => oy + (wz - zTop) * sc;
+    PZ.win = { xMin: xMin, xMax: xMax, zTop: zTop, zBot: zBot, sc: sc, W: W, H: H, dpr: dpr };
+    PZ.drawN++;
+    const fx = -Math.sin(S.yaw), fz = -Math.cos(S.yaw);
+    const ang = Math.atan2(fz, fx);                 // 캔버스 각도(전방 = +x)
+    const lw = (m) => Math.max(1, m * sc);
+    const fpx = Math.max(9 * dpr, Math.min(14 * dpr, 0.36 * sc));
+
+    // ── 배경 + 포켓 아스팔트(세로 통로 ∪ 가로 차고 ∪ 안쪽 모서리 1.0m 필렛 패드) ──
+    c.fillStyle = '#0b0f16'; c.fillRect(0, 0, W, H);
+    c.fillStyle = '#2a323d';
+    c.fillRect(X(P.stemX0), Z(P.stemZ0), (P.stemX1 - P.stemX0) * sc, (P.stemZ1 - P.stemZ0) * sc);
+    c.fillRect(X(P.bayX0), Z(P.bayZ0), (P.bayX1 - P.bayX0) * sc, (P.bayZ1 - P.bayZ0) * sc);
+    c.fillRect(X(P.bayX1 - PR.inner), Z(P.bayZ0 - PR.inner), PR.inner * sc, PR.inner * sc);
+    c.fillRect(X(P.bayX1 - PR.inner), Z(P.bayZ1), PR.inner * sc, PR.inner * sc);
+    c.fillStyle = '#0b0f16';
+    c.beginPath(); c.moveTo(X(P.bayX1 - PR.inner), Z(P.bayZ0 - PR.inner));
+    c.arc(X(P.bayX1 - PR.inner), Z(P.bayZ0 - PR.inner), PR.inner * sc, 0, Math.PI / 2); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(X(P.bayX1 - PR.inner), Z(P.bayZ1 + PR.inner));
+    c.arc(X(P.bayX1 - PR.inner), Z(P.bayZ1 + PR.inner), PR.inner * sc, -Math.PI / 2, 0); c.closePath(); c.fill();
+
+    // ── 포켓 경계(연석) ──
+    c.strokeStyle = 'rgba(176,186,200,.6)'; c.lineWidth = lw(0.06); c.setLineDash([]);
+    c.beginPath();
+    c.moveTo(X(P.stemX0), Z(P.stemZ0 + PR.top)); c.lineTo(X(P.stemX0), Z(P.bayZ0 - PR.inner));
+    c.moveTo(X(P.stemX0), Z(P.bayZ1 + PR.inner)); c.lineTo(X(P.stemX0), Z(P.stemZ1 - PR.mouth));
+    c.moveTo(X(P.stemX1), Z(P.stemZ0 + PR.top)); c.lineTo(X(P.stemX1), Z(P.stemZ1 - PR.mouth));
+    c.moveTo(X(P.stemX0 + PR.top), Z(P.stemZ0)); c.lineTo(X(P.stemX1 - PR.top), Z(P.stemZ0));
+    c.moveTo(X(P.bayX0 + PR.bay), Z(P.bayZ0)); c.lineTo(X(P.bayX1 - PR.inner), Z(P.bayZ0));
+    c.moveTo(X(P.bayX0), Z(P.bayZ0 + PR.bay)); c.lineTo(X(P.bayX0), Z(P.bayZ1 - PR.bay));
+    c.moveTo(X(P.bayX0 + PR.bay), Z(P.bayZ1)); c.lineTo(X(P.bayX1 - PR.inner), Z(P.bayZ1));
+    c.stroke();
+
+    // ── 황색 구획선(후미·북·남 측면) ──
+    c.strokeStyle = '#FFE400'; c.lineWidth = lw(P.bayLineW); c.lineCap = 'round';
+    for (let i = 0; i < COURSE.bayLines.length; i++) {
+      const q = COURSE.bayLines[i];
+      c.beginPath();
+      if (q[0] === 'z') { c.moveTo(X(q[1]), Z(q[2])); c.lineTo(X(q[1]), Z(q[3])); }
+      else { c.moveTo(X(q[2]), Z(q[1])); c.lineTo(X(q[3]), Z(q[1])); }
+      c.stroke();
+    }
+    // ── 흰 확인선(서쪽 후미에서 1.0m 안쪽 · 15cm) ──
+    c.fillStyle = '#ffffff';
+    c.fillRect(X(P.confirmX - P.confirmW / 2), Z(P.bayZ0 + P.confirmInset), Math.max(3, P.confirmW * sc), (P.bayZ1 - P.bayZ0 - 2 * P.confirmInset) * sc);
+
+    // ── 어깨선 목표선(통로를 가로지르는 점선 — 정렬되면 초록) ──
+    const sh = shoulderInfo();
+    const aligned = sh.aligned;
+    c.save();
+    c.strokeStyle = aligned ? '#22c55e' : '#FFE400'; c.lineWidth = lw(0.085); c.setLineDash([6 * dpr, 4 * dpr]);
+    c.beginPath(); c.moveTo(X(P.stemX0), Z(P.shoulderZ)); c.lineTo(X(P.stemX1), Z(P.shoulderZ)); c.stroke();
+    c.restore();
+
+    // ── 차량(본체 윤곽 1.76×2.97m · 4개 바퀴 · 진행 방향 화살표 · 어깨선 기준점) ──
+    c.save();
+    c.translate(X(S.carX), Z(S.carZ)); c.rotate(ang);
+    pzRoundRect(c, -REAR * sc, -HALF_W * sc, (REAR + FRONT) * sc, 2 * HALF_W * sc, 0.26 * sc);
+    c.fillStyle = 'rgba(255,228,0,.20)'; c.fill();
+    c.lineWidth = lw(0.075); c.strokeStyle = '#FFE400'; c.stroke();
+    // 진행 방향(차 앞쪽) 화살표
+    c.beginPath(); c.moveTo(FRONT * sc + 0.03 * sc, -0.28 * sc); c.lineTo(FRONT * sc + 0.5 * sc, 0); c.lineTo(FRONT * sc + 0.03 * sc, 0.28 * sc); c.closePath();
+    c.fillStyle = '#FFE400'; c.fill();
+    // 4개 바퀴(앞·뒤 x 좌·우) — 검정 타이어 + 흰 테두
+    for (let i = 0; i < 4; i++) {
+      const wx = (i < 2 ? WB : -WB), wy = (i % 2 === 0 ? -TR : TR);
+      pzRoundRect(c, (wx - 0.35) * sc, (wy - 0.12) * sc, 0.70 * sc, 0.24 * sc, 0.07 * sc);
+      c.fillStyle = '#0a0d12'; c.fill(); c.lineWidth = Math.max(1.2, 0.045 * sc); c.strokeStyle = '#f1f5f9'; c.stroke();
+    }
+    // 뒷바퀴 축(확인선 접촉 기준)
+    c.strokeStyle = 'rgba(125,211,252,.95)'; c.lineWidth = Math.max(1, 0.045 * sc);
+    c.beginPath(); c.moveTo(-WB * sc, -(TR + 0.2) * sc); c.lineTo(-WB * sc, (TR + 0.2) * sc); c.stroke();
+    // 어깨선 기준점(운전석 눈 = 차 중심에서 뒤 0.10m 지점을 지나는 차폭 방향 선)
+    c.translate(-0.10 * sc, 0);
+    c.strokeStyle = '#7dd3fc'; c.lineWidth = Math.max(1.2, 0.06 * sc);
+    c.beginPath(); c.moveTo(0, -(HALF_W + 0.14) * sc); c.lineTo(0, (HALF_W + 0.14) * sc); c.stroke();
+    c.restore();
+
+    // ── 라벨 ──
+    c.font = '800 ' + fpx + 'px -apple-system,BlinkMacSystemFont,"Noto Sans CJK KR",sans-serif';
+    c.textBaseline = 'alphabetic';
+    c.fillStyle = '#FFE400'; c.textAlign = 'left'; c.fillText('어깨선', X(P.stemX0) + 2 * dpr, Z(P.shoulderZ) - 2.5 * dpr);
+    c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.fillText('확인선', X(P.confirmX), Z(P.bayZ1) + fpx + 2 * dpr);
+  }
+  function updateParkZoom(t) {
+    const el = els.parkZoom; if (!el) return;
+    const on = parkZoomActive();
+    if (el.hidden === on) el.hidden = !on;
+    if (!on) return;
+    // 세로 모드: 배너 아래 ~ 어깨선 가이드 위로 동적 배치(가로·강제 가로는 CSS 고정 위치)
+    const portrait = !document.body.classList.contains('forceland') && window.innerHeight > window.innerWidth;
+    if (portrait) {
+      const bb = els.banner ? els.banner.getBoundingClientRect().bottom : 60;
+      const sgr = (els.shoulderGuide && !els.shoulderGuide.hidden) ? els.shoulderGuide.getBoundingClientRect() : null;
+      const sr = els.stage.getBoundingClientRect();
+      const sgt = sgr ? sgr.top : sr.top + sr.height - 330;
+      const top = Math.max(56, Math.round(bb - sr.top) + 4), h = Math.max(110, Math.round(sgt - sr.top) - top - 8);
+      el.style.top = top + 'px'; el.style.height = h + 'px'; el.style.bottom = 'auto';
+    } else if (el.style.top) { el.style.top = ''; el.style.height = ''; el.style.bottom = ''; }
+    const st = pzStatText();
+    if (st !== PZ.stat) { PZ.stat = st; if (els.pzStat) els.pzStat.textContent = st; }
+    if (!PZ.collapsed && t - PZ.lastDraw >= 0.05) { PZ.lastDraw = t; drawParkZoom(); }
   }
 
   // ───────────────────────── 전자채점기 화면 ─────────────────────────
@@ -4777,6 +5139,10 @@
     }
 
     // 조향 → 요 각속도
+    // v9.4.2 ⑤(실측 후 최종): 속도 감쇠 계수는 0.07 유지.
+    //   0.03으로 낮춰 보니(크리프 후진 R 4.68→4.38m) 실주행 성공 정지구간이 [−24.33, −23.70](63cm)로 북쪽(일찍 정지)으로 0.15m 밀려
+    //   어깨선 목표(−24.3 정지)에서 늦게 밀면 0.13m 만에 구획선 벗깜-10. 0.07은 성공 구간 [−24.46, −23.86](60cm · 중심 −24.16 ≈ 어깨선 −24.2)
+    //   → 대신 어깨선 '정렬' 안내 구간을 실측 성공 구간 안(shoulderTolPast 0.12 / shoulderTolAhead 0.40)으로 맞춥니다.
     const maxAng = 0.56 / (1 + Math.abs(S.speed) * 0.07);
     const yawRate = (S.speed / CAR.L) * Math.tan(S.steer * maxAng);
     S.yaw -= yawRate * dt;
@@ -5696,6 +6062,7 @@
     if (S.testOver) return;
 
     if (S.started) {
+      updateBlinkAutoCancel(t);
       // ── 3) 경사로(②): 하단 가로도로 동행 차로 · 정지구간(앞범퍼 x −17.0…−9.0) 3초 정지 · 후방 밀림 ──
       const RR = S.ramp;
       const inLaneR = S.carZ >= RP.z0 && S.carZ <= RP.z1;
@@ -5727,6 +6094,17 @@
           if (penalize('ramp_rollback', 10, '경사로 뒤로 50cm 이상 밀림')) S.prog.ramp = 'bad';
           setMsg('감점 -10 · 경사로 뒤로 밀림 (50cm 이상)', 'warn', 2400);
         }
+      }
+
+      // ── v9.4.2 ④: 경사로 통과 후 첫 번째 좌회전(하단 우측 모서리 → 우측 세로도로 북상) 안내 ──
+      //   경사로를 내려와 하단 가로도로에서 우측 모서리(x≈50)로 접근하면 정확한 문구를 배너로 1회 안내(이후 기본 힌트로 유지),
+      //   북상 방향으로 자체가 끝나면 done 처리해 힌트가 다음 안내로 바뀐다.
+      if (!S.turnL.done && S.ramp.done) {
+        if (!S.turnL.guide && S.carZ > RP.z0 - 0.5 && S.carZ < RP.z1 + 1.0 && fx > 0.7 && S.carX > 32 && S.carX < 50.2) {
+          S.turnL.guide = true;
+          setMsg(CORNER_GUIDE, 'info', 6000);
+        }
+        if (fz < -0.7 && S.carZ < 26.5 && S.carX > 45) S.turnL.done = true;
       }
 
       // ── 4) 신호교차로 1차 통과(③→④): 중앙 가로도로 서행(동→서) 직진 · 정지선 x = +9.5 ──
@@ -5816,13 +6194,14 @@
       if (!SB.crossed && pz < SG.stopZ && S.carZ >= SG.stopZ && S.carX >= SG.sbX0 && S.carX <= SG.sbX1) {
         SB.crossed = true;
         const stB = signalState(t, 'C', 'NS');
-        if (stB.red) { disq('신호교차로 신호위반 (적색 신호 좌회전)'); return; }
+        // v9.4.2 ⑥: NS 신호는 항상 적색등이 켜져 있고, 좌회전 초록 화살표가 함께 켜진 창(ph 10~13초)에만 좌회전 진입 가능
+        if (!stB.arrow) { disq('신호교차로 신호위반 (좌회전 화살표 신호가 아닌데 좌회전)'); return; }
         if (S.blinker !== 'left') {
           SB.blinkOk = false;
           if (penalize('sigB_blink', 5, '좌회전 방향지시등 미점등')) S.prog.sigB = 'bad';
         }
         S.lastEvent = { id: 'sigB_ok', pts: 0, label: '신호교차로 좌회전 신호 진입', t: S.elapsed };
-        setMsg(stB.yellow ? '황색 — 좌회전하세요' : '좌회전 신호 확인! 좌회전하세요', 'ok', 2400);
+        setMsg('적색 + 좌회전 초록 화살표 확인! 좌회전하세요', 'ok', 2400);
       }
       if (SB.crossed && !SB.turned && S.carX > 4.0 && S.carZ >= -0.2 && S.carZ <= 3.6 && fx > 0.9) {
         SB.turned = true;
@@ -6013,6 +6392,13 @@
     const n = boardCount();
     B.count = n;
     if (els.bpProg) { els.bpProg.textContent = n + ' / 6'; els.bpProg.classList.toggle('full', n >= 6); }
+    // v9.4.2 ①: 사전체크 안내 한 줄 — 6단계를 다 채우면 완료 문구로 전환
+    if (els.bpGuide) {
+      const done = n >= 6;
+      const txt = done ? '✓ 6가지 체크 완료! 출발할 수 있어요' : '6가지를 체크한 후 출발할 수 있어요';
+      if (els.bpGuide.textContent !== txt) els.bpGuide.textContent = txt;
+      els.bpGuide.classList.toggle('done', done);
+    }
     BOARD_STEPS.forEach((s) => {
       const card = bpCards[s.key]; if (card) card.classList.toggle('done', !!B.done[s.key]);
     });
@@ -6346,6 +6732,8 @@
   function renderItemBody() {
     const it = ITEM_BY_KEY[drawerState.key];
     if (!it) return;
+    const turnBtn = (drawerState.key === 'cross' || drawerState.key === 'ramp')
+      ? '<button type="button" class="dr-all" id="itemTurn">↰ 좌·우회전 튜토리얼 보기</button>' : '';
     els.itemBody.innerHTML =
       '<div class="dr-item-title"><span class="no">' + it.no + '</span>' + it.icon + ' ' + it.name + '</div>' +
       '<div class="dr-desc">' + it.desc + '</div>' +
@@ -6353,12 +6741,16 @@
       '<div class="dr-sec">조작 포인트</div><ul class="dr-list points">' + it.points.map((m) => '<li>' + m + '</li>').join('') + '</ul>' +
       '<div class="dr-actions">' +
       '<button type="button" class="dr-go" id="itemGo">' + it.action + ' →</button>' +
-      '<button type="button" class="dr-all" id="itemAll">전체 코스 이어서 하기</button>' +
+      '<button type="button" class="dr-all" id="itemAll">전체 코스 이어서 하기</button>' + turnBtn +
       '</div>';
-    const go = $('#itemGo'), all = $('#itemAll');
+    const go = $('#itemGo'), all = $('#itemAll'), turn = $('#itemTurn');
     if (go) go.addEventListener('click', () => { const k = drawerState.key; closeDrawer(); jumpToSection(k); });
     if (all) all.addEventListener('click', () => { closeDrawer(); if (!S.intro.done) resetTest('board'); });
+    if (turn) turn.addEventListener('click', () => { closeDrawer(); openTurnTut(); });
   }
+  // v9.4.2 ④: 교차로·모퉁이 좌·우회전 튜토리얼 모달(#turnTut — #app 안이라 강제 가로에서도 같이 회전)
+  function openTurnTut() { if (!els.turnTut) return; els.turnTut.hidden = false; }
+  function closeTurnTut() { if (els.turnTut) els.turnTut.hidden = true; }
   function openDrawer(key) {
     drawerState.open = true;
     if (key && ITEM_BY_KEY[key]) drawerState.key = key;
@@ -6810,6 +7202,35 @@
     if (S.blinker !== 'none') toggleBlinker(S.blinker);
     else setMsg('방향지시등 OFF', 'info', 1000);
   }
+  // ───────────────────────── v9.4.2 ⑦: 방향지시등 자동 복귀(오토 캔슬) ─────────────────────────
+  // 실제 차처럼: 켠 방향으로 일정 각도 이상(≥ 0.55 rad ≈ 31.5°) 회전해 나갔다가(armed)
+  //   핸들이 직진(중립 |steer| < 0.20)으로 돌아오면 자동 OFF.
+  //   · 출발·종료·차선변경처럼 회전 없이 직진하는 구간: heading 누적 변화가 없어 armed 되지 않음 → 안 꺼짐
+  //   · 기기조작 평가·튜토리얼·비상점멸등·종료(도착 3스텝) 구간: 동작 안 함(감점·실격 유발 금지)
+  const BLINK_AC_TURN = 0.55;      // rad (31.5°) — 이만큼 그 방향으로 회전하면 '회전 완료' 준비
+  const BLINK_AC_CENTER = 0.20;    // 핸들 중립(직진) 판정
+  function wrapPi(a) { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; }
+  function updateBlinkAutoCancel(t) {
+    const ac = S.blinkAC;
+    if (!ac || ac.dir === 'none' || S.blinker === 'none') return;
+    if (!S.started || S.testOver) return;
+    if (S.hazard) return;
+    if (S.mk && !S.mk.done) return;                                // 기기조작 평가 중
+    if (S.fin.active || S.prog.finish === 'active') return;         // 종료 구간: 우측 방향지시등 유지(채점 대상)
+    if (S.blinker !== ac.dir) { S.blinkAC = { dir: S.blinker, yaw0: S.yaw, armed: false, at: tSim }; return; }
+    if (!ac.armed) {
+      const dy = wrapPi(S.yaw - ac.yaw0);
+      const turned = ac.dir === 'left' ? dy : -dy;
+      if (turned >= BLINK_AC_TURN) ac.armed = true;
+      return;
+    }
+    if (Math.abs(S.steer) < BLINK_AC_CENTER) {
+      S.blinkAC = { dir: 'none', yaw0: S.yaw, armed: false, at: tSim };
+      S.blinker = 'none';
+      syncRelaySound(); updatePanel();
+      setMsg('방향지시등 자동 OFF (핸들 복귀)', 'info', 1600);
+    }
+  }
   function toggleBlinker(side) {
     if (S.testOver) return;
     const M = S.mk;
@@ -6822,6 +7243,8 @@
     }
     if (S.hazard) S.hazard = false;
     S.blinker = S.blinker === side ? 'none' : side;
+    // v9.4.2 ⑦: 방향지시등을 새로 켜면 그 시점 heading을 기준으로 오토 캔슬 추적 시작(꺼지면 해제)
+    S.blinkAC = { dir: S.blinker, yaw0: S.yaw, armed: false, at: tSim };
     if (S.blinker !== 'none') S.checked.blink = true;
     syncRelaySound();
     updatePanel();
@@ -7296,6 +7719,20 @@
   if (els.coSkip) els.coSkip.addEventListener('click', (e) => { e.currentTarget.blur(); coachEnd('skip'); });
   if (els.coNext) els.coNext.addEventListener('click', (e) => { e.currentTarget.blur(); if (coach.active) coachAdvance(); });
   if (els.coFinish) els.coFinish.addEventListener('click', (e) => { e.currentTarget.blur(); coachEnd('done'); });
+  // v9.4.2 ⑤: 직각주차 확대 탑뷰 접기/열기
+  if (els.pzToggle) els.pzToggle.addEventListener('click', () => {
+    PZ.collapsed = !PZ.collapsed;
+    els.parkZoom.classList.toggle('mini', PZ.collapsed);
+    els.pzToggle.textContent = PZ.collapsed ? '열기' : '접기';
+    els.pzToggle.setAttribute('aria-pressed', PZ.collapsed ? 'false' : 'true');
+    if (!PZ.collapsed) { PZ.lastDraw = -9; drawParkZoom(); }
+    els.pzToggle.blur();
+  });
+  // v9.4.2 ④: 회전 튜토리얼 열기/닫기
+  if (els.tutTurn) els.tutTurn.addEventListener('click', () => { openTurnTut(); });
+  if (els.turnTutClose) els.turnTutClose.addEventListener('click', closeTurnTut);
+  if (els.turnTutOk) els.turnTutOk.addEventListener('click', closeTurnTut);
+  if (els.turnTutBack) els.turnTutBack.addEventListener('click', closeTurnTut);
   document.addEventListener('pointerdown', coachBlock, true);
   document.addEventListener('click', coachBlock, true);
   if (els.btnItems) els.btnItems.addEventListener('click', () => { openDrawer(); els.btnItems.blur(); });
@@ -7352,6 +7789,7 @@
     }
     updateVisuals(dt, tSim);
     updateShoulderGuide();
+    updateParkZoom(tSim);
     syncRelaySound();
     syncEngineSound();
 
@@ -7388,6 +7826,7 @@
       const info = missionInfo();
       return {
         engineOn: S.engineOn, gear: S.gear, belt: S.belt, lights: S.lights, blinker: S.blinker, hazard: S.hazard,
+        blinkAC: Object.assign({}, S.blinkAC), turnL: Object.assign({}, S.turnL), timeLimit: COURSE.timeLimit, lawTimeLimit: COURSE.lawTimeLimit,
         pbrake: S.pbrake, wiper: S.wiper, wiperLevel: S.wiperLevel, view: S.view, speed: S.speed, kmh: Math.abs(S.speed) * 3.6, steer: S.steer,
         x: S.carX, z: S.carZ, yaw: S.yaw, carY: S.carY, elapsed: S.elapsed, score: S.score, rpm: S.rpm,
         wiperAngle: S.wiperAngle, wiperRest: S.wiperRest, wiperLevelNow: S.wiperLevel, wheelRot: wheelGrp ? wheelGrp.rotation.z : 0,
@@ -7521,6 +7960,20 @@
     zone: zoneName,
     setSpeed(v) { S.speed = v; },
     setCar(x, z, yaw) { S.carX = x; S.carZ = z; if (yaw !== undefined) S.yaw = yaw; S.speed = 0; },
+    // v9.4.2 ⑧: 시간초과 감점 테스트용 — 경과시간 설정(다음 프레임 updateExam이 시간초과 감점 판정)
+    setElapsed(v) { S.elapsed = Math.max(0, +v || 0); return S.elapsed; },
+    // v9.4.2 ⑤: 직각주차 확대 탑뷰 상태(검증용)
+    parkZoom() {
+      const el = els.parkZoom; if (!el) return null; const r = el.getBoundingClientRect(); const cv = els.pzCanvas;
+      return { visible: !el.hidden, active: parkZoomActive(), collapsed: PZ.collapsed, stat: els.pzStat ? els.pzStat.textContent : '', draws: PZ.drawN,
+        win: PZ.win ? Object.assign({}, PZ.win) : null,
+        rect: { l: +r.left.toFixed(1), t: +r.top.toFixed(1), r: +r.right.toFixed(1), b: +r.bottom.toFixed(1), w: +r.width.toFixed(1), h: +r.height.toFixed(1) },
+        canvas: cv ? { w: cv.width, h: cv.height, cw: cv.clientWidth, ch: cv.clientHeight } : null };
+    },
+    // v9.4.2 ④: 회전 튜토리얼 모달 상태(검증용)
+    turnTut() { return { open: !!(els.turnTut && !els.turnTut.hidden) }; },
+    openTurnTut() { openTurnTut(); return !!(els.turnTut && !els.turnTut.hidden); },
+    closeTurnTut() { closeTurnTut(); return !(els.turnTut && !els.turnTut.hidden); },
     reset() { resetTest(); },
     restart() { resetTest(); },
     exam() {
@@ -7559,7 +8012,7 @@
     course() {
       const R = COURSE.ramp, P = COURSE.park, A = COURSE.accel, F = COURSE.finish, S0 = COURSE.start;
       return {
-        totalLen: COURSE.totalLen, timeLimit: COURSE.timeLimit, roadW: COURSE.W, lane: COURSE.LANE_C, edge: COURSE.EDGE, curbOff: COURSE.CURB_OFF, curbH: COURSE.CURB_H, curbT: COURSE.CURB_T, fillet: COURSE.FILLET,
+        totalLen: COURSE.totalLen, timeLimit: COURSE.timeLimit, lawTimeLimit: COURSE.lawTimeLimit, roadW: COURSE.W, lane: COURSE.LANE_C, edge: COURSE.EDGE, curbOff: COURSE.CURB_OFF, curbH: COURSE.CURB_H, curbT: COURSE.CURB_T, fillet: COURSE.FILLET,
         grid: { XL: COURSE.XL, XR: COURSE.XR, ZN: COURSE.ZN, ZS: COURSE.ZS },
         islands: COURSE.islands.map((s) => Object.assign({}, s)),
         ramp: Object.assign({}, R), park: Object.assign({}, P), accel: Object.assign({}, A), finish: Object.assign({}, F), start: Object.assign({}, S0), sig: Object.assign({}, COURSE.sig),
